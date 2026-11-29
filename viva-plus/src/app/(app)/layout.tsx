@@ -35,7 +35,7 @@ export default async function ProtectedLayout({children}:{children:React.ReactNo
   const {data:onboarding}=await supabase.from("viva_onboarding").select("status").eq("user_id",user.id).eq("kind","finance").maybeSingle();
   if(!onboarding || onboarding.status==="in_progress") redirect("/boas-vindas");
 
-  const [{data:isAdmin},{data:planPayload},{data:subscription}] = await Promise.all([
+  const [{data:isAdmin},{data:planPayload},{data:subscription},{data:partner},{data:trainers}] = await Promise.all([
     supabase.rpc("viva_is_admin"),
     supabase.rpc("viva_get_public_plans"),
     supabase.from("viva_subscriptions")
@@ -45,7 +45,10 @@ export default async function ProtectedLayout({children}:{children:React.ReactNo
       .gt("current_period_end",new Date().toISOString())
       .order("current_period_end",{ascending:false})
       .limit(1)
-      .maybeSingle()
+      .maybeSingle(),
+    // Painel do Personal (personal aprovado) e "Meus treinos" (aluno com personal na VIVA+).
+    supabase.from("viva_partner_profiles").select("status").eq("user_id",user.id).maybeSingle(),
+    supabase.rpc("viva_pt_my_trainers")
   ]);
 
   const plans=((planPayload as {plans?:PublicPlan[]}|null)?.plans??[]);
@@ -56,5 +59,7 @@ export default async function ProtectedLayout({children}:{children:React.ReactNo
     isAdmin={Boolean(isAdmin)}
     entryOfferPlans={plans}
     currentPlanId={currentPlanId}
+    isTrainer={partner?.status==="approved"}
+    hasTrainer={Array.isArray(trainers)&&trainers.length>0}
   >{children}</AppShell>;
 }

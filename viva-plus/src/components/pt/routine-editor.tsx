@@ -1,0 +1,205 @@
+"use client";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Archive, ArchiveRestore, ArrowDown, ArrowUp, ChevronLeft, ClipboardList, Pencil, Plus, Trash2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { LEVELS, countSets, fmtDate, levelLabel, type Level, type PtExercise, type PtRoutine, type PtStudent, type PtWorkout } from "@/lib/personal-panel";
+import type { LibExercise } from "@/lib/exercise-library";
+import ExercisePicker from "@/components/pt/exercise-picker";
+import { Sheet } from "@/components/pt/pt-ui";
+
+const LETTERS = "ABCDEFG";
+
+/** Aba "Treinos" do aluno: rotinas, treinos de cada rotina e exercícios (série/rep, carga e intervalo). */
+export default function RoutineEditor({ student }: { student: PtStudent }) {
+  const sb = useMemo(() => createClient(), []);
+  const [routines, setRoutines] = useState<PtRoutine[] | null>(null);
+  const [workouts, setWorkouts] = useState<PtWorkout[]>([]);
+  const [exercises, setExercises] = useState<PtExercise[]>([]);
+  const [current, setCurrent] = useState<string | null>(null);
+  const [wid, setWid] = useState<string | null>(null);
+  const [showArchived, setShowArchived] = useState(false);
+  const [form, setForm] = useState<PtRoutine | "new" | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    sb.from("viva_pt_routines").select("*").eq("student_link_id", student.id).order("archived").order("position").order("created_at", { ascending: false })
+      .then(({ data, error }) => { if (error) console.error("VIVA pt routines", error); setRoutines((data ?? []) as PtRoutine[]); });
+  }, [sb, student.id]);
+
+  useEffect(() => {
+    if (!current) return;
+    setWorkouts([]); setExercises([]); setWid(null);
+    sb.from("viva_pt_workouts").select("*").eq("routine_id", current).order("position").then(async ({ data }) => {
+      const ws = (data ?? []) as PtWorkout[]; setWorkouts(ws); setWid(ws[0]?.id ?? null);
+      if (ws.length) { const { data: ex } = await sb.from("viva_pt_exercises").select("*").in("workout_id", ws.map(w => w.id)).order("position"); setExercises((ex ?? []) as PtExercise[]); }
+    });
+  }, [sb, current]);
+
+  const fail = (e: unknown) => { console.error("VIVA pt routine", e); setErr("Não consegui salvar. Confira a conexão e tente de novo."); };
+  async function uid() { const { data } = await sb.auth.getUser(); return data.user?.id; }
+
+  async function saveRoutine(f: { name: string; goal: string; level: Level | ""; starts_on: string; ends_on: string; count: number }) {
+    setErr("");
+    const row = { name: f.name.trim(), goal: f.goal.trim() || null, level: f.level || null, starts_on: f.starts_on || null, ends_on: f.ends_on || null, updated_at: new Date().toISOString() };
+    if (form && form !== "new") {
+      const { data, error } = await sb.from("viva_pt_routines").update(row).eq("id", form.id).select("*").single();
+      if (error) return fail(error);
+      setRoutines(l => (l ?? []).map(r => (r.id === form.id ? (data as PtRoutine) : r))); setForm(null); return;
+    }
+    const trainer_id = await uid();
+    const { data, error } = await sb.from("viva_pt_routines").insert({ ...row, trainer_id, student_link_id: student.id }).select("*").single();
+    if (error || !data) return fail(error);
+    if (f.count > 0) await sb.from("viva_pt_workouts").insert(Array.from({ length: f.count }, (_, i) => ({ trainer_id, routine_id: data.id, name: `Treino ${LETTERS[i]}`, position: i })));
+    setRoutines(l => [data as PtRoutine, ...(l ?? [])]); setForm(null); setCurrent(data.id);
+  }
+  async function archive(r: PtRoutine) {
+    const { error } = await sb.from("viva_pt_routines").update({ archived: !r.archived, updated_at: new Date().toISOString() }).eq("id", r.id);
+    if (error) return fail(error);
+    setRoutines(l => (l ?? []).map(x => (x.id === r.id ? { ...x, archived: !r.archived } : x)));
+  }
+  async function removeRoutine(r: PtRoutine) {
+    if (!confirm(`Excluir a rotina "${r.name}" e todos os treinos dela?`)) return;
+    const { error } = await sb.from("viva_pt_routines").delete().eq("id", r.id);
+    if (error) return fail(error);
+    setRoutines(l => (l ?? []).filter(x => x.id !== r.id)); if (current === r.id) setCurrent(null);
+  }
+
+  async function addWorkout() {
+    const name = prompt("Nome do treino", `Treino ${LETTERS[workouts.length] ?? workouts.length + 1}`)?.trim();
+    if (!name || !current) return;
+    const { data, error } = await sb.from("viva_pt_workouts").insert({ trainer_id: await uid(), routine_id: current, name: name.slice(0, 60), position: workouts.length }).select("*").single();
+    if (error || !data) return fail(error);
+    setWorkouts(l => [...l, data as PtWorkout]); setWid(data.id);
+  }
+  async function renameWorkout(w: PtWorkout) {
+    const name = prompt("Novo nome do treino", w.name)?.trim();
+    if (!name || name === w.name) return;
+    const { error } = await sb.from("viva_pt_workouts").update({ name: name.slice(0, 60) }).eq("id", w.id);
+    if (error) return fail(error);
+    setWorkouts(l => l.map(x => (x.id === w.id ? { ...x, name: name.slice(0, 60) } : x)));
+  }
+  async function removeWorkout(w: PtWorkout) {
+    if (!confirm(`Excluir "${w.name}" e os exercícios dele?`)) return;
+    const { error } = await sb.from("viva_pt_workouts").delete().eq("id", w.id);
+    if (error) return fail(error);
+    const rest = workouts.filter(x => x.id !== w.id); setWorkouts(rest); setExercises(l => l.filter(e => e.workout_id !== w.id)); setWid(rest[0]?.id ?? null);
+  }
+
+  async function addExercises(list: LibExercise[]) {
+    setPicking(false); if (!wid) return;
+    const trainer_id = await uid(); const base = exercises.filter(e => e.workout_id === wid).length;
+    const { data, error } = await sb.from("viva_pt_exercises").insert(list.map((e, i) => ({ trainer_id, workout_id: wid, name: e.name, muscle: e.muscle, sets_reps: e.sets, rest_seconds: e.rest || null, position: base + i }))).select("*");
+    if (error) return fail(error);
+    setExercises(l => [...l, ...((data ?? []) as PtExercise[])]);
+  }
+  function edit(id: string, patch: Partial<PtExercise>) { setExercises(l => l.map(e => (e.id === id ? { ...e, ...patch } : e))); }
+  async function persist(e: PtExercise) {
+    const { error } = await sb.from("viva_pt_exercises").update({ sets_reps: e.sets_reps?.trim() || null, load: e.load?.trim() || null, rest_seconds: e.rest_seconds, notes: e.notes?.trim() || null }).eq("id", e.id);
+    if (error) fail(error);
+  }
+  async function removeExercise(e: PtExercise) {
+    const { error } = await sb.from("viva_pt_exercises").delete().eq("id", e.id);
+    if (error) return fail(error);
+    setExercises(l => l.filter(x => x.id !== e.id));
+  }
+  async function move(e: PtExercise, dir: -1 | 1) {
+    const list = exercises.filter(x => x.workout_id === e.workout_id).sort((a, b) => a.position - b.position);
+    const i = list.findIndex(x => x.id === e.id); const j = i + dir;
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    const updated = list.map((x, k) => ({ ...x, position: k }));
+    setExercises(l => l.map(x => updated.find(u => u.id === x.id) ?? x));
+    await Promise.all([updated[i], updated[j]].map(x => sb.from("viva_pt_exercises").update({ position: x.position }).eq("id", x.id)));
+  }
+
+  if (!routines) return <p className="pp-muted">Carregando treinos…</p>;
+  const routine = routines.find(r => r.id === current);
+
+  if (!routine) {
+    const visible = routines.filter(r => r.archived === showArchived);
+    return <div className="pp-stack">
+      <button type="button" className="pp-dashed" onClick={() => setForm("new")}><Plus size={18} />Criar rotina de treino</button>
+      <div className="pp-chips"><button type="button" className={!showArchived ? "sel" : ""} onClick={() => setShowArchived(false)}>Ativas {routines.filter(r => !r.archived).length}</button><button type="button" className={showArchived ? "sel" : ""} onClick={() => setShowArchived(true)}>Arquivadas {routines.filter(r => r.archived).length}</button></div>
+      {err && <p className="pp-error" role="alert">{err}</p>}
+      {!visible.length ? <div className="pp-empty"><ClipboardList size={30} aria-hidden /><b>{showArchived ? "Nenhuma rotina arquivada" : "Nenhuma rotina ainda"}</b>{!showArchived && <span>Crie uma rotina (ex.: “Hipertrofia - fase 1”) com os treinos A, B, C e adicione os exercícios da biblioteca.</span>}</div>
+        : <ul className="pp-routines">{visible.map(r => <li key={r.id}>
+          <button type="button" className="pp-routine" onClick={() => setCurrent(r.id)}>
+            <span className="pp-routine-ic" aria-hidden><ClipboardList size={20} /></span>
+            <span><b>{r.name}</b>{(r.starts_on || r.ends_on) && <small>{fmtDate(r.starts_on)}{r.ends_on ? ` até ${fmtDate(r.ends_on)}` : ""}</small>}<small>{[r.goal, levelLabel(r.level)].filter(Boolean).join(" · ")}</small></span>
+          </button>
+          <div className="pp-routine-actions">
+            <button type="button" onClick={() => setForm(r)} aria-label="Editar rotina"><Pencil size={16} /></button>
+            <button type="button" onClick={() => archive(r)} aria-label={r.archived ? "Desarquivar" : "Arquivar"} title={r.archived ? "Desarquivar (o aluno volta a ver)" : "Arquivar (o aluno deixa de ver)"}>{r.archived ? <ArchiveRestore size={16} /> : <Archive size={16} />}</button>
+            <button type="button" onClick={() => removeRoutine(r)} aria-label="Excluir rotina" className="danger"><Trash2 size={16} /></button>
+          </div>
+        </li>)}</ul>}
+      {form && <RoutineForm routine={form === "new" ? null : form} onSave={saveRoutine} onClose={() => setForm(null)} />}
+    </div>;
+  }
+
+  const w = workouts.find(x => x.id === wid);
+  const wex = exercises.filter(e => e.workout_id === wid).sort((a, b) => a.position - b.position);
+  const totalSets = wex.reduce((t, e) => t + countSets(e.sets_reps), 0);
+  const byMuscle = Object.entries(wex.reduce<Record<string, number>>((m, e) => { const k = e.muscle || "Outros"; m[k] = (m[k] ?? 0) + countSets(e.sets_reps); return m; }, {})).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+
+  return <div className="pp-stack">
+    <button type="button" className="pp-back" onClick={() => setCurrent(null)}><ChevronLeft size={18} />Rotinas</button>
+    <section className="pp-card">
+      <div className="pp-card-head"><div><h2>{routine.name}</h2><p className="pp-muted">{[routine.goal, levelLabel(routine.level), routine.starts_on && `${fmtDate(routine.starts_on)}${routine.ends_on ? " até " + fmtDate(routine.ends_on) : ""}`].filter(Boolean).join(" · ") || "Sem período definido"}</p></div>
+        <button type="button" className="pp-icon-btn" onClick={() => setForm(routine)} aria-label="Editar rotina"><Pencil size={16} /></button></div>
+      {routine.archived && <p className="pp-note">Rotina arquivada: o aluno não vê estes treinos.</p>}
+      <div className="pp-tabs-scroll" role="tablist">{workouts.map(x => <button type="button" role="tab" key={x.id} aria-selected={x.id === wid} className={x.id === wid ? "sel" : ""} onClick={() => setWid(x.id)}>{x.name}</button>)}
+        <button type="button" className="add" onClick={addWorkout}><Plus size={16} />Treino</button></div>
+    </section>
+    {err && <p className="pp-error" role="alert">{err}</p>}
+    {!w ? <div className="pp-empty"><b>Adicione o primeiro treino desta rotina</b><button type="button" className="pp-btn" onClick={addWorkout}><Plus size={18} />Adicionar treino</button></div> : <>
+      <section className="pp-card">
+        <div className="pp-card-head"><h2>{w.name}</h2><div className="pp-row-btns"><button type="button" className="pp-icon-btn" onClick={() => renameWorkout(w)} aria-label="Renomear treino"><Pencil size={16} /></button><button type="button" className="pp-icon-btn danger" onClick={() => removeWorkout(w)} aria-label="Excluir treino"><Trash2 size={16} /></button></div></div>
+        <div className="pp-summary"><div><span>Exercícios</span><b>{wex.length}</b></div><div><span>Séries no total</span><b>{totalSets || "—"}</b></div></div>
+        {byMuscle.length > 0 && <div className="pp-muscles">{byMuscle.map(([m, n]) => <span key={m}>{m} <b>{n}</b></span>)}</div>}
+        <small className="pp-muted">Para somar as séries, escreva no formato 4x10, 3x12, 4/10 ou 12-10-8.</small>
+      </section>
+      <ul className="pp-exercises">{wex.map((e, i) => <li key={e.id} className="pp-ex">
+        <div className="pp-ex-head"><span className="pp-ex-n">{i + 1}</span><div><b>{e.name}</b>{e.muscle && <small>{e.muscle}</small>}</div>
+          <div className="pp-ex-move"><button type="button" onClick={() => move(e, -1)} disabled={i === 0} aria-label="Subir"><ArrowUp size={15} /></button><button type="button" onClick={() => move(e, 1)} disabled={i === wex.length - 1} aria-label="Descer"><ArrowDown size={15} /></button><button type="button" className="danger" onClick={() => removeExercise(e)} aria-label="Remover exercício"><Trash2 size={15} /></button></div></div>
+        <div className="pp-ex-fields">
+          <label>Série/rep<input maxLength={30} value={e.sets_reps ?? ""} onChange={ev => edit(e.id, { sets_reps: ev.target.value })} onBlur={() => persist(e)} placeholder="4x10" /></label>
+          <label>Carga<input maxLength={40} value={e.load ?? ""} onChange={ev => edit(e.id, { load: ev.target.value })} onBlur={() => persist(e)} placeholder="Ex.: 20kg" /></label>
+          <label>Intervalo (s)<input inputMode="numeric" maxLength={3} value={e.rest_seconds ?? ""} onChange={ev => { const v = ev.target.value.replace(/\D/g, ""); edit(e.id, { rest_seconds: v ? Math.min(900, Number(v)) : null }); }} onBlur={() => persist(e)} placeholder="60" /></label>
+        </div>
+        <input className="pp-ex-note" maxLength={200} value={e.notes ?? ""} onChange={ev => edit(e.id, { notes: ev.target.value })} onBlur={() => persist(e)} placeholder="Observação para o aluno (opcional). Ex.: cada perna, descer devagar" aria-label="Observação" />
+      </li>)}</ul>
+      <button type="button" className="pp-btn" onClick={() => setPicking(true)}><Plus size={18} />Adicionar exercício</button>
+    </>}
+    {picking && <ExercisePicker onPick={addExercises} onClose={() => setPicking(false)} />}
+    {form && <RoutineForm routine={form === "new" ? null : form} onSave={saveRoutine} onClose={() => setForm(null)} />}
+  </div>;
+}
+
+function RoutineForm({ routine, onSave, onClose }: { routine: PtRoutine | null; onSave: (f: { name: string; goal: string; level: Level | ""; starts_on: string; ends_on: string; count: number }) => Promise<void>; onClose: () => void }) {
+  const [f, setF] = useState({ name: routine?.name ?? "", goal: routine?.goal ?? "", level: (routine?.level ?? "") as Level | "", starts_on: routine?.starts_on ?? "", ends_on: routine?.ends_on ?? "", count: 3 });
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!f.name.trim()) { setErr("Dê um nome para a rotina."); return; }
+    if (f.starts_on && f.ends_on && f.ends_on < f.starts_on) { setErr("A data final precisa ser depois do início."); return; }
+    setBusy(true); await onSave(f); setBusy(false);
+  }
+  return <Sheet title={routine ? "Editar rotina" : "Nova rotina de treino"} onClose={onClose}>
+    <form className="pp-form" onSubmit={submit}>
+      <label>Nome da rotina<input autoFocus required maxLength={80} value={f.name} onChange={e => setF({ ...f, name: e.target.value })} placeholder="Ex.: Hipertrofia - fase 1" /></label>
+      <div className="pp-row">
+        <label>Objetivo<input maxLength={80} value={f.goal} onChange={e => setF({ ...f, goal: e.target.value })} placeholder="Ex.: Redução de gordura" /></label>
+        <label>Nível<select value={f.level} onChange={e => setF({ ...f, level: e.target.value as Level | "" })}><option value="">Escolha</option>{LEVELS.map(l => <option key={l.id} value={l.id}>{l.label}</option>)}</select></label>
+      </div>
+      <div className="pp-row">
+        <label>Início<input type="date" value={f.starts_on} onChange={e => setF({ ...f, starts_on: e.target.value })} /></label>
+        <label>Fim<input type="date" value={f.ends_on} onChange={e => setF({ ...f, ends_on: e.target.value })} /></label>
+      </div>
+      {!routine && <label>Quantos treinos (A, B, C…)?<div className="pp-chips">{[1, 2, 3, 4, 5].map(n => <button type="button" key={n} className={f.count === n ? "sel" : ""} onClick={() => setF({ ...f, count: n })}>{n === 1 ? "Só A" : "A–" + LETTERS[n - 1]}</button>)}</div></label>}
+      {err && <p className="pp-error" role="alert">{err}</p>}
+      <button className="pp-btn" disabled={busy}>{busy ? "Salvando…" : routine ? "Salvar" : "Criar rotina"}</button>
+    </form>
+  </Sheet>;
+}

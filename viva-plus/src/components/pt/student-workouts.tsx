@@ -1,0 +1,123 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Check, ClipboardList, Dumbbell, Play, Timer, Trophy, X } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { addDays, engagement, fmtDate, restLabel, todayISO, waLink, type PtCheckin, type PtExercise, type PtRoutine, type PtWorkout } from "@/lib/personal-panel";
+import { MonthCalendar, WeekStrip } from "@/components/pt/pt-ui";
+import WhatsAppIcon from "@/components/whatsapp-icon";
+
+type Trainer = { link_id: string; trainer_name: string; photo_url: string | null; cref: string; whatsapp: string | null; instagram: string | null };
+
+/** Aluno: treinos que o personal montou, frequência e "Iniciar treino". */
+export default function StudentWorkouts() {
+  const sb = useMemo(() => createClient(), []);
+  const [trainers, setTrainers] = useState<Trainer[] | null>(null);
+  const [link, setLink] = useState<string | null>(null);
+  useEffect(() => {
+    sb.rpc("viva_pt_my_trainers").then(({ data, error }) => {
+      if (error) console.error("VIVA pt my trainers", error);
+      const list = (data ?? []) as Trainer[]; setTrainers(list); setLink(list[0]?.link_id ?? null);
+    });
+  }, [sb]);
+
+  if (!trainers) return <p className="pp-muted pp-loading">Carregando seus treinos…</p>;
+  if (!trainers.length) return <div className="pp-empty"><Dumbbell size={30} aria-hidden /><b>Você ainda não tem um personal na VIVA+</b><span>Peça ao seu personal o link de acesso. Quando você entrar por ele, os treinos aparecem aqui.</span><Link className="pp-btn" href="/saude/personais">Encontrar um personal perto de mim</Link></div>;
+  const t = trainers.find(x => x.link_id === link) ?? trainers[0];
+  return <div className="pp-stack">
+    {trainers.length > 1 && <div className="pp-chips">{trainers.map(x => <button key={x.link_id} type="button" className={x.link_id === t.link_id ? "sel" : ""} onClick={() => setLink(x.link_id)}>{x.trainer_name}</button>)}</div>}
+    <section className="pp-trainer">
+      {t.photo_url ? <img src={t.photo_url} alt="" /> : <span className="pp-avatar lg" aria-hidden>{t.trainer_name.slice(0, 1)}</span>}
+      <div><span className="pp-eyebrow">SEU PERSONAL</span><b>{t.trainer_name}</b><small>CREF {t.cref}</small></div>
+      {t.whatsapp && <a className="pp-wa lg" href={waLink(t.whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="Falar com o personal no WhatsApp"><WhatsAppIcon size={22} /></a>}
+    </section>
+    <LinkWorkouts key={t.link_id} linkId={t.link_id} />
+  </div>;
+}
+
+function LinkWorkouts({ linkId }: { linkId: string }) {
+  const sb = useMemo(() => createClient(), []);
+  const [routines, setRoutines] = useState<PtRoutine[] | null>(null);
+  const [workouts, setWorkouts] = useState<PtWorkout[]>([]);
+  const [exercises, setExercises] = useState<PtExercise[]>([]);
+  const [checkins, setCheckins] = useState<PtCheckin[]>([]);
+  const [rid, setRid] = useState<string | null>(null); const [wid, setWid] = useState<string | null>(null);
+  const [session, setSession] = useState<Set<string> | null>(null); // treino em andamento: exercícios feitos
+  const [rest, setRest] = useState<{ id: string; ends: number } | null>(null); const [now, setNow] = useState(Date.now());
+  const [busy, setBusy] = useState(false); const [msg, setMsg] = useState("");
+  const today = todayISO();
+
+  useEffect(() => {
+    (async () => {
+      const [{ data: rs }, { data: cs }] = await Promise.all([
+        sb.from("viva_pt_routines").select("*").eq("student_link_id", linkId).eq("archived", false).order("position").order("created_at", { ascending: false }),
+        sb.from("viva_pt_checkins").select("*").eq("student_link_id", linkId).gte("done_on", addDays(today, -400)).order("done_on", { ascending: false }),
+      ]);
+      const r = (rs ?? []) as PtRoutine[]; setRoutines(r); setCheckins((cs ?? []) as PtCheckin[]);
+      if (!r.length) return;
+      const { data: ws } = await sb.from("viva_pt_workouts").select("*").in("routine_id", r.map(x => x.id)).order("position");
+      const w = (ws ?? []) as PtWorkout[]; setWorkouts(w);
+      if (w.length) { const { data: ex } = await sb.from("viva_pt_exercises").select("*").in("workout_id", w.map(x => x.id)).order("position"); setExercises((ex ?? []) as PtExercise[]); }
+      // Sugere o próximo treino da sequência (depois do último feito).
+      const first = r[0].id; setRid(first);
+      const own = w.filter(x => x.routine_id === first);
+      const lastDone = ((cs ?? []) as PtCheckin[]).find(c => own.some(o => o.id === c.workout_id));
+      const idx = lastDone ? own.findIndex(o => o.id === lastDone.workout_id) : -1;
+      setWid(own[(idx + 1) % Math.max(own.length, 1)]?.id ?? own[0]?.id ?? null);
+    })();
+  }, [sb, linkId, today]);
+
+  useEffect(() => {
+    if (!rest) return;
+    const t = setInterval(() => { const n = Date.now(); setNow(n); if (n >= rest.ends) { setRest(null); try { navigator.vibrate?.([200, 100, 200]); } catch { /* sem vibração */ } } }, 250);
+    return () => clearInterval(t);
+  }, [rest]);
+
+  const days = useMemo(() => new Set(checkins.map(c => c.done_on)), [checkins]);
+  if (!routines) return <p className="pp-muted">Carregando…</p>;
+  const e = engagement(checkins);
+  const freq = <>
+    <section className="pp-card"><h2>Sua frequência</h2><WeekStrip days={days} /><p className="pp-muted">{e.monthDays ? `Você treinou ${e.monthDays} ${e.monthDays === 1 ? "dia" : "dias"} este mês.` : "Nenhum treino este mês ainda. Bora começar?"}</p></section>
+  </>;
+  if (!routines.length) return <>{freq}<div className="pp-empty"><ClipboardList size={30} aria-hidden /><b>Seu personal ainda está montando seus treinos</b><span>Assim que ficarem prontos, eles aparecem aqui.</span></div></>;
+
+  const routine = routines.find(r => r.id === rid) ?? routines[0];
+  const own = workouts.filter(w => w.routine_id === routine.id);
+  const w = own.find(x => x.id === wid) ?? own[0];
+  const wex = w ? exercises.filter(x => x.workout_id === w.id).sort((a, b) => a.position - b.position) : [];
+  const doneToday = w ? checkins.some(c => c.workout_id === w.id && c.done_on === today) : false;
+
+  async function finish() {
+    if (!w) return;
+    setBusy(true); setMsg("");
+    const { data, error } = await sb.rpc("viva_pt_checkin", { p_workout: w.id });
+    setBusy(false);
+    if (error) { console.error("VIVA pt checkin", error); setMsg("Não consegui registrar. Confira a conexão e tente de novo."); return; }
+    if (!(data as { already?: boolean })?.already) setCheckins(l => [{ id: crypto.randomUUID(), student_link_id: linkId, workout_id: w.id, workout_name: w.name, done_on: today, source: "aluno" }, ...l]);
+    setSession(null); setRest(null); setMsg("Treino concluído! Seu personal já vê na frequência. 💪");
+  }
+
+  return <>
+    {freq}
+    <section className="pp-card">
+      {routines.length > 1 && <div className="pp-chips">{routines.map(r => <button type="button" key={r.id} className={r.id === routine.id ? "sel" : ""} onClick={() => { setRid(r.id); setWid(null); setSession(null); }}>{r.name}</button>)}</div>}
+      <h2>{routine.name}</h2>
+      {(routine.goal || routine.ends_on) && <p className="pp-muted">{[routine.goal, routine.ends_on && `válido até ${fmtDate(routine.ends_on)}`].filter(Boolean).join(" · ")}</p>}
+      <div className="pp-tabs-scroll" role="tablist">{own.map(x => <button type="button" role="tab" key={x.id} aria-selected={x.id === w?.id} className={x.id === w?.id ? "sel" : ""} onClick={() => { setWid(x.id); setSession(null); }}>{x.name}{checkins.some(c => c.workout_id === x.id && c.done_on === today) && <Check size={14} aria-label="feito hoje" />}</button>)}</div>
+    </section>
+    {msg && <p className="pp-ok" role="status"><Trophy size={18} aria-hidden />{msg}</p>}
+    {!w ? <p className="pp-muted">Este treino ainda não tem exercícios.</p> : <>
+      {!session ? <button type="button" className="pp-btn big" onClick={() => { setSession(new Set()); setMsg(""); }} disabled={!wex.length}><Play size={20} />{doneToday ? "Fazer de novo" : "Iniciar treino"}</button>
+        : <div className="pp-progress"><span>{session.size} de {wex.length} exercícios</span><i><em style={{ width: `${wex.length ? (session.size / wex.length) * 100 : 0}%` }} /></i><button type="button" className="pp-icon-btn" onClick={() => { setSession(null); setRest(null); }} aria-label="Sair do treino"><X size={18} /></button></div>}
+      <ul className="pp-exercises">{wex.map((x, i) => { const done = session?.has(x.id); const timing = rest?.id === x.id; return <li key={x.id} className={"pp-ex view" + (done ? " done" : "")}>
+        <div className="pp-ex-head">{session ? <button type="button" className={"pp-tick" + (done ? " on" : "")} aria-pressed={done} aria-label={done ? "Desmarcar" : "Marcar como feito"} onClick={() => setSession(s => { const n = new Set(s); if (n.has(x.id)) n.delete(x.id); else n.add(x.id); return n; })}>{done && <Check size={16} strokeWidth={3} />}</button> : <span className="pp-ex-n">{i + 1}</span>}
+          <div><b>{x.name}</b>{x.muscle && <small>{x.muscle}</small>}</div></div>
+        <dl className="pp-ex-info">{x.sets_reps && <div><dt>Séries</dt><dd>{x.sets_reps}</dd></div>}{x.load && <div><dt>Carga</dt><dd>{x.load}</dd></div>}{x.rest_seconds != null && x.rest_seconds > 0 && <div><dt>Intervalo</dt><dd>{restLabel(x.rest_seconds)}</dd></div>}</dl>
+        {x.notes && <p className="pp-ex-obs">{x.notes}</p>}
+        {session && x.rest_seconds ? <button type="button" className={"pp-btn ghost sm" + (timing ? " timing" : "")} onClick={() => setRest(timing ? null : { id: x.id, ends: Date.now() + x.rest_seconds! * 1000 })}><Timer size={16} />{timing ? `Descanso: ${Math.max(0, Math.ceil((rest!.ends - now) / 1000))}s (parar)` : `Descansar ${restLabel(x.rest_seconds)}`}</button> : null}
+      </li>; })}</ul>
+      {session && <button type="button" className="pp-btn big" onClick={finish} disabled={busy}>{busy ? "Salvando…" : <><Check size={20} />Concluir treino</>}</button>}
+    </>}
+    <section className="pp-card"><h2>Seus treinos no mês</h2><MonthCalendar days={days} /></section>
+  </>;
+}

@@ -16,10 +16,12 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" | "reset" 
   const nextParam = params.get("next") || "";
   const pro: "personal" | "gym" | null = nextParam.startsWith("/parceiros") ? "personal" : nextParam.startsWith("/academias") ? "gym" : null;
   const proNext = pro === "personal" ? "/parceiros" : pro === "gym" ? "/academias" : "";
-  const proQuery = proNext ? "?next=" + encodeURIComponent(proNext) : "";
+  // Veio do link de convite do personal: depois de criar a conta/entrar, volta para o convite e vê os treinos.
+  const inviteNext = /^\/convite-personal\/[A-Z0-9]{4,20}$/.test(nextParam) ? nextParam : "";
+  const proQuery = proNext ? "?next=" + encodeURIComponent(proNext) : inviteNext ? "?next=" + encodeURIComponent(inviteNext) : "";
   // Veio do Diagnóstico da Vida (tráfego pago): depois do cadastro vai direto para o pagamento do Pro, sem teste grátis.
   const funnel = !pro && params.get("origem") === FUNNEL_OFFER;
-  const afterSignup = funnel ? "/oferta-pro" : "/assinar" + proQuery;
+  const afterSignup = funnel ? "/oferta-pro" : inviteNext || "/assinar" + proQuery;
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

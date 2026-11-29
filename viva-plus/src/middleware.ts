@@ -39,7 +39,7 @@ export async function middleware(request: NextRequest) {
     }
   } catch (error) { console.error("[VIVA+] Erro no middleware de autenticação:", error); }
 
-  const protectedPaths = ["/meu-dia", "/agenda", "/financas", "/economizar", "/assistente", "/perfil", "/admin"];
+  const protectedPaths = ["/meu-dia", "/agenda", "/financas", "/economizar", "/assistente", "/perfil", "/admin", "/personal", "/meus-treinos"];
   const isProtectedPath = protectedPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
   if (!user && isProtectedPath) {
     const target = request.nextUrl.clone(); target.pathname = "/login"; target.searchParams.set("next", pathname);
