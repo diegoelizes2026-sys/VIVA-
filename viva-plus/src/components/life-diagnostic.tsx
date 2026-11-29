@@ -127,28 +127,29 @@ export default function LifeDiagnostic() {
         <ol>{PLAN[result.worst].map((s, i) => <li key={s.title} className={i === 0 ? "" : "is-locked"}>
           <b>{i === 0 ? s.title : "Passo " + (i + 1) + " do seu plano"}</b>
           <span className={i === 0 ? "lv-fade" : "lv-blur-text"} aria-hidden={i !== 0}>{s.text}</span>
-          {i !== 0 && <em><Lock aria-hidden />Liberado no Pro</em>}
+          {i !== 0 && <em><Lock aria-hidden />Liberado no VIVA Pro</em>}
         </li>)}</ol>
       </section>
 
       <section ref={offerRef} className="dq-card dq-cta lv-offer">
-        <h2>Para ter o controle total da sua vida, assine o Pro.</h2>
+        <h2>Assine o VIVA Pro e receba seu diagnóstico completo na hora</h2>
+        <p className="lv-explain">Você assina o <b>VIVA Pro</b> (mensal). O diagnóstico completo e a VIVA no seu WhatsApp já vêm incluídos.</p>
         <ul className="lv-get">
-          <li><Sparkles aria-hidden />Diagnóstico completo das 5 áreas + plano passo a passo</li>
+          <li><Sparkles aria-hidden />Incluso: diagnóstico completo das 5 áreas + plano passo a passo</li>
           <li><Sparkles aria-hidden />A VIVA no seu WhatsApp: gastos, contas, agenda e lembretes</li>
           <li><Sparkles aria-hidden />Quanto você pode gastar por dia até o salário</li>
           <li><Sparkles aria-hidden />Diário de alimentação com foto do prato, água e treinos</li>
         </ul>
         {offer && <OfferCountdown expiresAt={offer.expiresAt} onExpire={onExpire} />}
-        <button type="button" className="dq-btn light" onClick={cta}>Liberar meu diagnóstico completo <ArrowRight aria-hidden /></button>
+        <button type="button" className="dq-btn light" onClick={cta}>Assinar o VIVA Pro <ArrowRight aria-hidden /></button>
         <p className="lv-price">{promo ? <><s>{brl(FUNNEL_REGULAR_BRL)}</s> <b>{brl(FUNNEL_PRICE_BRL)}</b>/mês</> : <><b>{brl(FUNNEL_REGULAR_BRL)}</b>/mês</>}<br /><small>menos de {pricePerDay(price)} por dia · cancele quando quiser</small></p>
         <p className="lv-guarantee"><ShieldCheck aria-hidden /><span><b>Garantia de 7 dias.</b> Não gostou? Devolvemos 100% do valor, sem perguntas.</span></p>
       </section>
       {proof ? <p className="lv-proof"><Flame aria-hidden /><span><b>{proof.toLocaleString("pt-BR")} pessoas</b> fizeram o diagnóstico nos últimos 7 dias</span></p> : null}
       <p className="dq-disclaimer"><ShieldCheck aria-hidden />Resultado educativo, calculado a partir das suas respostas. Não substitui orientação médica ou financeira profissional.</p>
 
-      {!offerVisible && !signup && <div className="lv-sticky"><div><b>{promo ? brl(FUNNEL_PRICE_BRL) : brl(FUNNEL_REGULAR_BRL)}/mês</b><span>{promo ? "Promoção por tempo limitado" : "Garantia de 7 dias"}</span></div><button type="button" onClick={cta}>Liberar diagnóstico <ArrowRight aria-hidden /></button></div>}
-      <FunnelSignup open={signup} onClose={closeSignup} lifeAnswers={answers} headline={`Libere o plano completo para ${AREA_LABEL[result.worst].toLowerCase()}`} />
+      {!offerVisible && !signup && <div className="lv-sticky"><div><b>VIVA Pro · {promo ? brl(FUNNEL_PRICE_BRL) : brl(FUNNEL_REGULAR_BRL)}/mês</b><span>{promo ? "Promoção por tempo limitado" : "Garantia de 7 dias"}</span></div><button type="button" onClick={cta}>Assinar o Pro <ArrowRight aria-hidden /></button></div>}
+      <FunnelSignup open={signup} onClose={closeSignup} lifeAnswers={answers} headline="Crie sua conta para assinar o VIVA Pro" />
     </>}
   </main>;
 }

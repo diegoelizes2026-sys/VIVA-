@@ -78,7 +78,7 @@ export default function FunnelSignup({ open, onClose, lifeAnswers, leadId, headl
       <label className="dq-field">Crie uma senha<span className="fs-pass"><input type={show ? "text" : "password"} autoComplete="new-password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} placeholder="Mínimo de 8 caracteres" /><button type="button" onClick={() => setShow(v => !v)} aria-label={show ? "Ocultar senha" : "Mostrar senha"}>{show ? <EyeOff aria-hidden /> : <Eye aria-hidden />}</button></span></label>
       <label className="dq-check"><input type="checkbox" checked={terms} onChange={e => setTerms(e.target.checked)} /><span>Li e aceito os <a href="/termos" target="_blank" rel="noopener noreferrer">Termos de Uso</a> e a <a href="/privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade</a></span></label>
       {msg && <p className="dq-err" role="alert">{msg.text}{msg.login && <> <Link href="/login?next=/oferta-pro">Entrar com minha conta</Link></>}</p>}
-      <button className="dq-btn" disabled={busy}>{busy ? "Criando sua conta…" : <>Continuar para o Pro <ArrowRight aria-hidden /></>}</button>
+      <button className="dq-btn" disabled={busy}>{busy ? "Criando sua conta…" : <>Continuar para o VIVA Pro <ArrowRight aria-hidden /></>}</button>
       <p className="fs-trust"><Lock aria-hidden />Seus dados ficam protegidos <ShieldCheck aria-hidden />Garantia de 7 dias no Pro</p>
     </form>
   </div>;

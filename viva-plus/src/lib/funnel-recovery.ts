@@ -48,7 +48,7 @@ export async function runFunnelRecovery(admin: Admin) {
           "Garantia de 7 dias: se não gostar, devolvemos 100% do valor, sem perguntas.",
         ],
         highlight: promoOpen ? { label: `Promoção até ${hhmm(r.offer_until)}`, value: `${brl(FUNNEL_PRICE_BRL)}/mês` } : { label: "Plano Pro", value: `${brl(FUNNEL_REGULAR_BRL)}/mês` },
-        cta: { label: "Liberar meu diagnóstico", url: `${SITE}/oferta-pro` },
+        cta: { label: "Assinar o VIVA Pro", url: `${SITE}/oferta-pro` },
       }, r.user_id);
       if (ok) sent++;
     }

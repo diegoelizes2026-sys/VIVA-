@@ -68,7 +68,8 @@ export default function ProOfferCheckout({ deadline, expiredAt, regular, firstNa
 
     <section className="dq-card lv-hook">
       <span className="dq-pill lv-pill">Conta criada{firstName ? `, ${firstName}` : ""}!</span>
-      <h1>Para ter o controle total da sua vida, assine o Pro.</h1>
+      <h1>Último passo: assine o VIVA Pro</h1>
+      <p className="lv-explain">É a assinatura mensal do app. Seu diagnóstico completo e a VIVA no WhatsApp liberam assim que o pagamento confirmar.</p>
       {result ? <div className="lv-alert"><small>Seu ponto mais desequilibrado: {AREA_LABEL[result.worst]}</small><b>{result.headline}</b></div>
         : <p>Seu número do dia, a VIVA no seu WhatsApp e tudo do Pro liberados assim que o pagamento confirmar.</p>}
     </section>
@@ -76,7 +77,7 @@ export default function ProOfferCheckout({ deadline, expiredAt, regular, firstNa
     <section className="dq-card lv-pay">
       {deadline ? <OfferCountdown expiresAt={deadline} onExpire={onExpire} regular={regular} />
         : expiredAt ? <OfferCountdown expiresAt={expiredAt} regular={regular} /> : null}
-      <div className="lv-plan"><span>Plano Pro · mensal<small>menos de {pricePerDay(price)} por dia</small></span>{promo ? <strong><s>{brl(regular)}</s> {brl(FUNNEL_PRICE_BRL)}<small>/mês</small></strong> : <strong>{brl(regular)}<small>/mês</small></strong>}</div>
+      <div className="lv-plan"><span>VIVA Pro · mensal<small>menos de {pricePerDay(price)} por dia</small></span>{promo ? <strong><s>{brl(regular)}</s> {brl(FUNNEL_PRICE_BRL)}<small>/mês</small></strong> : <strong>{brl(regular)}<small>/mês</small></strong>}</div>
       <ul className="lv-get">
         <li><Check aria-hidden />Diagnóstico completo e plano para cada área</li>
         <li><Check aria-hidden />VIVA no WhatsApp sem limite de mensagens</li>
@@ -84,9 +85,9 @@ export default function ProOfferCheckout({ deadline, expiredAt, regular, firstNa
         <li><Check aria-hidden />Saúde: foto do prato, calorias, água e treinos</li>
         <li><Check aria-hidden />Áudio e foto de comprovante à vontade</li>
       </ul>
-      <button type="button" className="dq-btn lv-pay-btn" disabled={!!loading} onClick={() => pay("pix")}>{loading === "pix" ? "Gerando Pix…" : <>Assinar o Pro com Pix</>}</button>
+      <button type="button" className="dq-btn lv-pay-btn" disabled={!!loading} onClick={() => pay("pix")}>{loading === "pix" ? "Gerando Pix…" : <>Assinar o VIVA Pro com Pix</>}</button>
       <p className="lv-price under">{promo ? <><s>{brl(regular)}</s> <b>{brl(price)}</b></> : <b>{brl(price)}</b>} · libera na hora</p>
-      <button type="button" className="dq-btn ghost" disabled={!!loading} onClick={() => pay("card")}><CreditCard aria-hidden />{loading === "card" ? "Abrindo o cartão…" : `Assinar no cartão · ${brl(price)}/mês`}</button>
+      <button type="button" className="dq-btn ghost" disabled={!!loading} onClick={() => pay("card")}><CreditCard aria-hidden />{loading === "card" ? "Abrindo o cartão…" : `Assinar o VIVA Pro no cartão · ${brl(price)}/mês`}</button>
       {error && <p className="dq-err" role="alert">{error}</p>}
       <div className="lv-guarantee big"><ShieldCheck aria-hidden /><span><b>Garantia de 7 dias</b>Use o Pro à vontade. Se não gostar, peça o reembolso em até 7 dias e devolvemos 100% do valor, sem perguntas.</span></div>
       {proof ? <p className="lv-proof in-card"><Flame aria-hidden /><span><b>{proof.toLocaleString("pt-BR")} pessoas</b> fizeram o diagnóstico nos últimos 7 dias</span></p> : null}
@@ -106,10 +107,10 @@ export default function ProOfferCheckout({ deadline, expiredAt, regular, firstNa
       <section className="fs-sheet lv-exit">
         <button type="button" className="fs-close" onClick={() => setExit(false)} aria-label="Fechar"><X aria-hidden /></button>
         <span className="fs-step">Antes de sair{firstName ? `, ${firstName}` : ""}</span>
-        <h2 id="ex-title">{result ? `Seu plano para ${AREA_LABEL[result.worst].toLowerCase()} já está pronto` : "Seu Pro está a um passo"}</h2>
+        <h2 id="ex-title">{result ? `Seu plano para ${AREA_LABEL[result.worst].toLowerCase()} já está pronto` : "Seu VIVA Pro está a um passo"}</h2>
         {result && <p className="fs-sub">{result.headline}. Sem um plano, isso continua igual no mês que vem.</p>}
         <ul className="lv-get dark"><li><ShieldCheck aria-hidden />Teste por 7 dias. Não gostou, devolvemos 100%.</li><li><Check aria-hidden />{promo ? `${brl(FUNNEL_PRICE_BRL)} até ${clock(deadline!)}: menos de ${pricePerDay(FUNNEL_PRICE_BRL)} por dia` : `Menos de ${pricePerDay(price)} por dia`}</li><li><Check aria-hidden />Cancele quando quiser, sem multa</li></ul>
-        <button type="button" className="dq-btn lv-pay-btn" onClick={() => pay("pix")}>Liberar meu plano com Pix · {brl(price)}</button>
+        <button type="button" className="dq-btn lv-pay-btn" onClick={() => pay("pix")}>Assinar o VIVA Pro com Pix · {brl(price)}</button>
         <button type="button" className="lv-exit-no" onClick={() => window.location.assign("/meu-dia")}>Continuar no plano grátis</button>
       </section>
     </div>}

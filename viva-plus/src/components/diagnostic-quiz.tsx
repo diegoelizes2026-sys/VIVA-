@@ -194,7 +194,7 @@ export default function DiagnosticQuiz() {
       <section className="dq-card"><h2>3 dicas para você</h2><ol className="dq-tips">{result.tips.map(t => <li key={t}>{t}</li>)}</ol></section>
 
       <section className="dq-card dq-cta">
-        <h2>Para ter o controle total do seu dinheiro, assine o Pro.</h2>
+        <h2>Para ter o controle total do seu dinheiro, assine o VIVA Pro.</h2>
         <ul className="lv-get">
           <li><Check aria-hidden />Seu número do dia, todo dia, no WhatsApp</li>
           <li><Check aria-hidden />Aviso antes das contas vencerem</li>
