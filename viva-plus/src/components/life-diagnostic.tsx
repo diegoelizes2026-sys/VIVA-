@@ -1,8 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Flame, Lock, ShieldCheck, Sparkles } from "lucide-react";
-import OfferCountdown from "@/components/offer-countdown";
+import { ArrowLeft, ArrowRight, Check, Flame, Lock, ShieldCheck } from "lucide-react";
+import ProFeatures, { FunnelPrice } from "@/components/pro-features";
 import FunnelSignup from "@/components/funnel-signup";
 import { createClient } from "@/lib/supabase/client";
 import { AREA_LABEL, FUNNEL_PRICE_BRL, FUNNEL_REGULAR_BRL, LIFE_KEY, PLAN, QUESTIONS, brl, computeLife, pricePerDay, type Area, type LifeAnswers, type LifeResult } from "@/lib/life-diagnostic";
@@ -27,8 +27,6 @@ export default function LifeDiagnostic() {
   const [stage, setStage] = useState<Stage>("intro");
   const [answers, setAnswers] = useState<LifeAnswers>({});
   const [result, setResult] = useState<LifeResult | null>(null);
-  const [offer, setOffer] = useState<{ expiresAt: string } | null>(null);
-  const [expired, setExpired] = useState(false);
   const [analysed, setAnalysed] = useState(0);
   const [signup, setSignup] = useState(false);
   const [logged, setLogged] = useState(false);
@@ -72,15 +70,15 @@ export default function LifeDiagnostic() {
     save(LIFE_KEY, { answers: a, result: r, at: new Date().toISOString() });
     const started = Date.now();
     const tick = setInterval(() => setAnalysed(n => Math.min(ANALYSIS.length, n + 1)), 420);
-    try { const d = await fetch("/api/funnel/offer", { method: "POST" }).then(res => res.json()); if (d.expiresAt) setOffer({ expiresAt: d.expiresAt }); } catch { /* sem rede: sem relógio */ }
+    try { await fetch("/api/funnel/offer", { method: "POST" }); // guarda o token do funil (cookie) para o checkout } catch { /* sem rede */ }
     // "Analisando" curto: mostra que o resultado foi montado com as respostas.
     setTimeout(() => { clearInterval(tick); setStage("result"); event("vida_result"); }, Math.max(0, 2400 - (Date.now() - started)));
   }
 
-  const onExpire = useCallback(() => setExpired(true), []);
   const closeSignup = useCallback(() => setSignup(false), []);
-  const promo = !!offer && !expired;
-  const price = promo ? FUNNEL_PRICE_BRL : FUNNEL_REGULAR_BRL;
+  // Funil: quem fez o diagnóstico assina o Pro por R$19,90, sem prazo.
+  const promo = true;
+  const price = FUNNEL_PRICE_BRL;
   function cta() { event("vida_cta"); if (logged) window.location.assign("/oferta-pro"); else setSignup(true); }
   const qIndex = typeof stage === "number" ? stage : -1;
   const q = qIndex >= 0 ? QUESTIONS[qIndex] : null;
@@ -134,13 +132,8 @@ export default function LifeDiagnostic() {
       <section ref={offerRef} className="dq-card dq-cta lv-offer">
         <h2>Assine o VIVA Pro e receba seu diagnóstico completo na hora</h2>
         <p className="lv-explain">Você assina o <b>VIVA Pro</b> (mensal). O diagnóstico completo e a VIVA no seu WhatsApp já vêm incluídos.</p>
-        <ul className="lv-get">
-          <li><Sparkles aria-hidden />Incluso: diagnóstico completo das 5 áreas + plano passo a passo</li>
-          <li><Sparkles aria-hidden />A VIVA no seu WhatsApp: gastos, contas, agenda e lembretes</li>
-          <li><Sparkles aria-hidden />Quanto você pode gastar por dia até o salário</li>
-          <li><Sparkles aria-hidden />Diário de alimentação com foto do prato, água e treinos</li>
-        </ul>
-        {offer && <OfferCountdown expiresAt={offer.expiresAt} onExpire={onExpire} />}
+        <ProFeatures dark />
+        <FunnelPrice />
         <button type="button" className="dq-btn light" onClick={cta}>Assinar o VIVA Pro <ArrowRight aria-hidden /></button>
         <p className="lv-price">{promo ? <><s>{brl(FUNNEL_REGULAR_BRL)}</s> <b>{brl(FUNNEL_PRICE_BRL)}</b>/mês</> : <><b>{brl(FUNNEL_REGULAR_BRL)}</b>/mês</>}<br /><small>menos de {pricePerDay(price)} por dia · cancele quando quiser</small></p>
         <p className="lv-guarantee"><ShieldCheck aria-hidden /><span><b>Garantia de 7 dias.</b> Não gostou? Devolvemos 100% do valor, sem perguntas.</span></p>
@@ -148,7 +141,7 @@ export default function LifeDiagnostic() {
       {proof ? <p className="lv-proof"><Flame aria-hidden /><span><b>{proof.toLocaleString("pt-BR")} pessoas</b> fizeram o diagnóstico nos últimos 7 dias</span></p> : null}
       <p className="dq-disclaimer"><ShieldCheck aria-hidden />Resultado educativo, calculado a partir das suas respostas. Não substitui orientação médica ou financeira profissional.</p>
 
-      {!offerVisible && !signup && <div className="lv-sticky"><div><b>VIVA Pro · {promo ? brl(FUNNEL_PRICE_BRL) : brl(FUNNEL_REGULAR_BRL)}/mês</b><span>{promo ? "Promoção por tempo limitado" : "Garantia de 7 dias"}</span></div><button type="button" onClick={cta}>Assinar o Pro <ArrowRight aria-hidden /></button></div>}
+      {!offerVisible && !signup && <div className="lv-sticky"><div><b>VIVA Pro · {promo ? brl(FUNNEL_PRICE_BRL) : brl(FUNNEL_REGULAR_BRL)}/mês</b><span>Preço exclusivo do diagnóstico</span></div><button type="button" onClick={cta}>Assinar o Pro <ArrowRight aria-hidden /></button></div>}
       <FunnelSignup open={signup} onClose={closeSignup} lifeAnswers={answers} headline="Crie sua conta para assinar o VIVA Pro" />
     </>}
   </main>;

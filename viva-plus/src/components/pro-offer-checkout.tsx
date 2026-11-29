@@ -1,19 +1,19 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, CreditCard, Flame, Lock, ShieldCheck, Sparkles, X } from "lucide-react";
-import OfferCountdown from "@/components/offer-countdown";
+import ProFeatures, { FunnelPrice } from "@/components/pro-features";
 import { useDiagnosticsCount } from "@/components/life-diagnostic";
 import { PixSheet, type PixData } from "@/app/(app)/planos/checkout-actions";
 import { createClient } from "@/lib/supabase/client";
-import { AREA_LABEL, FUNNEL_OFFER, FUNNEL_PRICE_BRL, LIFE_KEY, PLAN, brl, clock, pricePerDay, type LifeAnswers, type LifeResult } from "@/lib/life-diagnostic";
+import { AREA_LABEL, FUNNEL_OFFER, FUNNEL_PRICE_BRL, LIFE_KEY, PLAN, brl, pricePerDay, type LifeAnswers, type LifeResult } from "@/lib/life-diagnostic";
 
 function load<T>(k: string): T | null { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) as T : null; } catch { return null; } }
 const EXIT_KEY = "viva-offer-exit-shown";
 
 /** Tela de pagamento do Pro no funil: gancho, resultado parcial, plano bloqueado, relógio, preço abaixo do botão e garantia. */
-export default function ProOfferCheckout({ deadline, expiredAt, regular, firstName, hasAnswers }: { deadline: string | null; expiredAt: string | null; regular: number; firstName: string; hasAnswers?: boolean }) {
+export default function ProOfferCheckout({ funnel, regular, firstName, hasAnswers }: { funnel: boolean; regular: number; firstName: string; hasAnswers?: boolean }) {
   const [result, setResult] = useState<LifeResult | null>(null);
-  const [expired, setExpired] = useState(!deadline);
+  const [expired, setExpired] = useState(!funnel);
   const [loading, setLoading] = useState<"pix" | "card" | null>(null);
   const [error, setError] = useState("");
   const [pix, setPix] = useState<PixData | null>(null);
@@ -45,8 +45,7 @@ export default function ProOfferCheckout({ deadline, expiredAt, regular, firstNa
     try { void fetch("/api/diagnostic/event", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session: session.current, event: name, ...(load<Record<string, string>>(LIFE_KEY + ":utm") || {}) }), keepalive: true }).catch(() => {}); } catch { /* sem rede */ }
   }
 
-  const onExpire = useCallback(() => setExpired(true), []);
-  const promo = !!deadline && !expired;
+  const promo = funnel && !expired;
   const price = promo ? FUNNEL_PRICE_BRL : regular;
 
   async function pay(method: "pix" | "card") {
@@ -54,7 +53,7 @@ export default function ProOfferCheckout({ deadline, expiredAt, regular, firstNa
     try {
       const r = await fetch("/api/billing/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ planId: "pro", interval: "monthly", method, ...(promo ? { offer: FUNNEL_OFFER } : {}) }) });
       const d = await r.json();
-      if (r.status === 410) { setExpired(true); throw new Error(d.error || "A promoção terminou. O Pro segue pelo preço normal."); }
+      if (r.status === 403) { setExpired(true); throw new Error(d.error || "Esse preço é exclusivo de quem fez o diagnóstico."); }
       if (!r.ok) throw new Error(d.error || "Não foi possível iniciar o pagamento.");
       if (method === "card" && d.checkoutUrl) { window.location.assign(d.checkoutUrl); return; }
       setPix(d);
@@ -75,23 +74,16 @@ export default function ProOfferCheckout({ deadline, expiredAt, regular, firstNa
     </section>
 
     <section className="dq-card lv-pay">
-      {deadline ? <OfferCountdown expiresAt={deadline} onExpire={onExpire} regular={regular} />
-        : expiredAt ? <OfferCountdown expiresAt={expiredAt} regular={regular} /> : null}
+      {promo && <FunnelPrice />}
       <div className="lv-plan"><span>VIVA Pro · mensal<small>menos de {pricePerDay(price)} por dia</small></span>{promo ? <strong><s>{brl(regular)}</s> {brl(FUNNEL_PRICE_BRL)}<small>/mês</small></strong> : <strong>{brl(regular)}<small>/mês</small></strong>}</div>
-      <ul className="lv-get">
-        <li><Check aria-hidden />Diagnóstico completo e plano para cada área</li>
-        <li><Check aria-hidden />VIVA no WhatsApp sem limite de mensagens</li>
-        <li><Check aria-hidden />Número do dia, contas e lembretes antes do vencimento</li>
-        <li><Check aria-hidden />Saúde: foto do prato, calorias, água e treinos</li>
-        <li><Check aria-hidden />Áudio e foto de comprovante à vontade</li>
-      </ul>
+      <ProFeatures />
       <button type="button" className="dq-btn lv-pay-btn" disabled={!!loading} onClick={() => pay("pix")}>{loading === "pix" ? "Gerando Pix…" : <>Assinar o VIVA Pro com Pix</>}</button>
       <p className="lv-price under">{promo ? <><s>{brl(regular)}</s> <b>{brl(price)}</b></> : <b>{brl(price)}</b>} · libera na hora</p>
       <button type="button" className="dq-btn ghost" disabled={!!loading} onClick={() => pay("card")}><CreditCard aria-hidden />{loading === "card" ? "Abrindo o cartão…" : `Assinar o VIVA Pro no cartão · ${brl(price)}/mês`}</button>
       {error && <p className="dq-err" role="alert">{error}</p>}
       <div className="lv-guarantee big"><ShieldCheck aria-hidden /><span><b>Garantia de 7 dias</b>Use o Pro à vontade. Se não gostar, peça o reembolso em até 7 dias e devolvemos 100% do valor, sem perguntas.</span></div>
       {proof ? <p className="lv-proof in-card"><Flame aria-hidden /><span><b>{proof.toLocaleString("pt-BR")} pessoas</b> fizeram o diagnóstico nos últimos 7 dias</span></p> : null}
-      <p className="lv-fine">No Pix, vale por 30 dias e não renova sozinho. No cartão, {brl(price)} por mês, renovação automática{promo ? ": o preço não aumenta enquanto você mantiver a assinatura" : ""}; cancele quando quiser, sem multa.{promo && deadline ? ` Preço promocional para assinaturas feitas até ${clock(deadline)}.` : ""} Ao assinar, você concorda com os <a href="/termos" target="_blank" rel="noopener noreferrer">Termos de Uso</a> e a <a href="/reembolso" target="_blank" rel="noopener noreferrer">Política de Reembolso</a>.</p>
+      <p className="lv-fine">No Pix, vale por 30 dias e não renova sozinho. No cartão, {brl(price)} por mês, renovação automática{promo ? ": o preço não aumenta enquanto você mantiver a assinatura" : ""}; cancele quando quiser, sem multa. Ao assinar, você concorda com os <a href="/termos" target="_blank" rel="noopener noreferrer">Termos de Uso</a> e a <a href="/reembolso" target="_blank" rel="noopener noreferrer">Política de Reembolso</a>.</p>
     </section>
 
     {result && <section className="dq-card lv-plan-preview compact">
@@ -109,7 +101,7 @@ export default function ProOfferCheckout({ deadline, expiredAt, regular, firstNa
         <span className="fs-step">Antes de sair{firstName ? `, ${firstName}` : ""}</span>
         <h2 id="ex-title">{result ? `Seu plano para ${AREA_LABEL[result.worst].toLowerCase()} já está pronto` : "Seu VIVA Pro está a um passo"}</h2>
         {result && <p className="fs-sub">{result.headline}. Sem um plano, isso continua igual no mês que vem.</p>}
-        <ul className="lv-get dark"><li><ShieldCheck aria-hidden />Teste por 7 dias. Não gostou, devolvemos 100%.</li><li><Check aria-hidden />{promo ? `${brl(FUNNEL_PRICE_BRL)} até ${clock(deadline!)}: menos de ${pricePerDay(FUNNEL_PRICE_BRL)} por dia` : `Menos de ${pricePerDay(price)} por dia`}</li><li><Check aria-hidden />Cancele quando quiser, sem multa</li></ul>
+        <ul className="lv-get dark"><li><ShieldCheck aria-hidden />Teste por 7 dias. Não gostou, devolvemos 100%.</li><li><Check aria-hidden />{promo ? `Preço exclusivo do diagnóstico: ${brl(FUNNEL_PRICE_BRL)}/mês, menos de ${pricePerDay(FUNNEL_PRICE_BRL)} por dia` : `Menos de ${pricePerDay(price)} por dia`}</li><li><Check aria-hidden />Cancele quando quiser, sem multa</li></ul>
         <button type="button" className="dq-btn lv-pay-btn" onClick={() => pay("pix")}>Assinar o VIVA Pro com Pix · {brl(price)}</button>
         <button type="button" className="lv-exit-no" onClick={() => window.location.assign("/meu-dia")}>Continuar no plano grátis</button>
       </section>

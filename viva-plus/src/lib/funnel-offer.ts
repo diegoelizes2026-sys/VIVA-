@@ -33,4 +33,9 @@ export function offerDeadline(cookieToken?: string | null, metaToken?: unknown) 
   return list.sort().pop() ?? null;
 }
 
+/** Preço do funil (R$19,90, sem prazo): vale para quem passou pelo diagnóstico (token assinado) ou criou a conta no funil. */
+export function funnelEligible(cookieToken?: string | null, meta?: { funnel_offer_token?: unknown; funnel?: unknown } | null) {
+  return !!offerDeadline(cookieToken, meta?.funnel_offer_token) || meta?.funnel === "pro1990";
+}
+
 export const offerOpen = (deadline: string | null, now = Date.now()) => !!deadline && new Date(deadline).getTime() + GRACE_MS > now;

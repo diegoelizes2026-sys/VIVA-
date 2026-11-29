@@ -2374,3 +2374,18 @@ html:has(.dq),body:has(.dq){background:#f6f2fc}
 .lv-exit-no{border:0;background:none;padding:8px;color:#5f566b;font-weight:700;font-size:14px;text-decoration:underline;cursor:pointer}
 .lv-on-dark{color:#eadbff!important}
 @media(prefers-reduced-motion:reduce){.fs-sheet,.lv-sticky{animation:none}}
+
+/* O que vem no VIVA Pro + selo de preço do funil */
+.pf{display:grid;gap:12px;margin:4px 0 14px}
+.pf h3{margin:0;font-size:15px;font-weight:900;letter-spacing:.02em;text-transform:uppercase;color:#6a1bd6}
+.pf ul{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;padding:0;list-style:none}
+.pf li{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;background:#f4eeff;border:1px solid #e6dafc}
+.pf li div{display:grid;gap:3px}.pf li b{font-size:14.5px;line-height:1.2;color:#2a1050}.pf li small{font-size:12.5px;line-height:1.35;color:#5d5272}
+.pf-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#6a1bd6;color:#ffd23f}.pf-ic svg{width:20px;height:20px}
+.pf-dark h3{color:#ffd23f}
+.pf-dark li{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}.pf-dark li b{color:#fff}.pf-dark li small{color:#e9ddff}
+.pf-dark .pf-ic{background:#ffd23f;color:#3a0d8a}
+@media (max-width:360px){.pf ul{grid-template-columns:1fr}}
+.pf-price{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:#ffd23f;color:#2a1050;margin:0 0 12px}
+.pf-price>svg{flex:none;width:26px;height:26px}
+.pf-price div{display:grid;gap:2px}.pf-price b{font-size:15px;line-height:1.25}.pf-price span{font-size:14px;font-weight:700}.pf-price s{opacity:.7}.pf-price strong{font-weight:950}

@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createAdmin } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { OFFER_COOKIE, offerDeadline, offerOpen } from "@/lib/funnel-offer";
+import { OFFER_COOKIE, funnelEligible } from "@/lib/funnel-offer";
 import { FUNNEL_OFFER, FUNNEL_PRICE_BRL } from "@/lib/life-diagnostic";
 export const runtime = "nodejs";
 export async function POST(req: Request) {
@@ -18,16 +18,15 @@ export async function POST(req: Request) {
     if (!planId || !["pix", "card"].includes(method)) return NextResponse.json({ error: "Dados inválidos." }, { status: 400 });
     const { data: plan } = await db.from("viva_plans").select("id,name,monthly_price_brl,annual_price_brl,enabled").eq("id", planId).eq("enabled", true).single();
     if (!plan) return NextResponse.json({ error: "Plano indisponível." }, { status: 404 });
-    // Oferta do funil do tráfego pago (Pro mensal por R$19,90): só vale com o prazo assinado e ainda aberto.
+    // Preço do funil do tráfego pago (Pro mensal por R$19,90, sem prazo): só para quem passou pelo diagnóstico.
     const offer = body.offer === FUNNEL_OFFER ? FUNNEL_OFFER : null;
     if (offer) {
       if (plan.id !== "pro" || interval !== "monthly") return NextResponse.json({ error: "Oferta válida só para o Pro mensal." }, { status: 400 });
-      const deadline = offerDeadline((await cookies()).get(OFFER_COOKIE)?.value, user.user_metadata?.funnel_offer_token);
-      if (!offerOpen(deadline)) return NextResponse.json({ error: "A promoção especial terminou. O Pro segue disponível pelo preço normal." }, { status: 410 });
+      if (!funnelEligible((await cookies()).get(OFFER_COOKIE)?.value, user.user_metadata)) return NextResponse.json({ error: "Esse preço é exclusivo de quem fez o diagnóstico." }, { status: 403 });
     }
     const amount = offer ? FUNNEL_PRICE_BRL : Number(interval === "annual" ? plan.annual_price_brl : plan.monthly_price_brl);
     if (!Number.isFinite(amount) || amount <= 0) return NextResponse.json({ error: "Preço inválido." }, { status: 400 });
-    const planLabel = offer ? `${plan.name} (oferta especial)` : plan.name;
+    const planLabel = offer ? `${plan.name} (preço do diagnóstico)` : plan.name;
     const token = process.env.MERCADOPAGO_ACCESS_TOKEN;
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     // Em testes, use o e-mail da conta compradora de teste do Mercado Pago.
