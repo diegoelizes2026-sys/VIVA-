@@ -70,7 +70,8 @@ export default function LifeDiagnostic() {
     save(LIFE_KEY, { answers: a, result: r, at: new Date().toISOString() });
     const started = Date.now();
     const tick = setInterval(() => setAnalysed(n => Math.min(ANALYSIS.length, n + 1)), 420);
-    try { await fetch("/api/funnel/offer", { method: "POST" }); // guarda o token do funil (cookie) para o checkout } catch { /* sem rede */ }
+    // Guarda o token do funil (cookie) para o checkout dar o preço do diagnóstico.
+    try { await fetch("/api/funnel/offer", { method: "POST" }); } catch { /* sem rede */ }
     // "Analisando" curto: mostra que o resultado foi montado com as respostas.
     setTimeout(() => { clearInterval(tick); setStage("result"); event("vida_result"); }, Math.max(0, 2400 - (Date.now() - started)));
   }
