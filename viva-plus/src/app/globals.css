@@ -2635,3 +2635,12 @@ iframe.pp-video{aspect-ratio:16/9;max-height:none}
 .pp-print footer{margin-top:18px;font-size:11px;color:#666}.pp-print-btn{margin-bottom:14px}
 @media print{.pp-top,.pp-print-btn,.cookie-notice,.viva-install-layer{display:none!important}.pp-app,.pp-main{background:#fff!important;padding:0!important}.pp-print{padding:0}}
 .pp-card.pp-quick{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* Celular: o app trava a rolagem do html/body (ele rola por dentro). As páginas fora do app abaixo
+   (parceiros/academias, Painel do Personal, convite, impressão e páginas legais) voltam a rolar normalmente. */
+@media (max-width:768px){
+  html:has(.pa-page),html:has(.pp-app),html:has(.pp-invite),html:has(.legal-page),
+  body:has(.pa-page),body:has(.pp-app),body:has(.pp-invite),body:has(.legal-page){
+    position:static;height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto;touch-action:auto
+  }
+}
