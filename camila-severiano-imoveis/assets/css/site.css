@@ -602,3 +602,21 @@ html.ai-lock .ai *, html.ai-lock .ai *::before, html.ai-lock .ai *::after { anim
 }
 .ai__fab-txt .sm { display: none; }
 @media (max-width: 620px) { .ai__fab-txt .lg { display: none; } .ai__fab-txt .sm { display: inline; } }
+
+/* Galeria com vídeo */
+.pm__stage { position: absolute; inset: 0; background: #1E1611; }
+.pm__stage .pm__main { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; }
+.pm__stage video.pm__main { object-fit: contain; background: #000; }
+.pm__ext { background-size: cover; background-position: center; display: grid; place-items: center; }
+.pm__ext::before { content: ''; position: absolute; inset: 0; background: rgba(30, 22, 17, .45); }
+.pm__ext .btn { position: relative; }
+.pm__vbadge { position: absolute; top: 16px; left: 16px; z-index: 2; display: inline-flex; gap: 6px; align-items: center; padding: 7px 12px; border-radius: 99px; background: rgba(255, 255, 255, .92); color: var(--bronze); font-size: 12px; font-weight: 700; }
+.pm__vbadge .ic { width: 16px; height: 16px; color: var(--sage-deep); }
+.pm__thumbs { z-index: 2; }
+.pm__nav { z-index: 2; }
+.pm__vthumb { position: relative; }
+.pm__vthumb span { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .35); color: #fff; }
+.pm__vthumb span .ic { width: 22px; height: 22px; }
+.badge--video { background: var(--sage-deep); color: #fff; }
+.pm__gal.is-video .pm__thumbs { bottom: auto; top: 62px; }
+.pm__gal.is-video .pm__nav { top: 42%; }

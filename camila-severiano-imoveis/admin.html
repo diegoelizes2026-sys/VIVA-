@@ -29,6 +29,7 @@
     <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 10h16M8 3.5v4M16 3.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></symbol>
     <symbol id="i-img" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="10" r="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
   </svg>
 
@@ -190,6 +191,13 @@
             <div class="row-url"><input id="photoUrl" placeholder="…ou cole o link de uma foto (https://)"><button type="button" class="btn btn--ghost" id="addUrl">Adicionar</button></div>
           </div>
           <p class="muted small" id="upStatus"></p>
+        </div>
+        <div class="photos">
+          <div class="photos__head"><b>Vídeos</b><span class="muted small">Envie do celular ou computador (até 50 MB) ou cole um link do YouTube ou Instagram.</span></div>
+          <div class="vids" id="videoList"></div>
+          <label class="drop" id="vdrop"><svg class="ic"><use href="#i-play"/></svg><span>Enviar vídeo do aparelho: <u>escolher arquivo</u></span><input type="file" id="videoInput" accept="video/mp4,video/quicktime,video/webm,video/*" hidden></label>
+          <div class="row-url"><input id="videoUrl" placeholder="…ou cole o link (YouTube, Instagram ou .mp4)"><button type="button" class="btn btn--ghost" id="addVideoUrl">Adicionar</button></div>
+          <p class="muted small" id="vidStatus"></p>
         </div>
         <div class="toggles">
           <label class="tg"><input type="checkbox" name="published" checked><span></span>Publicado no site</label>

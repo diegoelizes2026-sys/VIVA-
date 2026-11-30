@@ -82,6 +82,7 @@
     const badges = [];
     if (p.status && p.status !== 'Disponível') badges.push(`<span class="badge badge--ink">${U.esc(p.status)}</span>`);
     if (p.featured) badges.push('<span class="badge badge--gold">Destaque</span>');
+    if ((p.videos || []).length) badges.push('<span class="badge badge--video">▶ Vídeo</span>');
     badges.push(`<span class="badge">${U.esc(p.type)}</span>`);
     return `<button class="pcard reveal${p.status === 'Vendido' ? ' is-sold' : ''}" data-id="${U.esc(p.id)}" aria-label="${U.esc(p.title)}">
       <div class="pcard__img"><img loading="lazy" src="${U.esc(U.cover(p))}" alt="" data-type="${U.esc(p.type)}" data-seed="${U.esc(p.id)}">
@@ -132,13 +133,20 @@
     if (!p) return;
     lastFocus = document.activeElement;
     const photos = (p.photos && p.photos.length) ? p.photos : [U.placeholder(p.type, p.id)];
+    const vids = (p.videos || []).map((v) => U.videoInfo(v));
+    // a capa vem primeiro; os vídeos logo depois, para chamar atenção
+    const media = [{ t: 'img', src: photos[0] }, ...vids.map((v) => ({ t: 'vid', v })), ...photos.slice(1).map((src) => ({ t: 'img', src }))];
     const spec = (v, l) => `<div><b>${v || '—'}</b><small>${l}</small></div>`;
+    const thumb = (m, i) => m.t === 'img'
+      ? `<button data-i="${i}" class="${i ? '' : 'is-on'}" aria-label="Foto ${i + 1}"><img src="${U.esc(m.src)}" alt=""></button>`
+      : `<button data-i="${i}" class="pm__vthumb" aria-label="Vídeo">${m.v.kind === 'youtube' ? `<img src="${U.esc(m.v.thumb)}" alt="">` : `<img src="${U.esc(photos[0])}" alt="">`}<span><svg class="ic"><use href="#i-play"/></svg></span></button>`;
     $('#pmBody').innerHTML = `
       <div class="pm__gal">
-        <img class="pm__main" id="pmMain" src="${U.esc(photos[0])}" alt="${U.esc(p.title)}">
-        ${photos.length > 1 ? `<button class="pm__nav pm__nav--p" data-step="-1" aria-label="Foto anterior"><svg class="ic"><use href="#i-arrow"/></svg></button>
-        <button class="pm__nav pm__nav--n" data-step="1" aria-label="Próxima foto"><svg class="ic"><use href="#i-arrow"/></svg></button>
-        <div class="pm__thumbs">${photos.map((ph, i) => `<button data-i="${i}" class="${i ? '' : 'is-on'}" aria-label="Foto ${i + 1}"><img src="${U.esc(ph)}" alt=""></button>`).join('')}</div>` : ''}
+        <div class="pm__stage" id="pmStage"></div>
+        ${vids.length ? '<span class="pm__vbadge"><svg class="ic"><use href="#i-play"/></svg> Este imóvel tem vídeo</span>' : ''}
+        ${media.length > 1 ? `<button class="pm__nav pm__nav--p" data-step="-1" aria-label="Anterior"><svg class="ic"><use href="#i-arrow"/></svg></button>
+        <button class="pm__nav pm__nav--n" data-step="1" aria-label="Próximo"><svg class="ic"><use href="#i-arrow"/></svg></button>
+        <div class="pm__thumbs">${media.map(thumb).join('')}</div>` : ''}
       </div>
       <div class="pm__info">
         <span class="pcard__loc"><svg class="ic"><use href="#i-pin"/></svg>${U.esc(p.region)}${p.neighborhood ? ' · ' + U.esc(p.neighborhood) : ''}</span>
@@ -157,11 +165,24 @@
       </div>`;
     $$('#pmBody img').forEach((img) => guardImg(img, p.type, p.id));
     let cur = 0;
+    const stage = $('#pmStage');
     const show = (i) => {
-      cur = (i + photos.length) % photos.length;
-      $('#pmMain').src = photos[cur];
+      cur = (i + media.length) % media.length;
+      const m = media[cur];
+      if (m.t === 'img') {
+        stage.innerHTML = `<img class="pm__main" id="pmMain" src="${U.esc(m.src)}" alt="${U.esc(p.title)}">`;
+        guardImg($('#pmMain'), p.type, p.id);
+      } else if (m.v.kind === 'youtube') {
+        stage.innerHTML = `<iframe class="pm__main" src="${U.esc(m.v.embed)}" title="Vídeo do imóvel" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
+      } else if (m.v.kind === 'file') {
+        stage.innerHTML = `<video class="pm__main" src="${U.esc(m.v.url)}" controls playsinline preload="metadata" poster="${U.esc(photos[0])}"></video>`;
+      } else {
+        stage.innerHTML = `<div class="pm__main pm__ext" style="background-image:url('${U.esc(photos[0])}')"><a class="btn btn--gold" href="${U.esc(m.v.url)}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-play"/></svg> Assistir no ${U.esc(m.v.label)}</a></div>`;
+      }
       $$('.pm__thumbs button').forEach((b, j) => b.classList.toggle('is-on', j === cur));
+      document.querySelector('.pm__gal').classList.toggle('is-video', m.t !== 'img');
     };
+    show(0);
     $('#pmBody').onclick = (e) => {
       const th = e.target.closest('[data-i]'); if (th) show(+th.dataset.i);
       const st = e.target.closest('[data-step]'); if (st) show(cur + +st.dataset.step);
@@ -181,6 +202,7 @@
     $('.modal__x', modal).focus();
   }
   function closeModal() {
+    const st = document.getElementById('pmStage'); if (st) st.innerHTML = '';
     modal.hidden = true; document.body.style.overflow = '';
     if (lastFocus) lastFocus.focus();
   }

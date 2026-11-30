@@ -72,6 +72,14 @@
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     },
     cover(p) { return (p.photos && p.photos[0]) || U.placeholder(p.type, p.id); },
+    /* Vídeo: YouTube vira player embutido; Instagram vira link; arquivo .mp4/.mov/.webm toca no próprio site */
+    videoInfo(url) {
+      const u = String(url || '').trim();
+      const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      if (yt) return { kind: 'youtube', url: u, embed: `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0&modestbranding=1&playsinline=1`, thumb: `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg` };
+      if (/instagram\.com|tiktok\.com|facebook\.com|fb\.watch/.test(u)) return { kind: 'link', url: u, label: /instagram/.test(u) ? 'Instagram' : /tiktok/.test(u) ? 'TikTok' : 'Facebook' };
+      return { kind: 'file', url: u };
+    },
     STAGES: [
       { id: 'novo', label: 'Novo lead', color: '#C9A66B' },
       { id: 'contato', label: 'Em contato', color: '#5B8E8A' },
@@ -249,6 +257,7 @@
     async getSettings() { return { ...DEFAULT_SETTINGS, ...read(K.settings, {}) }; },
     async saveSettings(s) { write(K.settings, s); return s; },
     async uploadImage(file) { return (await compressImage(file, 1280, 0.72)).dataUrl; },
+    async uploadVideo() { throw new Error('Para enviar vídeo do aparelho é preciso o Supabase conectado. Cole um link do YouTube ou Instagram.'); },
     /* autenticação local (senha com hash no navegador) */
     needsSetup() { return !read(K.pass, null); },
     async isSignedIn() { return sessionStorage.getItem(K.sess) === '1' && !this.needsSetup(); },
@@ -302,6 +311,14 @@
         return { ...DEFAULT_SETTINGS, ...((r.data && r.data.data) || {}) };
       },
       async saveSettings(s) { ok(await sb.from('cs_settings').upsert({ id: 'main', data: s })); return s; },
+      async uploadVideo(file) {
+        const MAX = 50 * 1024 * 1024;
+        if (file.size > MAX) throw new Error(`Vídeo com ${(file.size / 1048576).toFixed(0)} MB. O limite é 50 MB: comprima o vídeo ou publique no YouTube e cole o link.`);
+        const ext = (file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
+        const path = `videos/${new Date().getFullYear()}/${U.uid()}.${ext}`;
+        ok(await sb.storage.from(bucket).upload(path, file, { contentType: file.type || 'video/mp4', upsert: false }));
+        return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+      },
       async uploadImage(file) {
         const { blob } = await compressImage(file, 1800, 0.82);
         const path = `${new Date().getFullYear()}/${U.uid()}.jpg`;

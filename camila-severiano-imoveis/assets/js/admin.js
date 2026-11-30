@@ -311,7 +311,7 @@
       return `<article class="prop">
         <div class="prop__img"><img src="${U.esc(U.cover(p))}" alt="" loading="lazy" data-type="${U.esc(p.type)}" data-seed="${U.esc(p.id)}">
           <div class="prop__tags">${p.published === false ? '<span class="tag tag--draft">Rascunho</span>' : ''}${p.featured ? '<span class="tag tag--gold">Destaque</span>' : ''}<span class="tag ${st}">${U.esc(p.status || 'Disponível')}</span></div></div>
-        <div class="prop__b"><small>${U.esc(p.code || '')} · ${U.esc(p.region)}</small><h3>${U.esc(p.title)}</h3><span class="price">${U.brl(p.price)}</span><span class="leads">${nLeads} lead${nLeads === 1 ? '' : 's'} interessado${nLeads === 1 ? '' : 's'} · ${(p.photos || []).length} foto${(p.photos || []).length === 1 ? '' : 's'}</span></div>
+        <div class="prop__b"><small>${U.esc(p.code || '')} · ${U.esc(p.region)}</small><h3>${U.esc(p.title)}</h3><span class="price">${U.brl(p.price)}</span><span class="leads">${nLeads} lead${nLeads === 1 ? '' : 's'} interessado${nLeads === 1 ? '' : 's'} · ${(p.photos || []).length} foto${(p.photos || []).length === 1 ? '' : 's'}${(p.videos || []).length ? ` · ${p.videos.length} vídeo${p.videos.length === 1 ? '' : 's'}` : ''}</span></div>
         <div class="prop__act">
           <button class="iconbtn ${p.published !== false ? 'is-on' : ''}" data-act="pub" data-id="${p.id}" title="${p.published !== false ? 'Despublicar' : 'Publicar'}"><svg class="ic"><use href="#i-eye"/></svg></button>
           <button class="iconbtn ${p.featured ? 'is-on' : ''}" data-act="feat" data-id="${p.id}" title="Destaque"><svg class="ic"><use href="#i-star"/></svg></button>
@@ -339,11 +339,12 @@
   const pf = $('#propForm');
   pf.type.innerHTML = U.TYPES.map((t) => `<option>${t}</option>`).join('');
   $('#regionList').innerHTML = U.REGIONS.map((r) => `<option value="${r}">`).join('');
-  let editing = null; let photos = [];
+  let editing = null; let photos = []; let videos = [];
 
   function openProp(p) {
     editing = p ? { ...p } : null;
     photos = p ? [...(p.photos || [])] : [];
+    videos = p ? [...(p.videos || [])] : [];
     pf.reset();
     $('#propFormTitle').textContent = p ? `Editar ${p.code || 'imóvel'}` : 'Novo imóvel';
     const v = p || { status: 'Disponível', purpose: 'Venda', published: true, type: 'Casa' };
@@ -353,8 +354,9 @@
     pf.published.checked = v.published !== false;
     pf.featured.checked = !!v.featured;
     $('#propErr').textContent = ''; $('#upStatus').textContent = '';
-    renderPhotos();
+    renderPhotos(); renderVideos(); $('#vidStatus').textContent = '';
     $('#propModal').hidden = false;
+    $('#propForm .modal__body').scrollTop = 0;
     pf.title.focus();
   }
   $$('[data-new-prop]').forEach((b) => b.addEventListener('click', () => { location.hash = '#imoveis'; openProp(null); }));
@@ -402,6 +404,41 @@
     photos.push(u); $('#photoUrl').value = ''; renderPhotos();
   });
 
+  /* Vídeos */
+  function renderVideos() {
+    $('#videoList').innerHTML = videos.length ? videos.map((v, i) => {
+      const info = U.videoInfo(v);
+      const label = info.kind === 'youtube' ? 'YouTube' : info.kind === 'link' ? info.label : 'Vídeo enviado';
+      const prev = info.kind === 'youtube' ? `<img src="${U.esc(info.thumb)}" alt="">` : info.kind === 'file' ? `<video src="${U.esc(v)}#t=0.5" muted playsinline preload="metadata"></video>` : '<span class="vid__ic"><svg class="ic"><use href="#i-play"/></svg></span>';
+      return `<div class="vid"><div class="vid__prev">${prev}<span class="vid__play"><svg class="ic"><use href="#i-play"/></svg></span></div>
+        <div class="vid__txt"><b>${label}</b><small>${U.esc(v.length > 60 ? v.slice(0, 57) + '…' : v)}</small></div>
+        <button type="button" class="iconbtn" data-vrm="${i}" title="Remover vídeo"><svg class="ic"><use href="#i-trash"/></svg></button></div>`;
+    }).join('') : '<p class="muted small" style="margin:0">Nenhum vídeo ainda. Vídeos aumentam muito o interesse no imóvel.</p>';
+  }
+  $('#videoList').addEventListener('click', (e) => { const r = e.target.closest('[data-vrm]'); if (r) { videos.splice(+r.dataset.vrm, 1); renderVideos(); } });
+  async function addVideoFiles(files) {
+    const list = [...files].filter((f) => f.type.startsWith('video/') || /\.(mp4|mov|webm|m4v)$/i.test(f.name));
+    if (!list.length) return toast('Escolha um arquivo de vídeo (MP4, MOV ou WEBM).');
+    const st = $('#vidStatus'); const btn = pf.querySelector('button[type=submit]');
+    btn.disabled = true;
+    for (let k = 0; k < list.length; k++) {
+      st.textContent = `Enviando vídeo ${k + 1} de ${list.length} (${(list[k].size / 1048576).toFixed(1)} MB)… não feche esta janela.`;
+      try { videos.push(await store.uploadVideo(list[k])); renderVideos(); st.textContent = 'Vídeo enviado. Lembre de salvar o imóvel.'; }
+      catch (err) { st.textContent = err.message; toast(err.message); }
+    }
+    btn.disabled = false;
+  }
+  $('#videoInput').addEventListener('change', (e) => { addVideoFiles(e.target.files); e.target.value = ''; });
+  const vdrop = $('#vdrop');
+  ['dragenter', 'dragover'].forEach((ev) => vdrop.addEventListener(ev, (e) => { e.preventDefault(); vdrop.classList.add('is-over'); }));
+  ['dragleave', 'drop'].forEach((ev) => vdrop.addEventListener(ev, () => vdrop.classList.remove('is-over')));
+  vdrop.addEventListener('drop', (e) => { e.preventDefault(); addVideoFiles(e.dataTransfer.files); });
+  $('#addVideoUrl').addEventListener('click', () => {
+    const u = $('#videoUrl').value.trim();
+    if (!/^https:\/\//.test(u)) return toast('Cole um link que comece com https://');
+    videos.push(u); $('#videoUrl').value = ''; renderVideos();
+  });
+
   pf.addEventListener('submit', async (e) => {
     e.preventDefault();
     const err = $('#propErr');
@@ -415,7 +452,7 @@
       bedrooms: num('bedrooms') || 0, suites: num('suites') || 0, parking: num('parking') || 0,
       description: pf.description.value.trim(),
       features: pf.features.value.split(',').map((s) => s.trim()).filter(Boolean),
-      photos, published: pf.published.checked, featured: pf.featured.checked, demo: false
+      photos, videos, published: pf.published.checked, featured: pf.featured.checked, demo: false
     };
     try {
       await store.saveProperty(p);

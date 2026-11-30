@@ -261,3 +261,20 @@ tbody tr:hover { background: var(--ivory); }
 .side__nav a.is-on { background: #56684B; color: #fff; }
 .kpi--gold { background: #56684B; border-color: #56684B; }
 .kpi--gold b { color: #F1E5D1; }
+
+/* Formulário do imóvel: cabeçalho e rodapé fixos, conteúdo rola */
+.modal__box.form { display: flex; flex-direction: column; gap: 0; }
+.modal__head, .modal__foot { flex: none; }
+.modal__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+@media (max-width: 860px) { .modal__box { height: 100dvh; max-height: 100dvh; } .modal__foot { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); } }
+.vids { display: grid; gap: 8px; }
+.vid { display: grid; grid-template-columns: 96px 1fr auto; gap: 12px; align-items: center; background: var(--ivory); border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+.vid__prev { position: relative; width: 96px; height: 60px; border-radius: 8px; overflow: hidden; background: #2B1F17; display: grid; place-items: center; }
+.vid__prev img, .vid__prev video { width: 100%; height: 100%; object-fit: cover; }
+.vid__play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, .25); }
+.vid__play .ic { width: 26px; height: 26px; }
+.vid__ic { color: #fff; }
+.vid__txt { min-width: 0; }
+.vid__txt b { display: block; font-size: 13.5px; }
+.vid__txt small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button[disabled] { opacity: .55; cursor: wait; }
