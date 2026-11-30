@@ -4,7 +4,7 @@ import { Camera, CheckCircle2, Clock3, Copy, Check } from "lucide-react";
 import PartnerLocation from "@/components/partner-location";
 import CredentialSeal from "@/components/credential-seal";
 
-type Profile = { display_name: string; cref: string; city: string; state: string; instagram: string | null; whatsapp: string | null; photo_url: string | null; bio: string | null; desired_code: string | null; status: "pending" | "approved" | "rejected"; reviewer: boolean; admin_note: string | null; gym_name: string | null; neighborhood: string | null; service_lat: number | null; modes: string[] | null; home_radius_km: number | null; approved_at?: string | null };
+type Profile = { display_name: string; cref: string | null; city: string; state: string; instagram: string | null; whatsapp: string | null; photo_url: string | null; bio: string | null; desired_code: string | null; status: "pending" | "approved" | "rejected"; reviewer: boolean; admin_note: string | null; gym_name: string | null; neighborhood: string | null; service_lat: number | null; modes: string[] | null; home_radius_km: number | null; approved_at?: string | null };
 const UFS = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
 
 async function shrink(file: File): Promise<File> {
@@ -31,7 +31,7 @@ export default function PartnerApply() {
 
   const load = () => fetch("/api/partners/apply", { cache: "no-store" }).then(r => r.json()).then(d => {
     const p = d.profile as Profile | null; setProfile(p); setCode(d.code ?? null);
-    if (p) setF({ display_name: p.display_name, cref: p.cref, city: p.city, state: p.state, instagram: p.instagram ? "@" + p.instagram : "", whatsapp: p.whatsapp ? p.whatsapp.replace(/^55/, "") : "", bio: p.bio || "", desired_code: p.desired_code || "" });
+    if (p) setF({ display_name: p.display_name, cref: p.cref ?? "", city: p.city, state: p.state, instagram: p.instagram ? "@" + p.instagram : "", whatsapp: p.whatsapp ? p.whatsapp.replace(/^55/, "") : "", bio: p.bio || "", desired_code: p.desired_code || "" });
     if (p?.photo_url) setPreview(p.photo_url);
   }).catch(() => null).finally(() => setLoading(false));
   useEffect(() => { load(); }, []);
@@ -63,7 +63,7 @@ export default function PartnerApply() {
       <h2>Você é Personal Parceiro VIVA+</h2>
       <a className="pa-btn" href="/personal">Abrir Painel do Personal</a>
       <p className="pa-muted">No painel (plano mensal) você cadastra seus alunos, monta os treinos com seus vídeos, faz avaliações, responde feedbacks e controla as mensalidades. Seus alunos te veem na área Saúde da VIVA.</p>
-      <CredentialSeal size="lg" credentialedAt={profile.approved_at} cref={profile.cref} />
+      <CredentialSeal size="lg" credentialedAt={profile.approved_at} cref={profile.cref ?? undefined} />
       <p className="pa-muted">O selo aparece no seu perfil no Radar de Personais e mostra aos alunos que seu CREF foi conferido pela VIVA+.</p>
       <p>Seu perfil já aparece no <b>Radar de Personais</b> para os usuários de <b>{profile.city}/{profile.state}</b> e região{profile.reviewer ? " e você é o responsável pela revisão dos treinos do app" : ""}.</p>
       {link && <div className="pa-link"><span>{link}</span><button type="button" onClick={async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* */ } }}>{copied ? <Check size={16} /> : <Copy size={16} />} {copied ? "Copiado" : "Copiar"}</button></div>}
@@ -87,7 +87,7 @@ export default function PartnerApply() {
       <span>Foto de perfil<small>Rosto bem visível. Aparece no app para os alunos.</small></span>
     </div>
     <label>Nome profissional<input required maxLength={80} value={f.display_name} onChange={e => setF({ ...f, display_name: e.target.value })} placeholder="Ex.: João Silva Personal" /></label>
-    <label>CREF<input required maxLength={30} value={f.cref} onChange={e => setF({ ...f, cref: e.target.value.toUpperCase() })} placeholder="Ex.: 012345-G/CE" /></label>
+    <label>CREF (opcional por enquanto)<input maxLength={30} value={f.cref} onChange={e => setF({ ...f, cref: e.target.value.toUpperCase() })} placeholder="Ex.: 012345-G/CE" /></label>
     <div className="pa-row">
       <label>Cidade<input required maxLength={80} value={f.city} onChange={e => setF({ ...f, city: e.target.value })} placeholder="Ex.: Aquiraz" /></label>
       <label className="pa-uf">UF<select value={f.state} onChange={e => setF({ ...f, state: e.target.value })}>{UFS.map(u => <option key={u}>{u}</option>)}</select></label>

@@ -2606,3 +2606,7 @@ iframe.pp-video{aspect-ratio:16/9;max-height:none}
 .pp-ai-list{display:grid;gap:10px;max-height:52svh;overflow-y:auto}
 .pp-ai-list section{padding:12px;border:1px solid var(--pp-line);border-radius:14px}.pp-ai-list h4{margin:0 0 6px;font-size:14px;font-weight:900;color:var(--pp)}
 .pp-ai-list ol{display:grid;gap:7px;margin:0;padding-left:18px}.pp-ai-list li{display:grid;font-size:13px}.pp-ai-list li span{color:var(--pp-muted);font-size:12px}.pp-ai-list li small{color:#4a3b5a;font-size:12px;font-style:italic}
+.pp-pro-nudge{position:relative;gap:8px;border-color:#e9d5ff;background:linear-gradient(135deg,#fff,#f5edff)}
+.pp-pro-nudge .pp-eyebrow{display:inline-flex;align-items:center;gap:4px}.pp-pro-nudge b{font-size:16px;padding-right:30px}.pp-pro-nudge p{margin:0;font-size:13.5px;line-height:1.5;color:#4a3b5a}
+.pp-pro-nudge .pp-btn{justify-self:start}
+.pp-pro-close{position:absolute;top:10px;right:10px;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:var(--pp-soft);color:var(--pp);cursor:pointer}
