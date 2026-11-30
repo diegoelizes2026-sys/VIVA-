@@ -663,3 +663,20 @@ html.is-app body { overscroll-behavior-y: none; }
   .sec__head h2, .about__copy h2, .contact h2 { font-size: 34px; }
   .card { padding: 18px; }
 }
+
+/* Entrada para o painel da corretora */
+.nav__links .nav__admin { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 42px; height: 42px; padding: 0; border-radius: 50%; border: 1px solid rgba(168, 123, 69, .45); background: rgba(255, 255, 255, .55); color: var(--bronze); align-self: center; margin-left: 4px; }
+.nav__links .nav__admin span { display: none; }
+.nav__links .nav__admin:hover { background: var(--gold-grad); color: #fff; border-color: transparent; }
+.nav__links .nav__admin::after { display: none; }
+html.menu-open .ai { display: none; }
+@media (max-width: 900px) {
+  .nav__links .nav__admin { width: auto; height: auto; border-radius: 0; border: 0; border-bottom: 1px solid rgba(168, 123, 69, .18); background: none; justify-content: flex-start; padding: 14px 4px; margin: 0; font-size: 17px; gap: 10px; }
+  .nav__links .nav__admin span { display: inline; }
+  .nav__links .nav__admin .ic { width: 20px; height: 20px; color: var(--sage-deep); }
+  .nav__links .nav__admin:hover { background: none; color: var(--gold); }
+}
+@media (max-width: 900px) {
+  .nav__links .nav__admin { align-self: stretch; width: 100%; }
+  .nav__links a.is-active { background: none !important; box-shadow: none !important; color: var(--gold) !important; font-weight: 700; }
+}

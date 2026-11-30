@@ -40,6 +40,7 @@
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7zM19 16c.3 1.8 1 2.6 2.7 2.8-1.8.3-2.5 1-2.7 2.7-.3-1.8-1-2.5-2.8-2.7 1.8-.3 2.5-1 2.8-2.8z" fill="currentColor"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></symbol>
     <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
     <symbol id="i-mark" viewBox="0 0 120 110"><path d="M68.5 38.5A31 31 0 1 0 70 83" fill="none" stroke="currentColor" stroke-width="7.5"/><path d="M28 30 58 6l38 30.5" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 27v-9h7v14.5" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round"/><g fill="currentColor"><rect x="52.5" y="20" width="5" height="5"/><rect x="59" y="20" width="5" height="5"/><rect x="52.5" y="26.5" width="5" height="5"/><rect x="59" y="26.5" width="5" height="5"/></g><path d="M95 51.5c-2.8-6.6-8.6-9.5-15-9.5-8.4 0-14.5 5-14.5 12 0 15.5 31 10.5 31 27.5 0 8-7.2 14-17 14-7.6 0-13.6-3.4-16.5-10" fill="none" stroke="currentColor" stroke-width="7"/></symbol>
   </svg>
@@ -58,6 +59,7 @@
         <a href="#regioes">Regiões</a>
         <a href="#sobre">Sobre mim</a>
         <a href="#contato">Contato</a>
+        <a href="admin.html" class="nav__admin" title="Área da corretora" aria-label="Área da corretora"><svg class="ic"><use href="#i-lock"/></svg><span>Área da corretora</span></a>
         <button type="button" class="nav__install" data-install hidden><svg class="ic"><use href="#i-dl"/></svg> Instalar o app</button>
       </nav>
       <a class="btn btn--line nav__cta" data-wa="Olá, Camila! Vim pelo seu site e gostaria de ajuda para encontrar um imóvel." href="#" target="_blank" rel="noopener">
@@ -304,7 +306,7 @@
     <div class="wrap foot__bottom">
       <span>© <span id="year"></span> Camila Severiano · <span data-set="creci"></span></span>
       <button type="button" class="foot__install" data-install hidden>Instalar o app no celular</button>
-      <a href="admin.html" class="foot__admin">Área da corretora</a>
+      <a href="admin.html" class="foot__admin"><svg class="ic" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-lock"/></svg> Área da corretora</a>
     </div>
   </footer>
 

@@ -257,8 +257,8 @@
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const burger = $('#burger'); const links = $('#navLinks');
-  burger.addEventListener('click', () => { const o = links.classList.toggle('is-open'); burger.setAttribute('aria-expanded', o); });
-  links.addEventListener('click', (e) => { if (e.target.closest('a')) { links.classList.remove('is-open'); burger.setAttribute('aria-expanded', 'false'); } });
+  burger.addEventListener('click', () => { const o = links.classList.toggle('is-open'); burger.setAttribute('aria-expanded', o); document.documentElement.classList.toggle('menu-open', o); });
+  links.addEventListener('click', (e) => { if (e.target.closest('a')) { links.classList.remove('is-open'); burger.setAttribute('aria-expanded', 'false'); document.documentElement.classList.remove('menu-open'); } });
 
   /* ---------- Revelação ao rolar ---------- */
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((en) => {
