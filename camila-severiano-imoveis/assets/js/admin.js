@@ -69,6 +69,7 @@
       ? 'Seus dados estão na nuvem. Ainda assim, baixe um backup de vez em quando.'
       : 'Modo local: imóveis e leads ficam salvos apenas neste navegador. Baixe backups com frequência e conecte o Supabase (veja o README) para o site mostrar suas alterações a todos os visitantes e receber leads de qualquer lugar.';
     $('#passBox').hidden = store.mode === 'supabase';
+    $('#resetDemo').hidden = store.mode === 'supabase';
     await reload();
     route();
     setInterval(checkNewLeads, 40000);

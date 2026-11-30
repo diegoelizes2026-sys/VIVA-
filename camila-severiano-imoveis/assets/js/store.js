@@ -230,7 +230,8 @@
 
   const Local = {
     mode: 'local',
-    async listProperties() { return read(K.props, null) || SEED.map((p) => ({ ...p })); },
+    // com o Supabase configurado, nunca mostra exemplos (nem se a conexão falhar)
+    async listProperties() { return read(K.props, null) || (C.supabase && C.supabase.url ? [] : SEED.map((p) => ({ ...p }))); },
     async saveProperty(p) {
       const all = await this.listProperties();
       if (!p.id) { p.id = U.uid(); p.createdAt = new Date().toISOString(); }
