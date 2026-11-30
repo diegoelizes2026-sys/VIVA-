@@ -162,7 +162,7 @@
     list.forEach((p) => {
       const b = document.createElement('button');
       b.className = 'ai-prop'; b.type = 'button';
-      b.innerHTML = `<img src="${U.esc(U.cover(p))}" alt=""><div><b>${U.esc(p.title)}</b><small>${U.esc(p.region)}${p.bedrooms ? ' · ' + p.bedrooms + ' qtos' : ''}${(p.area || p.land) ? ' · ' + (p.area || p.land) + 'm²' : ''}</small><span>${U.brl(p.price)}</span></div>`;
+      b.innerHTML = `<img src="${U.esc(U.cover(p))}" alt=""><div><b>${U.esc(p.title)}</b><small>${U.esc(p.region)}${p.bedrooms ? ' · ' + p.bedrooms + (/Pousada|Comercial/.test(p.type) ? ' unid.' : ' qtos') : ''}${(p.area || p.land) ? ' · ' + (p.area || p.land) + 'm²' : ''}</small><span>${U.brl(p.price)}</span></div>`;
       const img = b.querySelector('img');
       img.addEventListener('error', () => { img.src = U.placeholder(p.type, p.id); }, { once: true });
       b.onclick = () => { S.liked = p; el.text.blur(); api() && api().openProperty(p.id); };
@@ -178,7 +178,7 @@
     if (!p.type) return 'type';
     if (!p.region) return 'region';
     if (!p.maxPrice) return 'budget';
-    if (p.bedrooms === undefined && !['Lote', 'Sítio', 'Comercial'].includes(p.type)) return 'beds';
+    if (p.bedrooms === undefined && !['Lote', 'Sítio', 'Comercial', 'Pousada'].includes(p.type)) return 'beds';
     return 'results';
   }
 

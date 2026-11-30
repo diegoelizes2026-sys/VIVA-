@@ -74,7 +74,7 @@
 
   function card(p) {
     const specs = [];
-    if (p.bedrooms) specs.push(`<span><svg class="ic"><use href="#i-bed"/></svg>${p.bedrooms} qto${p.bedrooms > 1 ? 's' : ''}</span>`);
+    if (p.bedrooms) specs.push(`<span><svg class="ic"><use href="#i-bed"/></svg>${p.bedrooms} ${/Pousada|Comercial/.test(p.type) ? 'unid.' : 'qto' + (p.bedrooms > 1 ? 's' : '')}</span>`);
     if (p.suites) specs.push(`<span><svg class="ic"><use href="#i-bath"/></svg>${p.suites} suíte${p.suites > 1 ? 's' : ''}</span>`);
     if (p.parking) specs.push(`<span><svg class="ic"><use href="#i-car"/></svg>${p.parking}</span>`);
     const a = p.area || p.land;
@@ -137,6 +137,16 @@
     // a capa vem primeiro; os vídeos logo depois, para chamar atenção
     const media = [{ t: 'img', src: photos[0] }, ...vids.map((v) => ({ t: 'vid', v })), ...photos.slice(1).map((src) => ({ t: 'img', src }))];
     const spec = (v, l) => `<div><b>${v || '—'}</b><small>${l}</small></div>`;
+    const unitLabel = /Pousada|Comercial/.test(p.type) ? 'Unidades' : 'Quartos';
+    const specList = [
+      p.bedrooms ? [p.bedrooms, unitLabel] : null,
+      p.suites ? [p.suites, 'Suítes'] : null,
+      p.parking ? [p.parking, 'Vagas'] : null,
+      p.area ? [p.area + 'm²', 'Área'] : null,
+      p.land ? [p.land + 'm²', 'Terreno'] : null
+    ].filter(Boolean).slice(0, 4);
+    const specCount = specList.length;
+    const specsHtml = specList.map(([v, l]) => spec(v, l)).join('');
     const thumb = (m, i) => m.t === 'img'
       ? `<button data-i="${i}" class="${i ? '' : 'is-on'}" aria-label="Foto ${i + 1}"><img src="${U.esc(m.src)}" alt=""></button>`
       : `<button data-i="${i}" class="pm__vthumb" aria-label="Vídeo">${m.v.kind === 'youtube' ? `<img src="${U.esc(m.v.thumb)}" alt="">` : `<img src="${U.esc(photos[0])}" alt="">`}<span><svg class="ic"><use href="#i-play"/></svg></span></button>`;
@@ -152,7 +162,7 @@
         <span class="pcard__loc"><svg class="ic"><use href="#i-pin"/></svg>${U.esc(p.region)}${p.neighborhood ? ' · ' + U.esc(p.neighborhood) : ''}</span>
         <h2 id="pmTitle">${U.esc(p.title)}</h2>
         <div class="pm__price">${U.brl(p.price)} <small style="font-family:var(--sans);font-size:13px;color:var(--muted);font-weight:600">${U.esc(p.code || '')}${p.status && p.status !== 'Disponível' ? ' · ' + U.esc(p.status) : ''}</small></div>
-        <div class="pm__specs">${p.bedrooms ? spec(p.bedrooms, 'Quartos') : spec(p.land ? p.land + 'm²' : '', 'Terreno')}${spec(p.suites, 'Suítes')}${spec(p.parking, 'Vagas')}${spec((p.area || p.land) ? (p.area || p.land) + 'm²' : '', p.area ? 'Área' : 'Terreno')}</div>
+        ${specsHtml ? `<div class="pm__specs" style="grid-template-columns:repeat(${specCount}, 1fr)">${specsHtml}</div>` : ''}
         <p class="pm__desc">${U.esc(p.description || '')}</p>
         ${(p.features || []).length ? `<div class="pm__feat">${p.features.map((f) => `<span>${U.esc(f)}</span>`).join('')}</div>` : ''}
         <div class="pm__cta">
