@@ -11,8 +11,8 @@ window.CS_CONFIG = {
   name: 'Camila Severiano',
   title: 'Camila Severiano Imóveis',
   tagline: 'Conecto sonhos a endereços reais.',
-  whatsapp: '5585999999999',            // TROCAR: DDI + DDD + número, só dígitos
-  creci: 'CRECI-CE 00000-F',            // TROCAR
+  whatsapp: '558596106765',             // (85) 9610-6765
+  creci: 'CRECI 26413',
   instagram: 'camilaseveriano_imoveis',
   email: 'contato@camilaseveriano.com.br', // TROCAR
   city: 'Eusébio, Aquiraz & Região — Ceará',
