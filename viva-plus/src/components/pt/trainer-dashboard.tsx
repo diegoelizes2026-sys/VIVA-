@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Search, TrendingUp, UserPlus, Users, Wallet, Dumbbell } from "lucide-react";
+import { ChevronRight, Search, TrendingUp, UserPlus, Users, Wallet, Dumbbell, MessageSquareText, Video } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { addDays, agoLabel, brlCents, engagement, inviteUrl, todayISO, weekStart, type PtCheckin, type PtStudent } from "@/lib/personal-panel";
+import { addDays, agoLabel, brlCents, engagement, inviteUrl, todayISO, weekStart, type PtCheckin, type PtFeedback, type PtStudent } from "@/lib/personal-panel";
+import { FeedbackItem } from "@/components/pt/feedback";
 import StudentForm from "@/components/pt/student-form";
 import { ShareLink, Sheet } from "@/components/pt/pt-ui";
 import WhatsAppIcon from "@/components/whatsapp-icon";
@@ -18,6 +19,7 @@ export default function TrainerDashboard({ trainerName }: { trainerName: string 
   const [q, setQ] = useState(""); const [filter, setFilter] = useState<Filter>("active");
   const [adding, setAdding] = useState(false); const [created, setCreated] = useState<PtStudent | null>(null);
   const [err, setErr] = useState("");
+  const [feedbacks, setFeedbacks] = useState<PtFeedback[]>([]);
 
   useEffect(() => {
     const supabase = createClient();
@@ -26,7 +28,10 @@ export default function TrainerDashboard({ trainerName }: { trainerName: string 
       supabase.from("viva_pt_students").select("*").order("name"),
       supabase.from("viva_pt_checkins").select("student_link_id,done_on").gte("done_on", since).limit(5000),
       supabase.from("viva_pt_payments").select("amount_cents").is("paid_on", null),
-    ]).then(([s, c, p]) => {
+      // Feedbacks que o aluno mandou e o personal ainda não respondeu.
+      supabase.from("viva_pt_checkins").select("*").not("feedback_at", "is", null).is("replied_at", null).order("feedback_at", { ascending: false }).limit(20),
+    ]).then(([s, c, p, f]) => {
+      setFeedbacks((f.data ?? []) as PtFeedback[]);
       if (s.error) { console.error("VIVA pt dashboard", s.error); setErr("Não consegui carregar seus alunos. Atualize a página."); setStudents([]); return; }
       setStudents((s.data ?? []) as PtStudent[]); setCheckins(c.data ?? []);
       setOpen((p.data ?? []).reduce((t, r) => t + (r.amount_cents as number), 0));
@@ -66,6 +71,13 @@ export default function TrainerDashboard({ trainerName }: { trainerName: string 
       <div><TrendingUp size={18} aria-hidden /><b>{retention}%</b><span>retenção (treinou em 7 dias)</span></div>
       <div><Wallet size={18} aria-hidden /><b>{brlCents(open)}</b><span>mensalidades em aberto</span></div>
     </section>
+
+    <Link href="/personal/videos" className="pp-card pp-row-link"><span className="pp-routine-ic" aria-hidden><Video size={20} /></span><span><b>Meus vídeos de exercícios</b><small>Grave cada exercício uma vez: ele aparece para todos os alunos que têm esse exercício.</small></span><ChevronRight size={18} aria-hidden /></Link>
+
+    {feedbacks.length > 0 && <section className="pp-card">
+      <div className="pp-card-head"><h2><MessageSquareText size={18} aria-hidden /> Feedbacks novos</h2><em className="pp-badge warn">{feedbacks.length}</em></div>
+      <ul className="pp-fbs">{feedbacks.map(fb => <FeedbackItem key={fb.id} item={fb} who={students.find(s => s.id === fb.student_link_id)?.name.split(" ")[0]} canReply onChange={x => { if (x.replied_at) setTimeout(() => setFeedbacks(l => l.filter(y => y.id !== x.id)), 1200); setFeedbacks(l => l.map(y => (y.id === x.id ? x : y))); }} />)}</ul>
+    </section>}
 
     {err && <p className="pp-error" role="alert">{err}</p>}
 

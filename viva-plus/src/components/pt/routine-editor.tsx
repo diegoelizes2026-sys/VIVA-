@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Archive, ArchiveRestore, ArrowDown, ArrowUp, ChevronLeft, ClipboardList, Pencil, Plus, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { LEVELS, countSets, fmtDate, levelLabel, type Level, type PtExercise, type PtRoutine, type PtStudent, type PtWorkout } from "@/lib/personal-panel";
+import { LEVELS, countSets, fmtDate, levelLabel, videoKey, type Level, type PtExercise, type PtRoutine, type PtStudent, type PtVideo, type PtWorkout } from "@/lib/personal-panel";
+import { ExerciseVideo } from "@/components/pt/pt-video";
 import type { LibExercise } from "@/lib/exercise-library";
 import ExercisePicker from "@/components/pt/exercise-picker";
 import { Sheet } from "@/components/pt/pt-ui";
@@ -21,6 +22,14 @@ export default function RoutineEditor({ student }: { student: PtStudent }) {
   const [form, setForm] = useState<PtRoutine | "new" | null>(null);
   const [picking, setPicking] = useState(false);
   const [err, setErr] = useState("");
+  const [videos, setVideos] = useState<Map<string, PtVideo>>(new Map());
+
+  // Vídeos do personal (um por exercício, valem para todos os alunos).
+  useEffect(() => {
+    sb.auth.getUser().then(({ data: { user } }) => user && sb.from("viva_pt_videos").select("*").eq("trainer_id", user.id)
+      .then(({ data }) => setVideos(new Map(((data ?? []) as PtVideo[]).map(v => [v.exercise_key, v])))));
+  }, [sb]);
+  const setVideo = (name: string, v: PtVideo | null) => setVideos(m => { const n = new Map(m); if (v) n.set(videoKey(name), v); else n.delete(videoKey(name)); return n; });
 
   useEffect(() => {
     sb.from("viva_pt_routines").select("*").eq("student_link_id", student.id).order("archived").order("position").order("created_at", { ascending: false })
@@ -169,6 +178,7 @@ export default function RoutineEditor({ student }: { student: PtStudent }) {
           <label>Intervalo (s)<input inputMode="numeric" maxLength={3} value={e.rest_seconds ?? ""} onChange={ev => { const v = ev.target.value.replace(/\D/g, ""); edit(e.id, { rest_seconds: v ? Math.min(900, Number(v)) : null }); }} onBlur={() => persist(e)} placeholder="60" /></label>
         </div>
         <input className="pp-ex-note" maxLength={200} value={e.notes ?? ""} onChange={ev => edit(e.id, { notes: ev.target.value })} onBlur={() => persist(e)} placeholder="Observação para o aluno (opcional). Ex.: cada perna, descer devagar" aria-label="Observação" />
+        <ExerciseVideo name={e.name} video={videos.get(videoKey(e.name)) ?? null} onChange={v => setVideo(e.name, v)} />
       </li>)}</ul>
       <button type="button" className="pp-btn" onClick={() => setPicking(true)}><Plus size={18} />Adicionar exercício</button>
     </>}

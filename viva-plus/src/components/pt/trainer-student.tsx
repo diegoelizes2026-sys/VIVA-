@@ -2,28 +2,30 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronLeft, Dumbbell, History, Link2, Pencil, Plus, StickyNote, Trash2, UserRound, Wallet } from "lucide-react";
+import { Check, ChevronLeft, Dumbbell, History, Link2, Pencil, Plus, Ruler, StickyNote, Trash2, UserRound, Wallet } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { addDays, agoLabel, brlCents, engagement, fmtDate, inviteUrl, levelLabel, parseBrl, todayISO, waLink, type PtCheckin, type PtPayment, type PtStudent } from "@/lib/personal-panel";
+import { addDays, agoLabel, brlCents, engagement, fmtDate, inviteUrl, levelLabel, parseBrl, todayISO, waLink, type PtFeedback, type PtPayment, type PtStudent } from "@/lib/personal-panel";
+import Assessments from "@/components/pt/assessments";
+import { FeedbackItem } from "@/components/pt/feedback";
 import RoutineEditor from "@/components/pt/routine-editor";
 import StudentForm from "@/components/pt/student-form";
 import { MonthCalendar, ShareLink, Sheet, WeekStrip } from "@/components/pt/pt-ui";
 import WhatsAppIcon from "@/components/whatsapp-icon";
 
-type Tab = "inicio" | "treinos" | "financeiro" | "opcoes";
+type Tab = "inicio" | "treinos" | "avaliacoes" | "financeiro" | "opcoes";
 
 /** Ficha do aluno no Painel do Personal. */
 export default function TrainerStudent({ id, initialTab }: { id: string; initialTab?: string }) {
   const sb = useMemo(() => createClient(), []);
   const router = useRouter();
   const [s, setS] = useState<PtStudent | null | undefined>(undefined);
-  const [tab, setTab] = useState<Tab>((["inicio", "treinos", "financeiro", "opcoes"].includes(initialTab ?? "") ? initialTab : "inicio") as Tab);
-  const [checkins, setCheckins] = useState<PtCheckin[]>([]);
+  const [tab, setTab] = useState<Tab>((["inicio", "treinos", "avaliacoes", "financeiro", "opcoes"].includes(initialTab ?? "") ? initialTab : "inicio") as Tab);
+  const [checkins, setCheckins] = useState<PtFeedback[]>([]);
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
     sb.from("viva_pt_students").select("*").eq("id", id).maybeSingle().then(({ data }) => setS((data as PtStudent) ?? null));
-    sb.from("viva_pt_checkins").select("*").eq("student_link_id", id).gte("done_on", addDays(todayISO(), -400)).order("done_on", { ascending: false }).then(({ data }) => setCheckins((data ?? []) as PtCheckin[]));
+    sb.from("viva_pt_checkins").select("*").eq("student_link_id", id).gte("done_on", addDays(todayISO(), -400)).order("done_on", { ascending: false }).then(({ data }) => setCheckins((data ?? []) as PtFeedback[]));
   }, [sb, id]);
 
   if (s === undefined) return <p className="pp-muted pp-loading">Carregando aluno…</p>;
@@ -50,10 +52,11 @@ export default function TrainerStudent({ id, initialTab }: { id: string; initial
       {student.whatsapp && <a className="pp-wa lg" href={waLink(student.whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="Conversar no WhatsApp"><WhatsAppIcon size={22} /></a>}
     </header>
     <nav className="pp-tabs" role="tablist">
-      {([["inicio", "Início"], ["treinos", "Treinos"], ["financeiro", "Financeiro"], ["opcoes", "Opções"]] as [Tab, string][]).map(([t, l]) => <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? "sel" : ""} onClick={() => setTab(t)}>{l}</button>)}
+      {([["inicio", "Início"], ["treinos", "Treinos"], ["avaliacoes", "Avaliações"], ["financeiro", "Financeiro"], ["opcoes", "Opções"]] as [Tab, string][]).map(([t, l]) => <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? "sel" : ""} onClick={() => setTab(t)}>{l}</button>)}
     </nav>
     {tab === "inicio" && <Overview student={student} checkins={checkins} setCheckins={setCheckins} onTab={setTab} onNotes={notes => update({ notes })} />}
     {tab === "treinos" && <RoutineEditor student={student} />}
+    {tab === "avaliacoes" && <Assessments linkId={student.id} editable />}
     {tab === "financeiro" && <Finance student={student} />}
     {tab === "opcoes" && <div className="pp-stack">
       <section className="pp-card pp-menu">
@@ -75,7 +78,7 @@ export default function TrainerStudent({ id, initialTab }: { id: string; initial
   </div>;
 }
 
-function Overview({ student, checkins, setCheckins, onTab, onNotes }: { student: PtStudent; checkins: PtCheckin[]; setCheckins: (f: (l: PtCheckin[]) => PtCheckin[]) => void; onTab: (t: Tab) => void; onNotes: (n: string | null) => Promise<boolean> }) {
+function Overview({ student, checkins, setCheckins, onTab, onNotes }: { student: PtStudent; checkins: PtFeedback[]; setCheckins: (f: (l: PtFeedback[]) => PtFeedback[]) => void; onTab: (t: Tab) => void; onNotes: (n: string | null) => Promise<boolean> }) {
   const sb = useMemo(() => createClient(), []);
   const days = useMemo(() => new Set(checkins.map(c => c.done_on)), [checkins]);
   const e = engagement(checkins);
@@ -94,7 +97,7 @@ function Overview({ student, checkins, setCheckins, onTab, onNotes }: { student:
     const { data: { user } } = await sb.auth.getUser();
     const { data, error } = await sb.from("viva_pt_checkins").insert({ trainer_id: user?.id, student_link_id: student.id, done_on: iso, source: "personal", workout_name: "Treino presencial" }).select("*").single();
     if (error) { console.error("VIVA pt checkin", error); alert("Não consegui marcar. Tente de novo."); return; }
-    setCheckins(l => [data as PtCheckin, ...l].sort((a, b) => b.done_on.localeCompare(a.done_on)));
+    setCheckins(l => [data as PtFeedback, ...l].sort((a, b) => b.done_on.localeCompare(a.done_on)));
   }
   async function saveNotes() {
     if ((student.notes ?? "") === notes) return;
@@ -104,6 +107,7 @@ function Overview({ student, checkins, setCheckins, onTab, onNotes }: { student:
   return <div className="pp-stack">
     <section className="pp-card pp-quick">
       <button type="button" onClick={() => onTab("treinos")}><Dumbbell size={20} aria-hidden />Treinos</button>
+      <button type="button" onClick={() => onTab("avaliacoes")}><Ruler size={20} aria-hidden />Avaliações</button>
       <button type="button" onClick={() => onTab("financeiro")}><Wallet size={20} aria-hidden />Financeiro</button>
       <button type="button" onClick={() => onTab("opcoes")}><UserRound size={20} aria-hidden />Opções</button>
     </section>
@@ -123,8 +127,8 @@ function Overview({ student, checkins, setCheckins, onTab, onNotes }: { student:
       <small className="pp-muted">Toque num dia para marcar ou desmarcar um treino presencial.</small>
     </section>
     <section className="pp-card">
-      <h2><History size={18} aria-hidden /> Últimos treinos</h2>
-      {checkins.length ? <ul className="pp-history">{checkins.slice(0, 8).map(c => <li key={c.id}><b>{c.workout_name || "Treino"}</b><span>{fmtDate(c.done_on)} · {c.source === "aluno" ? "marcado pelo aluno" : "presencial"}</span></li>)}</ul> : <p className="pp-muted">Nenhum treino registrado ainda.</p>}
+      <h2><History size={18} aria-hidden /> Últimos treinos e feedbacks</h2>
+      {checkins.length ? <ul className="pp-fbs">{checkins.slice(0, 10).map(c => <FeedbackItem key={c.id} item={c} canReply onChange={x => setCheckins(l => l.map(y => (y.id === x.id ? x : y)))} />)}</ul> : <p className="pp-muted">Nenhum treino registrado ainda.</p>}
     </section>
     <section className="pp-card">
       <h2><StickyNote size={18} aria-hidden /> Anotações</h2>
