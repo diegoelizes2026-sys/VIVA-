@@ -88,8 +88,8 @@
       { id: 'fechado', label: 'Fechado', color: '#2E7D4F' },
       { id: 'perdido', label: 'Perdido', color: '#9C9A94' }
     ],
-    TYPES: ['Casa', 'Casa em condomínio', 'Casa de praia', 'Apartamento', 'Flat', 'Cobertura', 'Lote', 'Sítio', 'Comercial'],
-    REGIONS: ['Aquiraz Riviera', 'Aquiraz', 'Eusébio', 'Porto das Dunas', 'Caponga', 'Fortaleza'],
+    TYPES: ['Casa', 'Casa em condomínio', 'Casa de praia', 'Apartamento', 'Flat', 'Cobertura', 'Lote', 'Sítio', 'Pousada', 'Comercial'],
+    REGIONS: ['Aquiraz Riviera', 'Aquiraz', 'Eusébio', 'Porto das Dunas', 'Caponga', 'Taíba', 'Fortaleza'],
     /* Pontuação do lead (0–100) e temperatura */
     scoreLead(l) {
       let s = 10;

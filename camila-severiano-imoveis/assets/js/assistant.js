@@ -35,6 +35,7 @@
     if (/riviera|golfe/.test(t)) r.region = 'Aquiraz Riviera';
     else if (/porto das dunas|beach park/.test(t)) r.region = 'Porto das Dunas';
     else if (/caponga|cascavel/.test(t)) r.region = 'Caponga';
+    else if (/taiba|sao goncalo|pecem|kite/.test(t)) r.region = 'Taíba';
     else if (/eusebio/.test(t)) r.region = 'Eusébio';
     else if (/aquiraz/.test(t)) r.region = 'Aquiraz';
     else if (/fortaleza|capital/.test(t)) r.region = 'Fortaleza';
@@ -48,9 +49,10 @@
     else if (/casa de praia|casa na praia|beira.?mar/.test(t)) r.type = 'Casa de praia';
     else if (/casa.*condominio|condominio fechado/.test(t)) r.type = 'Casa em condomínio';
     else if (/\bcasas?\b|sobrado/.test(t)) r.type = 'Casa';
+    else if (/pousada|hotel|hostel|negocio|empreendimento turistico|hospedagem/.test(t)) r.type = 'Pousada';
     else if (/comercial|loja|ponto|galpao/.test(t)) r.type = 'Comercial';
 
-    if (/investi|renda|rentab|valoriza|alugar para|temporada/.test(t)) r.purpose = 'Investir';
+    if (/investi|renda|rentab|valoriza|alugar para|temporada|pousada|negocio|faturamento/.test(t)) r.purpose = 'Investir';
     else if (/veraneio|fim de semana|fins de semana|ferias|descansar/.test(t)) r.purpose = 'Veraneio';
     else if (/primeiro imovel|1o imovel|primeira casa|sair do aluguel/.test(t)) r.purpose = 'Primeiro imóvel';
     else if (/morar|familia|mudar|moradia/.test(t)) r.purpose = 'Morar';
