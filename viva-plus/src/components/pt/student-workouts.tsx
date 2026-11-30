@@ -14,7 +14,7 @@ import WhatsAppIcon from "@/components/whatsapp-icon";
 type Trainer = { link_id: string; trainer_name: string; photo_url: string | null; cref: string; whatsapp: string | null; instagram: string | null };
 
 /** Aluno: treinos que o personal montou, frequência e "Iniciar treino". */
-export default function StudentWorkouts() {
+export default function StudentWorkouts({ embedded = false }: { embedded?: boolean }) {
   const sb = useMemo(() => createClient(), []);
   const [trainers, setTrainers] = useState<Trainer[] | null>(null);
   const [link, setLink] = useState<string | null>(null);
@@ -26,6 +26,7 @@ export default function StudentWorkouts() {
   }, [sb]);
 
   if (!trainers) return <p className="pp-muted pp-loading">Carregando seus treinos…</p>;
+  if (!trainers.length && embedded) return null;
   if (!trainers.length) return <div className="pp-empty"><Dumbbell size={30} aria-hidden /><b>Você ainda não tem um personal na VIVA+</b><span>Peça ao seu personal o link de acesso. Quando você entrar por ele, os treinos aparecem aqui.</span><Link className="pp-btn" href="/saude/personais">Encontrar um personal perto de mim</Link></div>;
   const t = trainers.find(x => x.link_id === link) ?? trainers[0];
   return <div className="pp-stack">
@@ -36,7 +37,7 @@ export default function StudentWorkouts() {
       {t.whatsapp && <a className="pp-wa lg" href={waLink(t.whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="Falar com o personal no WhatsApp"><WhatsAppIcon size={22} /></a>}
     </section>
     <LinkWorkouts key={t.link_id} linkId={t.link_id} />
-    <Link href="/saude" className="pp-card pp-row-link"><span className="pp-routine-ic" aria-hidden><Bot size={20} /></span><span><b>Personal com IA da VIVA</b><small>Tire dúvidas a qualquer hora, veja dicas e registre água, sono e alimentação.</small></span><ChevronRight size={18} aria-hidden /></Link>
+    {!embedded && <Link href="/saude" className="pp-card pp-row-link"><span className="pp-routine-ic" aria-hidden><Bot size={20} /></span><span><b>Personal com IA da VIVA</b><small>Tire dúvidas a qualquer hora, veja dicas e registre água, sono e alimentação.</small></span><ChevronRight size={18} aria-hidden /></Link>}
   </div>;
 }
 

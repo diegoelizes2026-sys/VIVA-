@@ -2567,3 +2567,7 @@ iframe.pp-video{aspect-ratio:16/9;max-height:none}
 .pp-feelings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pp-feelings button{display:grid;justify-items:center;gap:4px;padding:12px 6px;border:1.5px solid var(--pp-line);border-radius:16px;background:#fff;color:var(--pp-ink);font-size:13px;font-weight:850;cursor:pointer}.pp-feelings span{font-size:26px}
 .pp-feelings button.sel{border-color:var(--pp);background:var(--pp-soft);color:var(--pp)}
+.pp-embed{--pp:#6410C9;--pp2:#8b3de8;--pp-soft:#f4ecfe;--pp-line:#eee6f8;--pp-ink:#21172c;--pp-muted:#6f6680;display:grid;gap:14px;max-width:760px;margin:0 auto 24px;color:var(--pp-ink);scroll-margin-top:90px}
+.pp-embed>.pp-stack{gap:14px}
+.pp-price{display:flex;align-items:baseline;gap:6px}.pp-price b{font-size:34px;font-weight:950;letter-spacing:-.04em;color:var(--pp)}.pp-price span{color:var(--pp-muted);font-weight:700}
+.pp-perks{display:grid;gap:8px;margin:0;padding:0;list-style:none}.pp-perks li{display:flex;align-items:flex-start;gap:9px;font-size:14px;line-height:1.45}.pp-perks svg{flex:none;color:#16a34a;margin-top:1px}
