@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Search, TrendingUp, UserPlus, Users, Wallet, Dumbbell, MessageSquareText, Video, Link2 } from "lucide-react";
+import { ChevronRight, Search, TrendingUp, UserPlus, Users, Wallet, Dumbbell, MessageSquareText, Video, Link2, Sparkles, Send, ClipboardList, LineChart } from "lucide-react";
+import { useRouter } from "next/navigation";
 import AccessRequests from "@/components/pt/access-requests";
 import StudentAvatar from "@/components/pt/student-avatar";
 import CheckoutActions from "@/app/(app)/planos/checkout-actions";
@@ -57,6 +58,15 @@ export default function TrainerDashboard({ trainerName }: { trainerName: string 
     return m;
   }, [checkins]);
 
+  const router = useRouter();
+  const [demoBusy, setDemoBusy] = useState(false);
+  async function openDemo() {
+    setDemoBusy(true);
+    const { data, error } = await createClient().rpc("viva_pt_create_demo");
+    setDemoBusy(false);
+    if (error) { setErr(error.message.includes("student_limit") ? "Sua turma está cheia: libere +10 alunos para ver o exemplo." : "Não consegui criar o exemplo agora. Tente de novo."); return; }
+    router.push(`/personal/aluno/${(data as { student_id: string }).student_id}`);
+  }
   if (!students) return <p className="pp-muted pp-loading">Carregando seus alunos…</p>;
   const active = students.filter(s => s.status === "active");
   const eng = (s: PtStudent) => engagement(byStudent.get(s.id) ?? []);
@@ -87,6 +97,18 @@ export default function TrainerDashboard({ trainerName }: { trainerName: string 
       <div><TrendingUp size={18} aria-hidden /><b>{retention}%</b><span>retenção (treinou em 7 dias)</span></div>
       <div><Wallet size={18} aria-hidden /><b>{brlCents(open)}</b><span>mensalidades em aberto</span></div>
     </section>
+
+    {!students.some(s => !s.is_demo) && <section className="pp-card pp-howto">
+      <h2>Como funciona em 4 passos</h2>
+      <ol>
+        <li><span><UserPlus size={18} aria-hidden /></span><div><b>Cadastre o aluno</b><small>Nome, WhatsApp, objetivo e foto. Ou mande seu link e autorize quem pedir acesso.</small></div></li>
+        <li><span><ClipboardList size={18} aria-hidden /></span><div><b>Monte o treino</b><small>Pela biblioteca de exercícios, copiando de outro aluno ou com a IA, que faz o rascunho para você revisar.</small></div></li>
+        <li><span><Send size={18} aria-hidden /></span><div><b>O aluno treina pelo app</b><small>Ele vê os treinos com seus vídeos, marca cada exercício, usa o cronômetro de descanso e anota a carga.</small></div></li>
+        <li><span><LineChart size={18} aria-hidden /></span><div><b>Você acompanha tudo</b><small>Frequência, feedback depois de cada treino, avaliações físicas, evolução de cargas e mensalidades.</small></div></li>
+      </ol>
+      <button type="button" className="pp-btn ai" onClick={openDemo} disabled={demoBusy}><Sparkles size={18} />{demoBusy ? "Preparando o exemplo…" : students.some(s => s.is_demo) ? "Abrir a aluna de exemplo" : "Ver funcionando com uma aluna de exemplo"}</button>
+      <small className="pp-muted">A aluna de exemplo é fictícia (sem conta) e você pode excluir quando quiser.</small>
+    </section>}
 
     {cap && <section className={"pp-card pp-cap" + (full ? " full" : "")}>
       <div className="pp-card-head"><h2><Users size={18} aria-hidden /> Alunos do seu plano</h2><b>{cap.used} de {cap.limit}</b></div>
@@ -134,7 +156,7 @@ export default function TrainerDashboard({ trainerName }: { trainerName: string 
         : <ul className="pp-students">{list.map(s => { const e = eng(s); return <li key={s.id}>
             <Link href={`/personal/aluno/${s.id}`}>
               <StudentAvatar name={s.name} path={s.photo_path} />
-              <span className="pp-st-main"><b>{s.name}</b><small>{s.pending_student_id ? "Pediu acesso: autorize acima" : !s.student_id ? "Ainda não entrou pelo link" : `Último treino: ${agoLabel(e.lastDaysAgo).toLowerCase()}`}</small></span>
+              <span className="pp-st-main"><b>{s.name}{s.is_demo && <em className="pp-badge none pp-demo">exemplo</em>}</b><small>{s.pending_student_id ? "Pediu acesso: autorize acima" : !s.student_id ? "Ainda não entrou pelo link" : `Último treino: ${agoLabel(e.lastDaysAgo).toLowerCase()}`}</small></span>
               {s.status === "active" && <em className={"pp-badge " + e.tone}>{e.label}</em>}
               <ChevronRight size={18} aria-hidden />
             </Link>
