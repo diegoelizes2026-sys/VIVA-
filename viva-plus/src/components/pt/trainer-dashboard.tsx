@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Search, TrendingUp, UserPlus, Users, Wallet, Dumbbell, MessageSquareText, Video } from "lucide-react";
+import { ChevronRight, Search, TrendingUp, UserPlus, Users, Wallet, Dumbbell, MessageSquareText, Video, Link2 } from "lucide-react";
+import AccessRequests from "@/components/pt/access-requests";
 import { createClient } from "@/lib/supabase/client";
 import { addDays, agoLabel, brlCents, engagement, inviteUrl, todayISO, weekStart, type PtCheckin, type PtFeedback, type PtStudent } from "@/lib/personal-panel";
 import { FeedbackItem } from "@/components/pt/feedback";
@@ -20,10 +21,14 @@ export default function TrainerDashboard({ trainerName }: { trainerName: string 
   const [adding, setAdding] = useState(false); const [created, setCreated] = useState<PtStudent | null>(null);
   const [err, setErr] = useState("");
   const [feedbacks, setFeedbacks] = useState<PtFeedback[]>([]);
+  const [joinCode, setJoinCode] = useState<string | null>(null);
+  const [refCode, setRefCode] = useState<string | null>(null);
 
   useEffect(() => {
     const supabase = createClient();
     const since = addDays(todayISO(), -90);
+    supabase.rpc("viva_pt_my_join_code").then(({ data }) => setJoinCode(typeof data === "string" ? data : null));
+    fetch("/api/referral").then(r => (r.ok ? r.json() : null)).then(d => setRefCode(typeof d?.code === "string" ? d.code : null)).catch(() => null);
     Promise.all([
       supabase.from("viva_pt_students").select("*").order("name"),
       supabase.from("viva_pt_checkins").select("student_link_id,done_on").gte("done_on", since).limit(5000),
@@ -72,6 +77,21 @@ export default function TrainerDashboard({ trainerName }: { trainerName: string 
       <div><Wallet size={18} aria-hidden /><b>{brlCents(open)}</b><span>mensalidades em aberto</span></div>
     </section>
 
+    <AccessRequests students={students} onChange={s => setStudents(l => (l ?? []).flatMap(x => (x.id === s.id ? (s.deleted ? [] : [s.row]) : [x])))} />
+
+    {joinCode && <section className="pp-card">
+      <h2><Link2 size={18} aria-hidden /> Seu link para alunos</h2>
+      <p className="pp-muted">Mande para quem vai treinar com você. A pessoa cria a conta grátis e pede acesso; você autoriza aqui. Só depois de autorizado ela vê você e os treinos na área Saúde da VIVA. Se o aluno assinar o VIVA+ Pro, você também ganha R$ 10.</p>
+      <ShareLink url={inviteUrl(joinCode)} text="Oi! Meus treinos e o acompanhamento agora ficam na VIVA+. Entre por este link e peça acesso:" />
+    </section>}
+
+    {refCode && <section className="pp-card pp-earn">
+      <h2><Wallet size={18} aria-hidden /> Divulgue a VIVA e ganhe R$ 10 no Pix</h2>
+      <p className="pp-muted">Para seguidores e conhecidos que querem só a VIVA (organizar o dinheiro, com IA). Cada pessoa que criar a conta por este link e assinar o Pro rende R$ 10 para você, mais R$ 50 a cada 10 assinantes.</p>
+      <ShareLink url={`${typeof window !== "undefined" ? window.location.origin : ""}/cadastro?convite=${refCode}`} text="Tô usando a VIVA+ pra organizar o dinheiro e a saúde. Cria sua conta grátis pelo meu link:" />
+      <Link className="pp-link" href="/indique">Ver meus ganhos e sacar no Pix →</Link>
+    </section>}
+
     <Link href="/personal/videos" className="pp-card pp-row-link"><span className="pp-routine-ic" aria-hidden><Video size={20} /></span><span><b>Meus vídeos de exercícios</b><small>Grave cada exercício uma vez: ele aparece para todos os alunos que têm esse exercício.</small></span><ChevronRight size={18} aria-hidden /></Link>
 
     {feedbacks.length > 0 && <section className="pp-card">
@@ -93,7 +113,7 @@ export default function TrainerDashboard({ trainerName }: { trainerName: string 
         : <ul className="pp-students">{list.map(s => { const e = eng(s); return <li key={s.id}>
             <Link href={`/personal/aluno/${s.id}`}>
               <span className="pp-avatar" aria-hidden>{s.name.slice(0, 1).toUpperCase()}</span>
-              <span className="pp-st-main"><b>{s.name}</b><small>{!s.student_id ? "Ainda não entrou pelo link" : `Último treino: ${agoLabel(e.lastDaysAgo).toLowerCase()}`}</small></span>
+              <span className="pp-st-main"><b>{s.name}</b><small>{s.pending_student_id ? "Pediu acesso: autorize acima" : !s.student_id ? "Ainda não entrou pelo link" : `Último treino: ${agoLabel(e.lastDaysAgo).toLowerCase()}`}</small></span>
               {s.status === "active" && <em className={"pp-badge " + e.tone}>{e.label}</em>}
               <ChevronRight size={18} aria-hidden />
             </Link>
@@ -103,7 +123,7 @@ export default function TrainerDashboard({ trainerName }: { trainerName: string 
 
     {adding && <Sheet title={created ? "Aluno adicionado" : "Adicionar aluno"} onClose={() => setAdding(false)}>
       {created ? <div className="pp-stack sm">
-        <p>Agora mande o link de acesso para <b>{created.name}</b>. Ele cria a conta grátis na VIVA+ e já vê os treinos que você montar.</p>
+        <p>Agora mande o link de acesso para <b>{created.name}</b>. Ele cria a conta grátis na VIVA+ e pede acesso; quando você autorizar, ele vê os treinos que você montar.</p>
         <ShareLink url={inviteUrl(created.invite_code)} text={`Oi, ${created.name.split(" ")[0]}! Seus treinos agora ficam na VIVA+. Entre por este link:`} whatsapp={created.whatsapp} />
         <Link className="pp-btn" href={`/personal/aluno/${created.id}?aba=treinos`}>Montar o treino agora</Link>
       </div> : <StudentForm onSaved={s => { setStudents(l => [...(l ?? []), s].sort((a, b) => a.name.localeCompare(b.name))); setCreated(s); }} />}
