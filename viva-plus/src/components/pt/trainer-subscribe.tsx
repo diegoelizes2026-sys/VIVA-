@@ -29,3 +29,13 @@ export default function TrainerSubscribe({ name, price, expired }: { name: strin
     </section>
   </div>;
 }
+
+/** Aviso no topo do painel quando o plano está perto de vencer. */
+export function RenewBanner({ days, price }: { days: number; price: number }) {
+  const money = price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  return <section className="pp-card pp-renew" role="status">
+    <b>{days <= 1 ? "Seu Painel do Personal vence amanhã" : `Seu Painel do Personal vence em ${days} dias`}</b>
+    <span className="pp-muted">Renove por {money} para seus alunos continuarem com você na VIVA. Se preferir não lembrar todo mês, assine no cartão: renova sozinho.</span>
+    <CheckoutActions planId="personal" interval="monthly" returnTo="/personal" successHref="/personal" successLabel="Voltar ao painel" />
+  </section>;
+}

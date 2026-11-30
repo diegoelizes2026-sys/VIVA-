@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Archive, ArchiveRestore, ArrowDown, ArrowUp, ChevronLeft, ClipboardList, Pencil, Plus, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowDown, ArrowUp, ChevronLeft, ClipboardList, Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { LEVELS, countSets, fmtDate, levelLabel, videoKey, type Level, type PtExercise, type PtRoutine, type PtStudent, type PtVideo, type PtWorkout } from "@/lib/personal-panel";
 import { ExerciseVideo } from "@/components/pt/pt-video";
@@ -21,6 +21,7 @@ export default function RoutineEditor({ student }: { student: PtStudent }) {
   const [showArchived, setShowArchived] = useState(false);
   const [form, setForm] = useState<PtRoutine | "new" | null>(null);
   const [picking, setPicking] = useState(false);
+  const [copying, setCopying] = useState<PtRoutine | "from" | null>(null);
   const [err, setErr] = useState("");
   const [videos, setVideos] = useState<Map<string, PtVideo>>(new Map());
 
@@ -129,6 +130,7 @@ export default function RoutineEditor({ student }: { student: PtStudent }) {
     const visible = routines.filter(r => r.archived === showArchived);
     return <div className="pp-stack">
       <button type="button" className="pp-dashed" onClick={() => setForm("new")}><Plus size={18} />Criar rotina de treino</button>
+      <button type="button" className="pp-btn ghost" onClick={() => setCopying("from")}><Copy size={18} />Usar treino de outro aluno</button>
       <div className="pp-chips"><button type="button" className={!showArchived ? "sel" : ""} onClick={() => setShowArchived(false)}>Ativas {routines.filter(r => !r.archived).length}</button><button type="button" className={showArchived ? "sel" : ""} onClick={() => setShowArchived(true)}>Arquivadas {routines.filter(r => r.archived).length}</button></div>
       {err && <p className="pp-error" role="alert">{err}</p>}
       {!visible.length ? <div className="pp-empty"><ClipboardList size={30} aria-hidden /><b>{showArchived ? "Nenhuma rotina arquivada" : "Nenhuma rotina ainda"}</b>{!showArchived && <span>Crie uma rotina (ex.: “Hipertrofia - fase 1”) com os treinos A, B, C e adicione os exercícios da biblioteca.</span>}</div>
@@ -138,12 +140,15 @@ export default function RoutineEditor({ student }: { student: PtStudent }) {
             <span><b>{r.name}</b>{(r.starts_on || r.ends_on) && <small>{fmtDate(r.starts_on)}{r.ends_on ? ` até ${fmtDate(r.ends_on)}` : ""}</small>}<small>{[r.goal, levelLabel(r.level)].filter(Boolean).join(" · ")}</small></span>
           </button>
           <div className="pp-routine-actions">
+            <button type="button" onClick={() => setCopying(r)} aria-label="Copiar rotina" title="Copiar para outro aluno ou nova fase"><Copy size={16} /></button>
             <button type="button" onClick={() => setForm(r)} aria-label="Editar rotina"><Pencil size={16} /></button>
             <button type="button" onClick={() => archive(r)} aria-label={r.archived ? "Desarquivar" : "Arquivar"} title={r.archived ? "Desarquivar (o aluno volta a ver)" : "Arquivar (o aluno deixa de ver)"}>{r.archived ? <ArchiveRestore size={16} /> : <Archive size={16} />}</button>
             <button type="button" onClick={() => removeRoutine(r)} aria-label="Excluir rotina" className="danger"><Trash2 size={16} /></button>
           </div>
         </li>)}</ul>}
       {form && <RoutineForm routine={form === "new" ? null : form} onSave={saveRoutine} onClose={() => setForm(null)} />}
+      {copying && <CopyRoutine student={student} routine={copying === "from" ? null : copying} onClose={() => setCopying(null)}
+        onCopied={(id, toThis) => { setCopying(null); if (toThis) sb.from("viva_pt_routines").select("*").eq("id", id).single().then(({ data }) => { if (data) { setRoutines(l => [data as PtRoutine, ...(l ?? [])]); setCurrent(id); } }); }} />}
     </div>;
   }
 
@@ -211,5 +216,46 @@ function RoutineForm({ routine, onSave, onClose }: { routine: PtRoutine | null; 
       {err && <p className="pp-error" role="alert">{err}</p>}
       <button className="pp-btn" disabled={busy}>{busy ? "Salvando…" : routine ? "Salvar" : "Criar rotina"}</button>
     </form>
+  </Sheet>;
+}
+
+/** Copiar rotina: de uma rotina deste aluno para outro aluno (ou nova fase), ou trazer a rotina de outro aluno para este. */
+function CopyRoutine({ student, routine, onClose, onCopied }: { student: PtStudent; routine: PtRoutine | null; onClose: () => void; onCopied: (routineId: string, toThisStudent: boolean) => void }) {
+  const sb = useMemo(() => createClient(), []);
+  const [students, setStudents] = useState<{ id: string; name: string }[]>([]);
+  const [all, setAll] = useState<(PtRoutine & { student: string })[] | null>(null);
+  const [target, setTarget] = useState(student.id); const [source, setSource] = useState<string>("");
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [done, setDone] = useState("");
+  useEffect(() => {
+    sb.from("viva_pt_students").select("id,name").eq("status", "active").order("name").then(({ data }) => {
+      const list = (data ?? []) as { id: string; name: string }[]; setStudents(list);
+      if (!routine) sb.from("viva_pt_routines").select("*").neq("student_link_id", student.id).order("created_at", { ascending: false }).limit(200)
+        .then(({ data: rs }) => setAll(((rs ?? []) as PtRoutine[]).map(r => ({ ...r, student: list.find(x => x.id === r.student_link_id)?.name ?? "Aluno inativo" }))));
+    });
+  }, [sb, routine, student.id]);
+  async function copy() {
+    const from = routine ? routine.id : source; const to = routine ? target : student.id;
+    if (!from) { setErr("Escolha a rotina."); return; }
+    setBusy(true); setErr("");
+    const { data, error } = await sb.rpc("viva_pt_copy_routine", { p_routine: from, p_target_link: to });
+    setBusy(false);
+    if (error) { console.error("VIVA pt copy", error); setErr("Não consegui copiar. Tente de novo."); return; }
+    const id = (data as { routine_id: string }).routine_id;
+    if (to === student.id) { onCopied(id, true); return; }
+    setDone(`Copiado para ${students.find(x => x.id === to)?.name ?? "o aluno"}! A carga fica em branco para você ajustar para ele.`);
+  }
+  return <Sheet title={routine ? `Copiar "${routine.name}"` : "Usar treino de outro aluno"} onClose={onClose}>
+    {done ? <div className="pp-stack sm"><p className="pp-ok">{done}</p><button type="button" className="pp-btn" onClick={onClose}>Fechar</button></div> : <div className="pp-form">
+      {routine ? <label>Copiar para<select value={target} onChange={e => setTarget(e.target.value)}>
+        <option value={student.id}>{student.name} (nova fase, mesma ficha)</option>
+        {students.filter(x => x.id !== student.id).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
+      </select></label>
+      : all == null ? <p className="pp-muted">Carregando rotinas…</p>
+      : !all.length ? <p className="pp-muted">Você ainda não tem rotinas em outros alunos.</p>
+      : <label>Rotina<select value={source} onChange={e => setSource(e.target.value)}><option value="">Escolha</option>{all.map(r => <option key={r.id} value={r.id}>{r.name} · {r.student}</option>)}</select></label>}
+      <small className="pp-muted">Copia todos os treinos e exercícios (séries, intervalo e observações). Para outro aluno, a carga fica em branco.</small>
+      {err && <p className="pp-error" role="alert">{err}</p>}
+      <button type="button" className="pp-btn" onClick={copy} disabled={busy || (!routine && !source)}>{busy ? "Copiando…" : "Copiar"}</button>
+    </div>}
   </Sheet>;
 }
