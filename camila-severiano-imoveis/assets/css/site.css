@@ -680,3 +680,9 @@ html.menu-open .ai { display: none; }
   .nav__links .nav__admin { align-self: stretch; width: 100%; }
   .nav__links a.is-active { background: none !important; box-shadow: none !important; color: var(--gold) !important; font-weight: 700; }
 }
+
+/* Preço reduzido */
+.pcard__price .old { display: block; font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--muted); line-height: 1.2; }
+.badge--drop { background: #B3412E; color: #fff; }
+.pm__drop { align-self: flex-start; background: #FBEDE9; color: #8E2F20; border: 1px solid rgba(179, 65, 46, .25); border-radius: 10px; padding: 8px 12px; font-size: 13.5px; font-weight: 600; }
+.pm__drop s { opacity: .75; }

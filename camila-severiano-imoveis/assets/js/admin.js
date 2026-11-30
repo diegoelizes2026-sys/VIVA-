@@ -368,6 +368,7 @@
     const v = p || { status: 'Disponível', purpose: 'Venda', published: true, type: 'Casa' };
     ['title', 'type', 'purpose', 'status', 'region', 'neighborhood', 'area', 'land', 'bedrooms', 'suites', 'parking', 'description'].forEach((k) => { if (v[k] !== undefined && v[k] !== null) pf[k].value = v[k]; });
     pf.price.value = v.price ? Number(v.price).toLocaleString('pt-BR') : '';
+    pf.oldPrice.value = v.oldPrice ? Number(v.oldPrice).toLocaleString('pt-BR') : '';
     pf.features.value = (v.features || []).join(', ');
     pf.published.checked = v.published !== false;
     pf.featured.checked = !!v.featured;
@@ -380,6 +381,7 @@
   $$('[data-new-prop]').forEach((b) => b.addEventListener('click', () => { location.hash = '#imoveis'; openProp(null); }));
   $('#propModal').addEventListener('click', (e) => { if (e.target.closest('[data-close]')) $('#propModal').hidden = true; });
   pf.price.addEventListener('input', () => { const d = U.digits(pf.price.value); pf.price.value = d ? Number(d).toLocaleString('pt-BR') : ''; });
+  pf.oldPrice.addEventListener('input', () => { const d = U.digits(pf.oldPrice.value); pf.oldPrice.value = d ? Number(d).toLocaleString('pt-BR') : ''; });
 
   function renderPhotos() {
     $('#photoGrid').innerHTML = photos.map((src, i) => `<div class="ph" draggable="true" data-i="${i}"><img src="${U.esc(src)}" alt=""><div class="ph__a">
@@ -466,7 +468,7 @@
       ...(editing || {}),
       title: pf.title.value.trim(), type: pf.type.value, purpose: pf.purpose.value, status: pf.status.value,
       region: pf.region.value.trim(), neighborhood: pf.neighborhood.value.trim(),
-      price: +U.digits(pf.price.value) || null, area: num('area'), land: num('land'),
+      price: +U.digits(pf.price.value) || null, oldPrice: +U.digits(pf.oldPrice.value) || null, area: num('area'), land: num('land'),
       bedrooms: num('bedrooms') || 0, suites: num('suites') || 0, parking: num('parking') || 0,
       description: pf.description.value.trim(),
       features: pf.features.value.split(',').map((s) => s.trim()).filter(Boolean),

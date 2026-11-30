@@ -81,6 +81,7 @@
     if (a) specs.push(`<span><svg class="ic"><use href="#i-area"/></svg>${a} m²</span>`);
     const badges = [];
     if (p.status && p.status !== 'Disponível') badges.push(`<span class="badge badge--ink">${U.esc(p.status)}</span>`);
+    if (p.oldPrice > p.price) badges.push('<span class="badge badge--drop">↓ Baixou o preço</span>');
     if (p.featured) badges.push('<span class="badge badge--gold">Destaque</span>');
     if ((p.videos || []).length) badges.push('<span class="badge badge--video">▶ Vídeo</span>');
     badges.push(`<span class="badge">${U.esc(p.type)}</span>`);
@@ -91,7 +92,7 @@
         <span class="pcard__loc"><svg class="ic"><use href="#i-pin"/></svg>${U.esc(p.region)}</span>
         <h3>${U.esc(p.title)}</h3>
         <div class="pcard__specs">${specs.join('')}</div>
-        <div class="pcard__foot"><span class="pcard__price">${U.brl(p.price)}</span><span class="pcard__more"><svg class="ic"><use href="#i-arrow"/></svg></span></div>
+        <div class="pcard__foot"><span class="pcard__price">${p.oldPrice > p.price ? `<s class="old">${U.brl(p.oldPrice)}</s>` : ''}${U.brl(p.price)}</span><span class="pcard__more"><svg class="ic"><use href="#i-arrow"/></svg></span></div>
       </div></button>`;
   }
 
@@ -161,6 +162,7 @@
       <div class="pm__info">
         <span class="pcard__loc"><svg class="ic"><use href="#i-pin"/></svg>${U.esc(p.region)}${p.neighborhood ? ' · ' + U.esc(p.neighborhood) : ''}</span>
         <h2 id="pmTitle">${U.esc(p.title)}</h2>
+        ${p.oldPrice > p.price ? `<div class="pm__drop">De <s>${U.brl(p.oldPrice)}</s> por <b>${U.brl(p.price)}</b> · economia de ${U.brl(p.oldPrice - p.price)}</div>` : ''}
         <div class="pm__price">${U.brl(p.price)} <small style="font-family:var(--sans);font-size:13px;color:var(--muted);font-weight:600">${U.esc(p.code || '')}${p.status && p.status !== 'Disponível' ? ' · ' + U.esc(p.status) : ''}</small></div>
         ${specsHtml ? `<div class="pm__specs" style="grid-template-columns:repeat(${specCount}, 1fr)">${specsHtml}</div>` : ''}
         <p class="pm__desc">${U.esc(p.description || '')}</p>
