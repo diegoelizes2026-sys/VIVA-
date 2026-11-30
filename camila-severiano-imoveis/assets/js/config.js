@@ -14,7 +14,7 @@ window.CS_CONFIG = {
   whatsapp: '558596106765',             // (85) 9610-6765
   creci: 'CRECI 26413',
   instagram: 'camilaseveriano_imoveis',
-  email: 'contato@camilaseveriano.com.br', // TROCAR
+  email: 'camilaseveriano3@gmail.com',
   city: 'Eusébio, Aquiraz & Região — Ceará',
   assistantName: 'Aurora',
 
