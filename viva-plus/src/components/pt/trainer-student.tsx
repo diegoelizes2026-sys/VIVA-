@@ -6,6 +6,7 @@ import { Check, ChevronLeft, Dumbbell, History, Link2, Pencil, Plus, Ruler, Stic
 import { createClient } from "@/lib/supabase/client";
 import { addDays, agoLabel, brlCents, engagement, fmtDate, inviteUrl, levelLabel, parseBrl, todayISO, waLink, type PtFeedback, type PtPayment, type PtStudent } from "@/lib/personal-panel";
 import Assessments from "@/components/pt/assessments";
+import LoadProgress from "@/components/pt/load-progress";
 import AccessRequests from "@/components/pt/access-requests";
 import StudentAvatar from "@/components/pt/student-avatar";
 import { FeedbackItem } from "@/components/pt/feedback";
@@ -59,7 +60,7 @@ export default function TrainerStudent({ id, initialTab }: { id: string; initial
     </nav>
     {tab === "inicio" && <Overview student={student} checkins={checkins} setCheckins={setCheckins} onTab={setTab} onNotes={notes => update({ notes })} />}
     {tab === "treinos" && <RoutineEditor student={student} />}
-    {tab === "avaliacoes" && <Assessments linkId={student.id} editable />}
+    {tab === "avaliacoes" && <><Assessments linkId={student.id} editable /><LoadProgress linkId={student.id} forStudent={false} /></>}
     {tab === "financeiro" && <Finance student={student} />}
     {tab === "opcoes" && <div className="pp-stack">
       <section className="pp-card pp-menu">

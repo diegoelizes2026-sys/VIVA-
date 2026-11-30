@@ -3,10 +3,11 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Bot, Check, ChevronRight, ClipboardList, Dumbbell, MessageSquareText, Play, Ruler, Timer, Trophy, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { addDays, engagement, fmtDate, restLabel, todayISO, videoKey, waLink, type PtExercise, type PtFeedback, type PtRoutine, type PtVideo, type PtWorkout } from "@/lib/personal-panel";
+import { addDays, engagement, fmtDate, num, restLabel, todayISO, videoKey, waLink, type PtExercise, type PtFeedback, type PtLoadLog, type PtRoutine, type PtVideo, type PtWorkout } from "@/lib/personal-panel";
 import { VideoToggle } from "@/components/pt/pt-video";
 import { FeedbackForm, FeedbackItem } from "@/components/pt/feedback";
 import Assessments from "@/components/pt/assessments";
+import LoadProgress from "@/components/pt/load-progress";
 import { Sheet } from "@/components/pt/pt-ui";
 import { MonthCalendar, WeekStrip } from "@/components/pt/pt-ui";
 import WhatsAppIcon from "@/components/whatsapp-icon";
@@ -55,6 +56,7 @@ function LinkWorkouts({ linkId }: { linkId: string }) {
   const [checkins, setCheckins] = useState<PtFeedback[]>([]);
   const [videos, setVideos] = useState<Map<string, PtVideo>>(new Map());
   const [feedbackFor, setFeedbackFor] = useState<string | null>(null);
+  const [loads, setLoads] = useState<PtLoadLog[]>([]);
   const [section, setSection] = useState<"treino" | "avaliacoes" | "feedbacks">("treino");
   const [rid, setRid] = useState<string | null>(null); const [wid, setWid] = useState<string | null>(null);
   const [session, setSession] = useState<Set<string> | null>(null); // treino em andamento: exercícios feitos
@@ -69,6 +71,7 @@ function LinkWorkouts({ linkId }: { linkId: string }) {
         sb.from("viva_pt_checkins").select("*").eq("student_link_id", linkId).gte("done_on", addDays(today, -400)).order("done_on", { ascending: false }),
       ]);
       const r = (rs ?? []) as PtRoutine[]; setRoutines(r); setCheckins((cs ?? []) as PtFeedback[]);
+      sb.from("viva_pt_load_logs").select("*").eq("student_link_id", linkId).order("done_on").limit(3000).then(({ data: ls }) => setLoads((ls ?? []) as PtLoadLog[]));
       sb.from("viva_pt_videos").select("*").then(({ data: vs }) => setVideos(new Map(((vs ?? []) as PtVideo[]).map(v => [v.exercise_key, v]))));
       if (!r.length) return;
       const { data: ws } = await sb.from("viva_pt_workouts").select("*").in("routine_id", r.map(x => x.id)).order("position");
@@ -105,7 +108,7 @@ function LinkWorkouts({ linkId }: { linkId: string }) {
   const feedbackSheet = feedbackFor && <Sheet title="Como foi o treino?" onClose={() => setFeedbackFor(null)}>
     <FeedbackForm checkinId={feedbackFor} onDone={fb => { setCheckins(l => l.map(c => (c.id === feedbackFor ? { ...c, feeling: fb.feeling, pain: fb.pain, comment: fb.comment || null, feedback_at: fb.feeling || fb.comment || fb.pain ? new Date().toISOString() : c.feedback_at } : c))); setFeedbackFor(null); }} />
   </Sheet>;
-  if (section === "avaliacoes") return <>{nav}<Assessments linkId={linkId} editable={false} /></>;
+  if (section === "avaliacoes") return <>{nav}<Assessments linkId={linkId} editable={false} /><LoadProgress key={loads.length} linkId={linkId} forStudent /></>;
   if (section === "feedbacks") return <>{nav}
     <section className="pp-card"><h2><MessageSquareText size={18} aria-hidden /> Seus feedbacks e respostas</h2>
       <p className="pp-muted">Depois de cada treino, conte como foi. Seu personal responde por aqui.</p>
@@ -151,10 +154,41 @@ function LinkWorkouts({ linkId }: { linkId: string }) {
         <dl className="pp-ex-info">{x.sets_reps && <div><dt>Séries</dt><dd>{x.sets_reps}</dd></div>}{x.load && <div><dt>Carga</dt><dd>{x.load}</dd></div>}{x.rest_seconds != null && x.rest_seconds > 0 && <div><dt>Intervalo</dt><dd>{restLabel(x.rest_seconds)}</dd></div>}</dl>
         {x.notes && <p className="pp-ex-obs">{x.notes}</p>}
         {videos.get(videoKey(x.name)) && <VideoToggle video={videos.get(videoKey(x.name))!} />}
+        {session && <ExerciseLoad exercise={x} logs={loads.filter(l => l.exercise_key === videoKey(x.name))} today={today} onSaved={l => setLoads(all => [...all.filter(y => !(y.exercise_key === l.exercise_key && y.done_on === l.done_on)), ...(l.load_kg >= 0 && !l.deleted ? [l] : [])])} />}
         {session && x.rest_seconds ? <button type="button" className={"pp-btn ghost sm" + (timing ? " timing" : "")} onClick={() => setRest(timing ? null : { id: x.id, ends: Date.now() + x.rest_seconds! * 1000 })}><Timer size={16} />{timing ? `Descanso: ${Math.max(0, Math.ceil((rest!.ends - now) / 1000))}s (parar)` : `Descansar ${restLabel(x.rest_seconds)}`}</button> : null}
       </li>; })}</ul>
       {session && <button type="button" className="pp-btn big" onClick={finish} disabled={busy}>{busy ? "Salvando…" : <><Check size={20} />Concluir treino</>}</button>}
     </>}
     <section className="pp-card"><h2>Seus treinos no mês</h2><MonthCalendar days={days} /></section>
   </>;
+}
+
+/** Durante o treino: anotar a carga usada (e as repetições) no exercício. Mostra a da última vez. */
+function ExerciseLoad({ exercise, logs, today, onSaved }: { exercise: PtExercise; logs: PtLoadLog[]; today: string; onSaved: (l: PtLoadLog & { deleted?: boolean }) => void }) {
+  const todayLog = logs.find(l => l.done_on === today);
+  const prev = [...logs].filter(l => l.done_on < today).sort((a, b) => b.done_on.localeCompare(a.done_on))[0];
+  const [kg, setKg] = useState(todayLog ? String(todayLog.load_kg).replace(".", ",") : "");
+  const [reps, setReps] = useState(todayLog?.reps ? String(todayLog.reps) : "");
+  const [state, setState] = useState<"" | "saving" | "saved" | "error">("");
+  async function save() {
+    const raw = kg.trim().replace(",", ".");
+    const val = raw === "" ? null : Number(raw);
+    if (val != null && (!Number.isFinite(val) || val < 0 || val > 1000)) { setState("error"); return; }
+    const r = reps.trim() ? Number(reps) : null;
+    if (val == null && !todayLog) return;
+    if (todayLog && val != null && Number(todayLog.load_kg) === val && (todayLog.reps ?? null) === r) return;
+    setState("saving");
+    const { error } = await createClient().rpc("viva_pt_log_load", { p_exercise: exercise.id, p_load: val, p_reps: r });
+    if (error) { console.error("VIVA pt load", error); setState("error"); return; }
+    setState("saved");
+    const key = videoKey(exercise.name);
+    onSaved({ id: todayLog?.id ?? crypto.randomUUID(), student_link_id: "", exercise_id: exercise.id, exercise_key: key, exercise_name: exercise.name, load_kg: val ?? 0, reps: r, done_on: today, source: "aluno", deleted: val == null });
+  }
+  return <div className="pp-stack sm">
+    <div className="pp-ex-load">
+      <label>Carga que usei (kg)<input inputMode="decimal" maxLength={6} value={kg} onChange={e => { setKg(e.target.value.replace(/[^\d.,]/g, "")); setState(""); }} onBlur={save} placeholder={prev ? num(Number(prev.load_kg)) : "Ex.: 20"} /></label>
+      <label>Repetições (opcional)<input inputMode="numeric" maxLength={3} value={reps} onChange={e => { setReps(e.target.value.replace(/\D/g, "")); setState(""); }} onBlur={save} placeholder={prev?.reps ? String(prev.reps) : "Ex.: 10"} /></label>
+    </div>
+    <p className="pp-ex-last">{state === "saving" ? "Salvando…" : state === "saved" ? "Carga anotada ✓" : state === "error" ? "Confira o número e tente de novo." : prev ? <>Da última vez: <b>{num(Number(prev.load_kg))} kg</b>{prev.reps ? ` × ${prev.reps}` : ""} em {fmtDate(prev.done_on)}</> : "Anote para acompanhar sua evolução."}</p>
+  </div>;
 }

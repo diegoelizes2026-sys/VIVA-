@@ -129,3 +129,6 @@ export function bmi(a: Pick<PtAssessment, "weight_kg" | "height_cm">): number | 
   const h = Number(a.height_cm) / 100; return Math.round((Number(a.weight_kg) / (h * h)) * 10) / 10;
 }
 export const num = (v: number | null) => (v == null ? "" : Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 1 }));
+
+// ---- Evolução de cargas ----
+export type PtLoadLog = { id: string; student_link_id: string; exercise_id: string | null; exercise_key: string; exercise_name: string; load_kg: number; reps: number | null; done_on: string; source: "aluno" | "personal" };
