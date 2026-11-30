@@ -11,7 +11,7 @@ window.CS_CONFIG = {
   name: 'Camila Severiano',
   title: 'Camila Severiano Imóveis',
   tagline: 'Conecto sonhos a endereços reais.',
-  whatsapp: '558596106765',             // (85) 9610-6765
+  whatsapp: '5585996106765',            // (85) 99610-6765
   creci: 'CRECI 26413',
   instagram: 'camilaseveriano_imoveis',
   email: 'camilaseveriano3@gmail.com',
