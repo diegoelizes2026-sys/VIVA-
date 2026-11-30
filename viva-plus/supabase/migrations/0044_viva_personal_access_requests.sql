@@ -8,6 +8,8 @@ alter table public.viva_pt_students add column if not exists requested_at timest
 alter table public.viva_pt_students add column if not exists request_name text;
 alter table public.viva_pt_students add column if not exists request_email text;
 alter table public.viva_pt_students add column if not exists origin text not null default 'invite';
+-- Quando o aluno autorizou o personal a ver os treinos, a frequência, as avaliações e a foto dele (LGPD).
+alter table public.viva_pt_students add column if not exists share_consent_at timestamptz;
 do $$ begin
   if not exists (select 1 from pg_constraint where conname = 'viva_pt_students_origin_check') then
     alter table public.viva_pt_students add constraint viva_pt_students_origin_check check (origin in ('invite','link'));
@@ -82,6 +84,7 @@ revoke all on function public.viva_pt_invite_info(text) from public;
 grant execute on function public.viva_pt_invite_info(text) to anon, authenticated;
 
 -- 4) Aluno pede acesso (pelo link dele ou pelo link geral do personal). Devolve 'pending' ou 'approved'.
+--    O app só chama depois que o aluno marca a autorização de compartilhamento (gravada em share_consent_at).
 create or replace function public.viva_pt_accept_invite(p_code text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare v_uid uuid := auth.uid(); v_code text := upper(btrim(coalesce(p_code, ''))); v_link public.viva_pt_students%rowtype; v_trainer uuid;
@@ -109,11 +112,11 @@ begin
   if v_link.id is not null then
     if v_link.student_id is not null or v_link.pending_student_id is not null then raise exception 'invite_used' using errcode = 'P0001'; end if;
     if exists (select 1 from public.viva_pt_students where trainer_id = v_trainer and student_id = v_uid) then raise exception 'already_linked' using errcode = 'P0001'; end if;
-    update public.viva_pt_students set pending_student_id = v_uid, requested_at = now(), request_name = v_name, request_email = v_email, updated_at = now() where id = v_link.id;
+    update public.viva_pt_students set pending_student_id = v_uid, requested_at = now(), request_name = v_name, request_email = v_email, share_consent_at = now(), updated_at = now() where id = v_link.id;
   else
     if exists (select 1 from public.viva_pt_students where trainer_id = v_trainer and student_id = v_uid) then raise exception 'already_linked' using errcode = 'P0001'; end if;
-    insert into public.viva_pt_students(trainer_id, name, email, pending_student_id, requested_at, request_name, request_email, origin)
-    values (v_trainer, v_name, left(v_email, 120), v_uid, now(), v_name, v_email, 'link') returning id into v_id;
+    insert into public.viva_pt_students(trainer_id, name, email, pending_student_id, requested_at, request_name, request_email, origin, share_consent_at)
+    values (v_trainer, v_name, left(v_email, 120), v_uid, now(), v_name, v_email, 'link', now()) returning id into v_id;
   end if;
   insert into public.viva_onboarding (user_id, kind, status, started_at, updated_at)
   values (v_uid, 'finance', 'skipped', now(), now())

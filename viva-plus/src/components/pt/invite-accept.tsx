@@ -17,8 +17,9 @@ const ERRORS: Record<string, string> = {
 /** Aluno logado pede acesso ao personal. Os treinos só aparecem depois que o personal autoriza. */
 export default function InviteAccept({ code, trainerName }: { code: string; trainerName: string }) {
   const router = useRouter();
-  const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [pending, setPending] = useState(false);
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [pending, setPending] = useState(false); const [consent, setConsent] = useState(false);
   async function request() {
+    if (!consent) { setErr("Marque a autorização para o seu personal acompanhar você."); return; }
     setBusy(true); setErr("");
     const { data, error } = await createClient().rpc("viva_pt_accept_invite", { p_code: code });
     setBusy(false);
@@ -32,6 +33,7 @@ export default function InviteAccept({ code, trainerName }: { code: string; trai
   }
   if (pending) return <InvitePending trainerName={trainerName} />;
   return <>
+    <label className="pp-check pp-consent"><input type="checkbox" checked={consent} onChange={e => { setConsent(e.target.checked); setErr(""); }} /> <span>Autorizo {trainerName.split(" ")[0] || "o personal"} a ver os treinos que eu fizer, minha frequência, meus feedbacks, as avaliações físicas e a foto que ele registrar. Meu dinheiro, agenda e conversas com a VIVA continuam só meus. Posso sair quando quiser. <a href="/privacidade#personal" target="_blank" rel="noopener noreferrer">Saiba mais</a></span></label>
     <button type="button" className="pp-btn big" onClick={request} disabled={busy}>{busy ? "Enviando…" : "Pedir acesso ao meu personal"}</button>
     {err && <p className="pp-error" role="alert">{err}</p>}
   </>;
