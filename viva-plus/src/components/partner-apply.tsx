@@ -61,6 +61,8 @@ export default function PartnerApply() {
     {profile.status === "approved" ? <>
       <CheckCircle2 className="pa-ic ok" aria-hidden />
       <h2>Você é Personal Parceiro VIVA+</h2>
+      <a className="pa-btn" href="/personal">Abrir Painel do Personal</a>
+      <p className="pa-muted">No painel você cadastra seus alunos, monta os treinos, acompanha a frequência e as mensalidades.</p>
       <CredentialSeal size="lg" credentialedAt={profile.approved_at} cref={profile.cref} />
       <p className="pa-muted">O selo aparece no seu perfil no Radar de Personais e mostra aos alunos que seu CREF foi conferido pela VIVA+.</p>
       <p>Seu perfil já aparece no <b>Radar de Personais</b> para os usuários de <b>{profile.city}/{profile.state}</b> e região{profile.reviewer ? " e você é o responsável pela revisão dos treinos do app" : ""}.</p>

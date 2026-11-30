@@ -1,0 +1,100 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { ChevronRight, Search, TrendingUp, UserPlus, Users, Wallet, Dumbbell } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { addDays, agoLabel, brlCents, engagement, inviteUrl, todayISO, weekStart, type PtCheckin, type PtStudent } from "@/lib/personal-panel";
+import StudentForm from "@/components/pt/student-form";
+import { ShareLink, Sheet } from "@/components/pt/pt-ui";
+import WhatsAppIcon from "@/components/whatsapp-icon";
+
+type Filter = "active" | "inactive" | "risk" | "pending";
+
+/** Início do Painel do Personal: números do dia, alunos e convite. */
+export default function TrainerDashboard({ trainerName }: { trainerName: string }) {
+  const [students, setStudents] = useState<PtStudent[] | null>(null);
+  const [checkins, setCheckins] = useState<Pick<PtCheckin, "student_link_id" | "done_on">[]>([]);
+  const [open, setOpen] = useState(0);
+  const [q, setQ] = useState(""); const [filter, setFilter] = useState<Filter>("active");
+  const [adding, setAdding] = useState(false); const [created, setCreated] = useState<PtStudent | null>(null);
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    const supabase = createClient();
+    const since = addDays(todayISO(), -90);
+    Promise.all([
+      supabase.from("viva_pt_students").select("*").order("name"),
+      supabase.from("viva_pt_checkins").select("student_link_id,done_on").gte("done_on", since).limit(5000),
+      supabase.from("viva_pt_payments").select("amount_cents").is("paid_on", null),
+    ]).then(([s, c, p]) => {
+      if (s.error) { console.error("VIVA pt dashboard", s.error); setErr("Não consegui carregar seus alunos. Atualize a página."); setStudents([]); return; }
+      setStudents((s.data ?? []) as PtStudent[]); setCheckins(c.data ?? []);
+      setOpen((p.data ?? []).reduce((t, r) => t + (r.amount_cents as number), 0));
+    });
+  }, []);
+
+  const byStudent = useMemo(() => {
+    const m = new Map<string, { done_on: string }[]>();
+    checkins.forEach(c => { const l = m.get(c.student_link_id) ?? []; l.push(c); m.set(c.student_link_id, l); });
+    return m;
+  }, [checkins]);
+
+  if (!students) return <p className="pp-muted pp-loading">Carregando seus alunos…</p>;
+  const active = students.filter(s => s.status === "active");
+  const eng = (s: PtStudent) => engagement(byStudent.get(s.id) ?? []);
+  const week = weekStart(todayISO());
+  const trainedWeek = active.filter(s => (byStudent.get(s.id) ?? []).some(c => c.done_on >= week)).length;
+  const retention = active.length ? Math.round((active.filter(s => { const e = eng(s); return e.lastDaysAgo != null && e.lastDaysAgo <= 7; }).length / active.length) * 100) : 0;
+  const risk = active.filter(s => eng(s).tone === "bad" || eng(s).tone === "none");
+  const pending = active.filter(s => !s.student_id);
+  const term = q.trim().toLowerCase();
+  const list = (filter === "active" ? active : filter === "inactive" ? students.filter(s => s.status === "inactive") : filter === "risk" ? risk : pending)
+    .filter(s => !term || [s.name, s.email ?? "", s.whatsapp ?? ""].some(v => v.toLowerCase().includes(term)));
+  const first = trainerName.split(" ")[0];
+
+  return <div className="pp-stack">
+    <section className="pp-hero">
+      <span className="pp-eyebrow">PAINEL DO PERSONAL</span>
+      <h1>Olá, {first}!</h1>
+      <p>Seus alunos, treinos, frequência e mensalidades em um lugar só.</p>
+      <div className="pp-hero-actions"><button type="button" className="pp-btn light" onClick={() => { setAdding(true); setCreated(null); }}><UserPlus size={18} />Adicionar aluno</button></div>
+    </section>
+
+    <section className="pp-stats" aria-label="Resumo">
+      <div><Users size={18} aria-hidden /><b>{active.length}</b><span>alunos ativos</span></div>
+      <div><Dumbbell size={18} aria-hidden /><b>{trainedWeek}</b><span>treinaram nesta semana</span></div>
+      <div><TrendingUp size={18} aria-hidden /><b>{retention}%</b><span>retenção (treinou em 7 dias)</span></div>
+      <div><Wallet size={18} aria-hidden /><b>{brlCents(open)}</b><span>mensalidades em aberto</span></div>
+    </section>
+
+    {err && <p className="pp-error" role="alert">{err}</p>}
+
+    <section className="pp-card">
+      <div className="pp-card-head"><h2>Seus alunos</h2><button type="button" className="pp-link" onClick={() => { setAdding(true); setCreated(null); }}><UserPlus size={16} />Adicionar</button></div>
+      <label className="pp-search"><Search size={18} aria-hidden /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar por nome, e-mail ou telefone" aria-label="Buscar aluno" /></label>
+      <div className="pp-chips" role="tablist">
+        {([["active", `Ativos ${active.length}`], ["risk", `Em risco ${risk.length}`], ["pending", `Sem acesso ${pending.length}`], ["inactive", `Inativos ${students.length - active.length}`]] as [Filter, string][]).map(([id, label]) =>
+          <button key={id} type="button" role="tab" aria-selected={filter === id} className={filter === id ? "sel" : ""} onClick={() => setFilter(id)}>{label}</button>)}
+      </div>
+      {!students.length ? <div className="pp-empty"><Users size={30} aria-hidden /><b>Comece adicionando seu primeiro aluno</b><span>Você monta os treinos e manda o link: o aluno vê tudo no celular e marca cada treino feito.</span><button type="button" className="pp-btn" onClick={() => setAdding(true)}><UserPlus size={18} />Adicionar aluno</button></div>
+        : !list.length ? <p className="pp-muted">Nenhum aluno aqui.</p>
+        : <ul className="pp-students">{list.map(s => { const e = eng(s); return <li key={s.id}>
+            <Link href={`/personal/aluno/${s.id}`}>
+              <span className="pp-avatar" aria-hidden>{s.name.slice(0, 1).toUpperCase()}</span>
+              <span className="pp-st-main"><b>{s.name}</b><small>{!s.student_id ? "Ainda não entrou pelo link" : `Último treino: ${agoLabel(e.lastDaysAgo).toLowerCase()}`}</small></span>
+              {s.status === "active" && <em className={"pp-badge " + e.tone}>{e.label}</em>}
+              <ChevronRight size={18} aria-hidden />
+            </Link>
+            {s.whatsapp && <a className="pp-wa" href={`https://wa.me/${s.whatsapp}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp de ${s.name}`}><WhatsAppIcon /></a>}
+          </li>; })}</ul>}
+    </section>
+
+    {adding && <Sheet title={created ? "Aluno adicionado" : "Adicionar aluno"} onClose={() => setAdding(false)}>
+      {created ? <div className="pp-stack sm">
+        <p>Agora mande o link de acesso para <b>{created.name}</b>. Ele cria a conta grátis na VIVA+ e já vê os treinos que você montar.</p>
+        <ShareLink url={inviteUrl(created.invite_code)} text={`Oi, ${created.name.split(" ")[0]}! Seus treinos agora ficam na VIVA+. Entre por este link:`} whatsapp={created.whatsapp} />
+        <Link className="pp-btn" href={`/personal/aluno/${created.id}?aba=treinos`}>Montar o treino agora</Link>
+      </div> : <StudentForm onSaved={s => { setStudents(l => [...(l ?? []), s].sort((a, b) => a.name.localeCompare(b.name))); setCreated(s); }} />}
+    </Sheet>}
+  </div>;
+}

@@ -30,12 +30,14 @@ const ICONS:Record<string,React.ReactNode>={
  admin:<><circle cx="14" cy="14" r="3.4"/><path d="M14 3.5v3M14 21.5v3M24.5 14h-3M6.5 14h-3M21.4 6.6l-2.1 2.1M8.7 19.3l-2.1 2.1M21.4 21.4l-2.1-2.1M8.7 8.7 6.6 6.6"/></>,
  health:<path d="M14 23s-9-5.5-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-9 12-9 12ZM6 14h4l2-3 3 6 2-3h5"/>,
  sun:<><circle cx="14" cy="14" r="5"/><path d="M14 3v2.5M14 22.5V25M3 14h2.5M22.5 14H25M6.2 6.2l1.8 1.8M20 20l1.8 1.8M21.8 6.2 20 8M8 20l-1.8 1.8"/></>,
+ coach:<><circle cx="10" cy="7" r="3"/><path d="M4 23v-5a6 6 0 0 1 12 0v5"/><path d="M18 11h6M21 8v6"/></>,
+ dumbbell:<><path d="M6.5 9v10M3.5 11.5v5M21.5 9v10M24.5 11.5v5M6.5 14h15"/></>,
  chat:<path d="M6 5.5h16a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5h-8l-6 4v-4H6A2.5 2.5 0 0 1 3.5 18V8A2.5 2.5 0 0 1 6 5.5Z"/>,
 };
 function Glyph({name}:{name:string}){return <svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">{ICONS[name]??ICONS.account}</svg>}
 type EntryOfferPlan={id:string;name:string;monthly_price_brl:number;annual_price_brl:number;daily_credits:number;history_messages:number;radar_enabled:boolean;voice_enabled:boolean;photo_enabled:boolean};
 // Entrada sem barreira: o usuário novo entra no plano grátis e experimenta a VIVA; os planos ficam em "Planos" no menu.
-export default function AppShell({children,email,isAdmin=false,entryOfferPlans=[]}:{children:React.ReactNode;email:string;isAdmin?:boolean;entryOfferPlans?:EntryOfferPlan[];currentPlanId?:string}){
+export default function AppShell({children,email,isAdmin=false,entryOfferPlans=[],isTrainer=false,hasTrainer=false}:{children:React.ReactNode;email:string;isAdmin?:boolean;entryOfferPlans?:EntryOfferPlan[];currentPlanId?:string;isTrainer?:boolean;hasTrainer?:boolean}){
  // Marca que o app já abriu nesta sessão (o chat usa isso para não redirecionar de novo).
  useEffect(()=>{try{sessionStorage.setItem("viva-launched","1")}catch{}},[]);
  const path=usePathname();const router=useRouter();const [open,setOpen]=useState(false);const [loggingOut,setLoggingOut]=useState(false);const touchStart=useRef<{x:number;y:number}|null>(null);
@@ -44,6 +46,7 @@ export default function AppShell({children,email,isAdmin=false,entryOfferPlans=[
  async function logout(){if(loggingOut)return;setLoggingOut(true);try{const supabase=createClient();await supabase.auth.signOut();router.replace("/login");router.refresh()}finally{setLoggingOut(false)}}
  // Menu organizado: destaques (VIVA e Saúde) e ferramentas agrupadas por assunto.
  const groups:{title:string;items:{href:string;label:string;kind:string}[]}[]=[
+  ...(isTrainer||hasTrainer?[{title:"Treinos",items:[...(isTrainer?[{href:"/personal",label:"Painel do Personal",kind:"coach"}]:[]),...(hasTrainer?[{href:"/meus-treinos",label:"Treinos do meu personal",kind:"dumbbell"}]:[])]}]:[]),
   {title:"Dinheiro",items:[{href:"/financas",label:"Meu dinheiro",kind:"wallet"},{href:"/relatorio",label:"Relatórios",kind:"report"},{href:"/planejamento",label:"Planejamento financeiro",kind:"planning"},{href:"/contas",label:"Contas a pagar",kind:"bills"},{href:"/lista-de-compras",label:"Lista de compras",kind:"cart"},{href:"/perto",label:"Perto de mim",kind:"nearby"},{href:"/economizar",label:"Radar de preços",kind:"price"}]},
   {title:"Organização",items:[{href:"/agenda",label:"Minha agenda",kind:"agenda"},{href:"/configuracoes/notificacoes",label:"Notificações",kind:"notifications"}]},
   {title:"Conta",items:[{href:"/creditos",label:"Meus créditos",kind:"credits"},{href:"/indique",label:"Indique e ganhe",kind:"gift"},{href:"/planos",label:"Planos",kind:"plans"},{href:"/meus-dados",label:"Meus dados",kind:"mydata"},{href:"/perfil",label:"Minha conta",kind:"account"},...(isAdmin?[{href:"/admin",label:"Painel administrativo",kind:"admin"}]:[])]},
