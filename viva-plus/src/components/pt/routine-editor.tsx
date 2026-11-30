@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Archive, ArchiveRestore, ArrowDown, ArrowUp, ChevronLeft, ClipboardList, Copy, Pencil, Plus, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowDown, ArrowUp, ChevronLeft, ClipboardList, Copy, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { LEVELS, countSets, fmtDate, levelLabel, videoKey, type Level, type PtExercise, type PtRoutine, type PtStudent, type PtVideo, type PtWorkout } from "@/lib/personal-panel";
 import { ExerciseVideo } from "@/components/pt/pt-video";
@@ -22,6 +22,7 @@ export default function RoutineEditor({ student }: { student: PtStudent }) {
   const [form, setForm] = useState<PtRoutine | "new" | null>(null);
   const [picking, setPicking] = useState(false);
   const [copying, setCopying] = useState<PtRoutine | "from" | null>(null);
+  const [ai, setAi] = useState(false);
   const [err, setErr] = useState("");
   const [videos, setVideos] = useState<Map<string, PtVideo>>(new Map());
 
@@ -130,6 +131,7 @@ export default function RoutineEditor({ student }: { student: PtStudent }) {
     const visible = routines.filter(r => r.archived === showArchived);
     return <div className="pp-stack">
       <button type="button" className="pp-dashed" onClick={() => setForm("new")}><Plus size={18} />Criar rotina de treino</button>
+      <button type="button" className="pp-btn ai" onClick={() => setAi(true)}><Sparkles size={18} />Montar com IA</button>
       <button type="button" className="pp-btn ghost" onClick={() => setCopying("from")}><Copy size={18} />Usar treino de outro aluno</button>
       <div className="pp-chips"><button type="button" className={!showArchived ? "sel" : ""} onClick={() => setShowArchived(false)}>Ativas {routines.filter(r => !r.archived).length}</button><button type="button" className={showArchived ? "sel" : ""} onClick={() => setShowArchived(true)}>Arquivadas {routines.filter(r => r.archived).length}</button></div>
       {err && <p className="pp-error" role="alert">{err}</p>}
@@ -147,6 +149,7 @@ export default function RoutineEditor({ student }: { student: PtStudent }) {
           </div>
         </li>)}</ul>}
       {form && <RoutineForm routine={form === "new" ? null : form} onSave={saveRoutine} onClose={() => setForm(null)} />}
+      {ai && <AiRoutine student={student} onClose={() => setAi(false)} onSaved={r => { setAi(false); setRoutines(l => [r, ...(l ?? [])]); setCurrent(r.id); }} />}
       {copying && <CopyRoutine student={student} routine={copying === "from" ? null : copying} onClose={() => setCopying(null)}
         onCopied={(id, toThis) => { setCopying(null); if (toThis) sb.from("viva_pt_routines").select("*").eq("id", id).single().then(({ data }) => { if (data) { setRoutines(l => [data as PtRoutine, ...(l ?? [])]); setCurrent(id); } }); }} />}
     </div>;
@@ -256,6 +259,62 @@ function CopyRoutine({ student, routine, onClose, onCopied }: { student: PtStude
       <small className="pp-muted">Copia todos os treinos e exercícios (séries, intervalo e observações). Para outro aluno, a carga fica em branco.</small>
       {err && <p className="pp-error" role="alert">{err}</p>}
       <button type="button" className="pp-btn" onClick={copy} disabled={busy || (!routine && !source)}>{busy ? "Copiando…" : "Copiar"}</button>
+    </div>}
+  </Sheet>;
+}
+
+type Draft = { name: string; notes: string; workouts: { name: string; exercises: { name: string; muscle: string; sets_reps: string; rest_seconds: number; notes: string }[] }[] };
+const LOCS = [{ id: "academia", label: "Academia" }, { id: "casa", label: "Em casa" }, { id: "ar_livre", label: "Ao ar livre" }] as const;
+
+/** "Montar com IA": a IA faz o rascunho da rotina; o personal revisa e salva (depois edita como qualquer rotina). */
+function AiRoutine({ student, onClose, onSaved }: { student: PtStudent; onClose: () => void; onSaved: (r: PtRoutine) => void }) {
+  const sb = useMemo(() => createClient(), []);
+  const [f, setF] = useState({ goal: student.goal || "", level: (student.level || "iniciante") as Level, days: 3, minutes: 60, location: "academia" as (typeof LOCS)[number]["id"], focus: "", limitations: "" });
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [busy, setBusy] = useState<"" | "gen" | "save">(""); const [err, setErr] = useState(""); const [credits, setCredits] = useState<number | null>(null);
+  async function generate() {
+    if (f.goal.trim().length < 2) { setErr("Escreva o objetivo do aluno."); return; }
+    setBusy("gen"); setErr("");
+    try {
+      const r = await fetch("/api/personal/ai-routine", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, requestId: crypto.randomUUID() }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.draft) { setErr(j.error || "A IA não conseguiu montar agora. Tente de novo."); return; }
+      setDraft(j.draft as Draft); setCredits(typeof j.credits === "number" ? j.credits : null);
+    } catch { setErr("Sem conexão. Tente de novo."); } finally { setBusy(""); }
+  }
+  async function save() {
+    if (!draft) return;
+    setBusy("save"); setErr("");
+    const { data: { user } } = await sb.auth.getUser();
+    const { data: routine, error } = await sb.from("viva_pt_routines").insert({ trainer_id: user?.id, student_link_id: student.id, name: draft.name, goal: f.goal.trim().slice(0, 80), level: f.level, position: -Date.now() % 100000 }).select("*").single();
+    if (error || !routine) { setBusy(""); setErr("Não consegui salvar. Tente de novo."); return; }
+    for (const [i, w] of draft.workouts.entries()) {
+      const { data: wk } = await sb.from("viva_pt_workouts").insert({ trainer_id: user?.id, routine_id: routine.id, name: w.name, position: i }).select("id").single();
+      if (wk) await sb.from("viva_pt_exercises").insert(w.exercises.map((e, k) => ({ trainer_id: user?.id, workout_id: wk.id, name: e.name, muscle: e.muscle || null, sets_reps: e.sets_reps || null, rest_seconds: e.rest_seconds || null, notes: e.notes || null, position: k })));
+    }
+    setBusy(""); onSaved(routine as PtRoutine);
+  }
+  return <Sheet title="Montar rotina com IA" onClose={onClose}>
+    {!draft ? <div className="pp-form">
+      <p className="pp-muted">A IA monta um rascunho com os treinos e exercícios. Você revisa, ajusta e decide se salva. Usa 3 créditos de IA do seu plano.</p>
+      <div className="pp-row">
+        <label>Objetivo<input maxLength={80} value={f.goal} onChange={e => setF({ ...f, goal: e.target.value })} placeholder="Ex.: Hipertrofia" /></label>
+        <label>Nível<select value={f.level} onChange={e => setF({ ...f, level: e.target.value as Level })}>{LEVELS.map(l => <option key={l.id} value={l.id}>{l.label}</option>)}</select></label>
+      </div>
+      <label>Treinos por semana<div className="pp-chips">{[2, 3, 4, 5, 6].map(n => <button type="button" key={n} className={f.days === n ? "sel" : ""} onClick={() => setF({ ...f, days: n })}>{n}x</button>)}</div></label>
+      <label>Tempo por treino<div className="pp-chips">{[30, 45, 60, 75, 90].map(n => <button type="button" key={n} className={f.minutes === n ? "sel" : ""} onClick={() => setF({ ...f, minutes: n })}>{n} min</button>)}</div></label>
+      <label>Onde treina<div className="pp-chips">{LOCS.map(l => <button type="button" key={l.id} className={f.location === l.id ? "sel" : ""} onClick={() => setF({ ...f, location: l.id })}>{l.label}</button>)}</div></label>
+      <label>Pedido para a IA (opcional)<input maxLength={300} value={f.focus} onChange={e => setF({ ...f, focus: e.target.value })} placeholder="Ex.: ênfase em glúteos, incluir 20 min de esteira" /></label>
+      <label>Limitações do aluno (opcional)<input maxLength={300} value={f.limitations} onChange={e => setF({ ...f, limitations: e.target.value })} placeholder="Ex.: dor no joelho esquerdo, hérnia lombar" /></label>
+      {err && <p className="pp-error" role="alert">{err}</p>}
+      <button type="button" className="pp-btn ai" onClick={generate} disabled={busy === "gen"}><Sparkles size={18} />{busy === "gen" ? "Montando o rascunho…" : "Gerar rascunho"}</button>
+    </div> : <div className="pp-stack sm">
+      <div className="pp-ai-head"><b>{draft.name}</b>{credits != null && <small>{credits} créditos usados</small>}</div>
+      {draft.notes && <p className="pp-note">{draft.notes}</p>}
+      <div className="pp-ai-list">{draft.workouts.map(w => <section key={w.name}><h4>{w.name}</h4><ol>{w.exercises.map((e, i) => <li key={i}><b>{e.name}</b><span>{[e.sets_reps, e.rest_seconds ? `${e.rest_seconds}s de descanso` : "", e.muscle].filter(Boolean).join(" · ")}</span>{e.notes && <small>{e.notes}</small>}</li>)}</ol></section>)}</div>
+      <small className="pp-muted">Revise antes de entregar: depois de salvar você edita séries, troca exercícios e grava os vídeos como em qualquer rotina. A IA não define carga.</small>
+      {err && <p className="pp-error" role="alert">{err}</p>}
+      <div className="pp-row-btns"><button type="button" className="pp-btn ghost" onClick={() => setDraft(null)} disabled={busy !== ""}>Ajustar pedido</button><button type="button" className="pp-btn" onClick={save} disabled={busy !== ""}>{busy === "save" ? "Salvando…" : "Salvar rotina"}</button></div>
     </div>}
   </Sheet>;
 }
