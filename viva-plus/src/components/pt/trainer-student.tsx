@@ -6,6 +6,8 @@ import { Check, ChevronLeft, Dumbbell, History, Link2, Pencil, Plus, Ruler, Stic
 import { createClient } from "@/lib/supabase/client";
 import { addDays, agoLabel, brlCents, engagement, fmtDate, inviteUrl, levelLabel, parseBrl, todayISO, waLink, type PtFeedback, type PtPayment, type PtStudent } from "@/lib/personal-panel";
 import Assessments from "@/components/pt/assessments";
+import AccessRequests from "@/components/pt/access-requests";
+import StudentAvatar from "@/components/pt/student-avatar";
 import { FeedbackItem } from "@/components/pt/feedback";
 import RoutineEditor from "@/components/pt/routine-editor";
 import StudentForm from "@/components/pt/student-form";
@@ -34,7 +36,7 @@ export default function TrainerStudent({ id, initialTab }: { id: string; initial
 
   async function update(patch: Partial<PtStudent>) {
     const { data, error } = await sb.from("viva_pt_students").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", student.id).select("*").single();
-    if (error) { console.error("VIVA pt student update", error); alert("Não consegui salvar. Tente de novo."); return false; }
+    if (error) { console.error("VIVA pt student update", error); alert(error.message.includes("student_limit") ? "Você chegou ao limite de alunos ativos. Inative outro aluno ou libere +10 alunos no painel." : "Não consegui salvar. Tente de novo."); return false; }
     setS(data as PtStudent); return true;
   }
   async function remove() {
@@ -47,10 +49,11 @@ export default function TrainerStudent({ id, initialTab }: { id: string; initial
   return <div className="pp-stack">
     <Link href="/personal" className="pp-back"><ChevronLeft size={18} />Seus alunos</Link>
     <header className="pp-student-head">
-      <span className="pp-avatar lg" aria-hidden>{student.name.slice(0, 1).toUpperCase()}</span>
-      <div><h1>{student.name}</h1><p>{student.status === "inactive" ? "Inativo" : student.student_id ? "Usando a VIVA+" : "Ainda não entrou pelo link"}{student.goal ? ` · ${student.goal}` : ""}{student.level ? ` · ${levelLabel(student.level)}` : ""}</p></div>
+      <StudentAvatar name={student.name} path={student.photo_path} size="lg" />
+      <div><h1>{student.name}</h1><p>{student.status === "inactive" ? "Inativo" : student.student_id ? "Acesso autorizado" : student.pending_student_id ? "Pediu acesso" : "Ainda não entrou pelo link"}{student.goal ? ` · ${student.goal}` : ""}{student.level ? ` · ${levelLabel(student.level)}` : ""}</p></div>
       {student.whatsapp && <a className="pp-wa lg" href={waLink(student.whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="Conversar no WhatsApp"><WhatsAppIcon size={22} /></a>}
     </header>
+    <AccessRequests students={[student]} only={student.id} onChange={c => (c.deleted ? router.replace("/personal") : setS(c.row))} />
     <nav className="pp-tabs" role="tablist">
       {([["inicio", "Início"], ["treinos", "Treinos"], ["avaliacoes", "Avaliações"], ["financeiro", "Financeiro"], ["opcoes", "Opções"]] as [Tab, string][]).map(([t, l]) => <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? "sel" : ""} onClick={() => setTab(t)}>{l}</button>)}
     </nav>
@@ -65,7 +68,7 @@ export default function TrainerStudent({ id, initialTab }: { id: string; initial
       </section>
       <section className="pp-card">
         <h2><Link2 size={18} aria-hidden /> Link de acesso do aluno</h2>
-        <p className="pp-muted">{student.student_id ? "O aluno já entrou por este link e vê os treinos no app." : "Mande este link para o aluno. Ele cria a conta grátis e já vê os treinos que você montar."}</p>
+        <p className="pp-muted">{student.student_id ? "Acesso autorizado: o aluno vê você e os treinos na área Saúde da VIVA." : "Mande este link para o aluno. Ele cria a conta grátis e pede acesso; você autoriza e ele passa a ver os treinos."}</p>
         <ShareLink url={inviteUrl(student.invite_code)} text={`Oi, ${student.name.split(" ")[0]}! Seus treinos ficam na VIVA+. Entre por este link:`} whatsapp={student.whatsapp} />
       </section>
       <section className="pp-card pp-danger-zone">
@@ -119,7 +122,7 @@ function Overview({ student, checkins, setCheckins, onTab, onNotes }: { student:
     <section className="pp-card">
       <div className="pp-card-head"><h2>Engajamento do aluno</h2><em className={"pp-badge " + e.tone}>{e.label}</em></div>
       <div className="pp-summary"><div><span>Último treino</span><b>{agoLabel(e.lastDaysAgo)}</b></div><div><span>Frequência média</span><b>{e.perWeek.toLocaleString("pt-BR")}x por semana</b></div></div>
-      {!student.student_id && <p className="pp-note">O aluno ainda não entrou pelo link. Enquanto isso, você pode marcar os treinos presenciais no calendário.</p>}
+      {!student.student_id && <p className="pp-note">{student.pending_student_id ? "O aluno pediu acesso: autorize no topo da página." : "O aluno ainda não entrou pelo link."} Enquanto isso, você pode marcar os treinos presenciais no calendário.</p>}
     </section>
     <section className="pp-card">
       <h2>Calendário</h2>

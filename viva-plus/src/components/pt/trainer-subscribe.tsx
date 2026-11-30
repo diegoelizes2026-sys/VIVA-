@@ -2,7 +2,7 @@ import { CheckCircle2 } from "lucide-react";
 import CheckoutActions, { PendingPix } from "@/app/(app)/planos/checkout-actions";
 
 const PERKS = [
-  "Alunos ilimitados, cada um com o link de acesso dele",
+  "Até 10 alunos ativos (precisa de mais? +10 alunos por R$ 19,90/mês)",
   "Seu nome, foto e treinos aparecem na área Saúde da VIVA do aluno",
   "Treinos com seus vídeos, série, carga e descanso",
   "Frequência, engajamento e feedback depois de cada treino",

@@ -37,6 +37,12 @@ export default function StudentWorkouts({ embedded = false }: { embedded?: boole
       {t.whatsapp && <a className="pp-wa lg" href={waLink(t.whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="Falar com o personal no WhatsApp"><WhatsAppIcon size={22} /></a>}
     </section>
     <LinkWorkouts key={t.link_id} linkId={t.link_id} />
+    <button type="button" className="pp-text-danger pp-leave" onClick={async () => {
+      if (!confirm(`Sair do acompanhamento com ${t.trainer_name}? Ele deixa de ver seus novos treinos e feedbacks.`)) return;
+      const { error } = await sb.rpc("viva_pt_leave", { p_link: t.link_id });
+      if (error) { alert("Não consegui sair agora. Tente de novo."); return; }
+      setTrainers(l => (l ?? []).filter(x => x.link_id !== t.link_id)); setLink(null);
+    }}>Sair do acompanhamento com {t.trainer_name.split(" ")[0]}</button>
     {!embedded && <Link href="/saude" className="pp-card pp-row-link"><span className="pp-routine-ic" aria-hidden><Bot size={20} /></span><span><b>Personal com IA da VIVA</b><small>Tire dúvidas a qualquer hora, veja dicas e registre água, sono e alimentação.</small></span><ChevronRight size={18} aria-hidden /></Link>}
   </div>;
 }

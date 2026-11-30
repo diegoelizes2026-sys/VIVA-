@@ -2571,3 +2571,17 @@ iframe.pp-video{aspect-ratio:16/9;max-height:none}
 .pp-embed>.pp-stack{gap:14px}
 .pp-price{display:flex;align-items:baseline;gap:6px}.pp-price b{font-size:34px;font-weight:950;letter-spacing:-.04em;color:var(--pp)}.pp-price span{color:var(--pp-muted);font-weight:700}
 .pp-perks{display:grid;gap:8px;margin:0;padding:0;list-style:none}.pp-perks li{display:flex;align-items:flex-start;gap:9px;font-size:14px;line-height:1.45}.pp-perks svg{flex:none;color:#16a34a;margin-top:1px}
+.pp-requests ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.pp-requests li{display:grid;gap:8px;padding:12px;border:1px solid #fcd34d;border-radius:14px;background:#fffbeb}
+.pp-requests li>div:first-child{display:grid}.pp-requests span{font-size:12.5px;color:var(--pp-muted);word-break:break-word}
+.pp-note svg{vertical-align:-3px}.pp-note a{color:var(--pp,#6410C9);font-weight:850}
+.pr-btns .pr-train{display:inline-flex;align-items:center;gap:6px;background:#6410C9;color:#fff}.pr-btns .pr-train svg{width:16px;height:16px}
+.pp-earn{background:linear-gradient(135deg,#fff,#f0fdf4);border-color:#bbf7d0}.pp-earn h2 svg{color:#16a34a}
+.pp-cap .pp-card-head b{font-size:18px;color:var(--pp)}.pp-cap.full{border-color:#fca5a5;background:#fff7f7}.pp-cap.full .pp-card-head b{color:#dc2626}
+.pp-cap-bar{display:block;height:9px;border-radius:99px;background:var(--pp-soft);overflow:hidden}.pp-cap-bar em{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6410C9,#a565f2)}.pp-cap.full .pp-cap-bar em{background:#ef4444}
+.pp-avatar.img{object-fit:cover;padding:0;background:#eee}
+.pp-photo-pick{display:flex;align-items:center;gap:12px}.pp-photo-pick>span{display:grid;gap:2px}.pp-photo-pick small{color:var(--pp-muted);font-size:12px;line-height:1.4}
+.pp-photo-btn{display:grid;place-items:center;flex:0 0 72px;width:72px;height:72px;padding:0;border:2px dashed #c9b3ea;border-radius:50%;background:var(--pp-soft);color:var(--pp);overflow:hidden;cursor:pointer}
+.pp-photo-btn img{width:100%;height:100%;object-fit:cover}.pp-photo-btn svg{width:26px;height:26px}
+.pp-consent{align-items:flex-start!important;padding:12px;border:1px solid var(--pp-line);border-radius:14px;background:#faf7fe;font-size:13px!important;line-height:1.5}.pp-consent input{flex:none;margin-top:2px}.pp-consent a{color:var(--pp);font-weight:800}
+.pp-leave{justify-self:center;font-size:13px}
