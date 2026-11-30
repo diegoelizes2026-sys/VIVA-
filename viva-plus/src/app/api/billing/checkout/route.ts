@@ -18,6 +18,15 @@ export async function POST(req: Request) {
     if (!planId || !["pix", "card"].includes(method)) return NextResponse.json({ error: "Dados inválidos." }, { status: 400 });
     const { data: plan } = await db.from("viva_plans").select("id,name,monthly_price_brl,annual_price_brl,enabled").eq("id", planId).eq("enabled", true).single();
     if (!plan) return NextResponse.json({ error: "Plano indisponível." }, { status: 404 });
+    // Planos do Painel do Personal: só para personal aprovado; o pacote "+10 alunos" exige o Personal em dia.
+    if (plan.id === "personal" || plan.id === "personal_extra") {
+      const { data: partner } = await db.from("viva_partner_profiles").select("status").eq("user_id", user.id).maybeSingle();
+      if (partner?.status !== "approved") return NextResponse.json({ error: "O plano Personal é para personal com cadastro aprovado." }, { status: 403 });
+      if (plan.id === "personal_extra") {
+        const { data: cap } = await db.rpc("viva_pt_my_capacity");
+        if (!(cap as { limit?: number } | null)?.limit) return NextResponse.json({ error: "Assine o plano Personal antes de liberar mais alunos." }, { status: 403 });
+      }
+    }
     // Preço do funil do tráfego pago (Pro mensal por R$19,90, sem prazo): só para quem passou pelo diagnóstico.
     const offer = body.offer === FUNNEL_OFFER ? FUNNEL_OFFER : null;
     if (offer) {

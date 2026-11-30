@@ -31,7 +31,7 @@ export default function StudentForm({ student, onSaved }: { student?: PtStudent;
       res = await supabase.from("viva_pt_students").insert({ ...row, trainer_id: user?.id }).select("*").single();
     }
     setBusy(false);
-    if (res.error || !res.data) { console.error("VIVA pt student", res.error); setErr("Não consegui salvar. Tente de novo."); return; }
+    if (res.error || !res.data) { console.error("VIVA pt student", res.error); setErr(res.error?.message?.includes("student_limit") ? "Você chegou ao limite de alunos do seu plano. Libere +10 alunos no painel para cadastrar mais." : "Não consegui salvar. Tente de novo."); return; }
     onSaved(res.data as PtStudent);
   }
 

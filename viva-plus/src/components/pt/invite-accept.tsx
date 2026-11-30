@@ -11,6 +11,7 @@ const ERRORS: Record<string, string> = {
   invite_used: "Este link já foi usado por outra conta. Peça um novo ao seu personal.",
   already_linked: "Você já é aluno deste personal. Seus treinos estão na área Saúde.",
   trainer_inactive: "O cadastro deste personal está pausado. Fale com ele para liberar seu acesso.",
+  student_limit: "A turma deste personal está cheia no momento. Fale com ele para liberar uma vaga.",
 };
 
 /** Aluno logado pede acesso ao personal. Os treinos só aparecem depois que o personal autoriza. */

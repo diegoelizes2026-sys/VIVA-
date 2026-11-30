@@ -11,7 +11,8 @@ export function AdminUserGrowthTools({ userId, name, onChanged }: { userId: stri
   const [code, setCode] = useState(() => (name.split(/\s+/)[0] || "").normalize("NFD").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 8));
   const [reward, setReward] = useState("10");
   const [limit, setLimit] = useState("");
-  const [busy, setBusy] = useState<"" | "pro" | "partner">("");
+  const [busy, setBusy] = useState<"" | "pro" | "partner" | "personal">("");
+  const [ptDays, setPtDays] = useState(30); const [ptExtra, setPtExtra] = useState(0);
   const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
 
   async function grant() {
@@ -21,6 +22,14 @@ export function AdminUserGrowthTools({ userId, name, onChanged }: { userId: stri
     const j = await r.json().catch(() => ({})); setBusy("");
     if (!r.ok) { setErr(j.error || "Não foi possível liberar."); return; }
     setMsg(`Pro liberado até ${new Date(j.ends_at).toLocaleDateString("pt-BR")}. Se o WhatsApp dela estiver conectado, a VIVA já avisou por lá.`); onChanged?.();
+  }
+  async function grantPersonal() {
+    if (!confirm(`Liberar o Painel do Personal por ${ptDays === 365 ? "1 ano" : `${ptDays} dias`} para ${name || "esta conta"}, com ${10 + ptExtra} alunos?`)) return;
+    setBusy("personal"); setErr(""); setMsg("");
+    const r = await fetch("/api/admin/grant-personal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user_id: userId, days: ptDays, extra_students: ptExtra }) });
+    const j = await r.json().catch(() => ({})); setBusy("");
+    if (!r.ok) { setErr(j.error || "Não foi possível liberar."); return; }
+    setMsg(`Painel do Personal liberado até ${new Date(j.ends_at).toLocaleDateString("pt-BR")}, com até ${j.limit} alunos. O Pro vem junto.`); onChanged?.();
   }
   async function makePartner() {
     setBusy("partner"); setErr(""); setMsg("");
@@ -38,6 +47,17 @@ export function AdminUserGrowthTools({ userId, name, onChanged }: { userId: stri
         {[7, 30, 90, 365].map(d => <button key={d} type="button" className="viva-admin-save" style={{ opacity: days === d ? 1 : 0.55 }} onClick={() => setDays(d)}>{d === 365 ? "1 ano" : `${d} dias`}</button>)}
       </div>
       <button className="viva-admin-save" disabled={busy !== ""} onClick={grant}>{busy === "pro" ? "Liberando…" : `Liberar Pro por ${days === 365 ? "1 ano" : `${days} dias`}`}</button>
+    </div>
+    <div style={box}>
+      <b>💪 Liberar Painel do Personal</b>
+      <small style={{ color: "#666" }}>Sem cobrança, inclui o Pro. A pessoa precisa ter feito o cadastro de personal em /parceiros (se estiver pendente, fica aprovado). Se já tiver presente ativo, os dias são somados.</small>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {[30, 90, 365].map(d => <button key={d} type="button" className="viva-admin-save" style={{ opacity: ptDays === d ? 1 : 0.55 }} onClick={() => setPtDays(d)}>{d === 365 ? "1 ano" : `${d} dias`}</button>)}
+      </div>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {[0, 10, 20, 40, 90].map(n => <button key={n} type="button" className="viva-admin-save" style={{ opacity: ptExtra === n ? 1 : 0.55 }} onClick={() => setPtExtra(n)}>{10 + n} alunos</button>)}
+      </div>
+      <button className="viva-admin-save" disabled={busy !== ""} onClick={grantPersonal}>{busy === "personal" ? "Liberando…" : `Liberar painel (${10 + ptExtra} alunos, ${ptDays === 365 ? "1 ano" : `${ptDays} dias`})`}</button>
     </div>
     <div style={box}>
       <b>🤝 Tornar parceiro (influenciador)</b>

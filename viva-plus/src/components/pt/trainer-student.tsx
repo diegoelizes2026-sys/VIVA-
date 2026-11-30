@@ -35,7 +35,7 @@ export default function TrainerStudent({ id, initialTab }: { id: string; initial
 
   async function update(patch: Partial<PtStudent>) {
     const { data, error } = await sb.from("viva_pt_students").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", student.id).select("*").single();
-    if (error) { console.error("VIVA pt student update", error); alert("Não consegui salvar. Tente de novo."); return false; }
+    if (error) { console.error("VIVA pt student update", error); alert(error.message.includes("student_limit") ? "Você chegou ao limite de alunos ativos. Inative outro aluno ou libere +10 alunos no painel." : "Não consegui salvar. Tente de novo."); return false; }
     setS(data as PtStudent); return true;
   }
   async function remove() {

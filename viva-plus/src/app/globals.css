@@ -2577,3 +2577,5 @@ iframe.pp-video{aspect-ratio:16/9;max-height:none}
 .pp-note svg{vertical-align:-3px}.pp-note a{color:var(--pp,#6410C9);font-weight:850}
 .pr-btns .pr-train{display:inline-flex;align-items:center;gap:6px;background:#6410C9;color:#fff}.pr-btns .pr-train svg{width:16px;height:16px}
 .pp-earn{background:linear-gradient(135deg,#fff,#f0fdf4);border-color:#bbf7d0}.pp-earn h2 svg{color:#16a34a}
+.pp-cap .pp-card-head b{font-size:18px;color:var(--pp)}.pp-cap.full{border-color:#fca5a5;background:#fff7f7}.pp-cap.full .pp-card-head b{color:#dc2626}
+.pp-cap-bar{display:block;height:9px;border-radius:99px;background:var(--pp-soft);overflow:hidden}.pp-cap-bar em{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6410C9,#a565f2)}.pp-cap.full .pp-cap-bar em{background:#ef4444}
