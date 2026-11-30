@@ -51,7 +51,7 @@ export default function TrainerStudent({ id, initialTab }: { id: string; initial
     <Link href="/personal" className="pp-back"><ChevronLeft size={18} />Seus alunos</Link>
     <header className="pp-student-head">
       <StudentAvatar name={student.name} path={student.photo_path} size="lg" />
-      <div><h1>{student.name}</h1><p>{student.status === "inactive" ? "Inativo" : student.student_id ? "Acesso autorizado" : student.pending_student_id ? "Pediu acesso" : "Ainda não entrou pelo link"}{student.goal ? ` · ${student.goal}` : ""}{student.level ? ` · ${levelLabel(student.level)}` : ""}</p></div>
+      <div><h1>{student.name}</h1><p>{student.is_demo ? "Aluna de exemplo (fictícia) · " : ""}{student.status === "inactive" ? "Inativo" : student.student_id ? "Acesso autorizado" : student.pending_student_id ? "Pediu acesso" : "Ainda não entrou pelo link"}{student.goal ? ` · ${student.goal}` : ""}{student.level ? ` · ${levelLabel(student.level)}` : ""}</p></div>
       {student.whatsapp && <a className="pp-wa lg" href={waLink(student.whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="Conversar no WhatsApp"><WhatsAppIcon size={22} /></a>}
     </header>
     <AccessRequests students={[student]} only={student.id} onChange={c => (c.deleted ? router.replace("/personal") : setS(c.row))} />

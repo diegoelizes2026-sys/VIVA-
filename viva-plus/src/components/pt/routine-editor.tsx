@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Archive, ArchiveRestore, ArrowDown, ArrowUp, ChevronLeft, ClipboardList, Copy, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowDown, ArrowUp, ChevronLeft, ClipboardList, Copy, Eye, Pencil, Plus, Printer, Sparkles, Trash2 } from "lucide-react";
+import { VideoToggle } from "@/components/pt/pt-video";
+import { restLabel } from "@/lib/personal-panel";
 import { createClient } from "@/lib/supabase/client";
 import { LEVELS, countSets, fmtDate, levelLabel, videoKey, type Level, type PtExercise, type PtRoutine, type PtStudent, type PtVideo, type PtWorkout } from "@/lib/personal-panel";
 import { ExerciseVideo } from "@/components/pt/pt-video";
@@ -23,6 +25,8 @@ export default function RoutineEditor({ student }: { student: PtStudent }) {
   const [picking, setPicking] = useState(false);
   const [copying, setCopying] = useState<PtRoutine | "from" | null>(null);
   const [ai, setAi] = useState(false);
+  const [preview, setPreview] = useState(false);
+  const [loadingW, setLoadingW] = useState(false);
   const [err, setErr] = useState("");
   const [videos, setVideos] = useState<Map<string, PtVideo>>(new Map());
 
@@ -40,10 +44,11 @@ export default function RoutineEditor({ student }: { student: PtStudent }) {
 
   useEffect(() => {
     if (!current) return;
-    setWorkouts([]); setExercises([]); setWid(null);
+    setWorkouts([]); setExercises([]); setWid(null); setLoadingW(true);
     sb.from("viva_pt_workouts").select("*").eq("routine_id", current).order("position").then(async ({ data }) => {
       const ws = (data ?? []) as PtWorkout[]; setWorkouts(ws); setWid(ws[0]?.id ?? null);
       if (ws.length) { const { data: ex } = await sb.from("viva_pt_exercises").select("*").in("workout_id", ws.map(w => w.id)).order("position"); setExercises((ex ?? []) as PtExercise[]); }
+      setLoadingW(false);
     });
   }, [sb, current]);
 
@@ -166,11 +171,16 @@ export default function RoutineEditor({ student }: { student: PtStudent }) {
       <div className="pp-card-head"><div><h2>{routine.name}</h2><p className="pp-muted">{[routine.goal, levelLabel(routine.level), routine.starts_on && `${fmtDate(routine.starts_on)}${routine.ends_on ? " até " + fmtDate(routine.ends_on) : ""}`].filter(Boolean).join(" · ") || "Sem período definido"}</p></div>
         <button type="button" className="pp-icon-btn" onClick={() => setForm(routine)} aria-label="Editar rotina"><Pencil size={16} /></button></div>
       {routine.archived && <p className="pp-note">Rotina arquivada: o aluno não vê estes treinos.</p>}
+      <div className="pp-tools">
+        <button type="button" onClick={() => setPreview(true)}><Eye size={18} aria-hidden />Visão do aluno</button>
+        <a href={`/personal/aluno/${student.id}/imprimir?rotina=${routine.id}`} target="_blank" rel="noopener noreferrer"><Printer size={18} aria-hidden />Baixar treino</a>
+        <button type="button" onClick={() => setCopying(routine)}><Copy size={18} aria-hidden />Copiar</button>
+      </div>
       <div className="pp-tabs-scroll" role="tablist">{workouts.map(x => <button type="button" role="tab" key={x.id} aria-selected={x.id === wid} className={x.id === wid ? "sel" : ""} onClick={() => setWid(x.id)}>{x.name}</button>)}
         <button type="button" className="add" onClick={addWorkout}><Plus size={16} />Treino</button></div>
     </section>
     {err && <p className="pp-error" role="alert">{err}</p>}
-    {!w ? <div className="pp-empty"><b>Adicione o primeiro treino desta rotina</b><button type="button" className="pp-btn" onClick={addWorkout}><Plus size={18} />Adicionar treino</button></div> : <>
+    {loadingW ? <p className="pp-muted">Carregando treinos…</p> : !w ? <div className="pp-empty"><b>Adicione o primeiro treino desta rotina</b><button type="button" className="pp-btn" onClick={addWorkout}><Plus size={18} />Adicionar treino</button></div> : <>
       <section className="pp-card">
         <div className="pp-card-head"><h2>{w.name}</h2><div className="pp-row-btns"><button type="button" className="pp-icon-btn" onClick={() => renameWorkout(w)} aria-label="Renomear treino"><Pencil size={16} /></button><button type="button" className="pp-icon-btn danger" onClick={() => removeWorkout(w)} aria-label="Excluir treino"><Trash2 size={16} /></button></div></div>
         <div className="pp-summary"><div><span>Exercícios</span><b>{wex.length}</b></div><div><span>Séries no total</span><b>{totalSets || "—"}</b></div></div>
@@ -191,6 +201,11 @@ export default function RoutineEditor({ student }: { student: PtStudent }) {
       <button type="button" className="pp-btn" onClick={() => setPicking(true)}><Plus size={18} />Adicionar exercício</button>
     </>}
     {picking && <ExercisePicker onPick={addExercises} onClose={() => setPicking(false)} />}
+    {preview && <Sheet title={`Como ${student.name.split(" ")[0]} vê no app`} onClose={() => setPreview(false)}>
+      <StudentPreview routine={routine} workouts={workouts} exercises={exercises} videos={videos} />
+    </Sheet>}
+    {copying && <CopyRoutine student={student} routine={copying === "from" ? null : copying} onClose={() => setCopying(null)}
+      onCopied={(id, toThis) => { setCopying(null); if (toThis) sb.from("viva_pt_routines").select("*").eq("id", id).single().then(({ data }) => { if (data) { setRoutines(l => [data as PtRoutine, ...(l ?? [])]); setCurrent(id); } }); }} />}
     {form && <RoutineForm routine={form === "new" ? null : form} onSave={saveRoutine} onClose={() => setForm(null)} />}
   </div>;
 }
@@ -317,4 +332,22 @@ function AiRoutine({ student, onClose, onSaved }: { student: PtStudent; onClose:
       <div className="pp-row-btns"><button type="button" className="pp-btn ghost" onClick={() => setDraft(null)} disabled={busy !== ""}>Ajustar pedido</button><button type="button" className="pp-btn" onClick={save} disabled={busy !== ""}>{busy === "save" ? "Salvando…" : "Salvar rotina"}</button></div>
     </div>}
   </Sheet>;
+}
+
+/** "Visão do aluno": a rotina exatamente como o aluno vê no app (abas de treino, séries, carga, descanso e vídeo). */
+function StudentPreview({ routine, workouts, exercises, videos }: { routine: PtRoutine; workouts: PtWorkout[]; exercises: PtExercise[]; videos: Map<string, PtVideo> }) {
+  const [wid, setWid] = useState(workouts[0]?.id ?? null);
+  const w = workouts.find(x => x.id === wid) ?? workouts[0];
+  const list = w ? exercises.filter(e => e.workout_id === w.id).sort((a, b) => a.position - b.position) : [];
+  return <div className="pp-stack sm pp-preview">
+    <p className="pp-muted">{routine.name}{routine.ends_on ? ` · válido até ${fmtDate(routine.ends_on)}` : ""}</p>
+    <div className="pp-tabs-scroll">{workouts.map(x => <button type="button" key={x.id} className={x.id === w?.id ? "sel" : ""} onClick={() => setWid(x.id)}>{x.name}</button>)}</div>
+    {!list.length ? <p className="pp-muted">Este treino ainda não tem exercícios.</p> : <ul className="pp-exercises">{list.map((x, i) => <li key={x.id} className="pp-ex view">
+      <div className="pp-ex-head"><span className="pp-ex-n">{i + 1}</span><div><b>{x.name}</b>{x.muscle && <small>{x.muscle}</small>}</div></div>
+      <dl className="pp-ex-info">{x.sets_reps && <div><dt>Séries</dt><dd>{x.sets_reps}</dd></div>}{x.load && <div><dt>Carga</dt><dd>{x.load}</dd></div>}{x.rest_seconds ? <div><dt>Intervalo</dt><dd>{restLabel(x.rest_seconds)}</dd></div> : null}</dl>
+      {x.notes && <p className="pp-ex-obs">{x.notes}</p>}
+      {videos.get(videoKey(x.name)) && <VideoToggle video={videos.get(videoKey(x.name))!} />}
+    </li>)}</ul>}
+    <small className="pp-muted">No app, o aluno ainda tem “Iniciar treino”, marca cada exercício, usa o cronômetro de descanso e anota a carga usada.</small>
+  </div>;
 }
