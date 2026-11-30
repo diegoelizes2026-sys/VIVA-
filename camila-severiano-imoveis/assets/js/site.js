@@ -86,7 +86,7 @@
     if ((p.videos || []).length) badges.push('<span class="badge badge--video">▶ Vídeo</span>');
     badges.push(`<span class="badge">${U.esc(p.type)}</span>`);
     return `<button class="pcard reveal${p.status === 'Vendido' ? ' is-sold' : ''}" data-id="${U.esc(p.id)}" aria-label="${U.esc(p.title)}">
-      <div class="pcard__img"><img loading="lazy" src="${U.esc(U.cover(p))}" alt="" data-type="${U.esc(p.type)}" data-seed="${U.esc(p.id)}">
+      <div class="pcard__img"><img loading="lazy" src="${U.esc(U.cover(p))}" alt=""${p.coverPos ? ` style="object-position:${U.esc(p.coverPos)}"` : ''} data-type="${U.esc(p.type)}" data-seed="${U.esc(p.id)}">
         <div class="pcard__badges">${badges.join('')}</div><span class="pcard__code">${U.esc(p.code || '')}</span></div>
       <div class="pcard__body">
         <span class="pcard__loc"><svg class="ic"><use href="#i-pin"/></svg>${U.esc(p.region)}</span>
