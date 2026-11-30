@@ -2644,3 +2644,4 @@ iframe.pp-video{aspect-ratio:16/9;max-height:none}
     position:static;height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto;touch-action:auto
   }
 }
+.pp-into{display:grid;gap:5px;font-size:12.5px;font-weight:800;color:#5b4d6c}.pp-into select{height:42px;padding:0 10px;border:1px solid #fcd34d;border-radius:11px;background:#fff;font-size:14px;color:var(--pp-ink)}.pp-into small{font-weight:600;color:var(--pp-muted)}
