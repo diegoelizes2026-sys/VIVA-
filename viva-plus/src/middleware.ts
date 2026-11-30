@@ -50,4 +50,4 @@ export async function middleware(request: NextRequest) {
   if (user && ["/login", "/cadastro"].includes(pathname)) return NextResponse.redirect(new URL("/meu-dia", request.url));
   return response;
 }
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest).*)" ] };
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|seu-elizes).*)" ] };
