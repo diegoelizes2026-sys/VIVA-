@@ -1,4 +1,5 @@
 -- Camila Severiano Imóveis — banco de dados (Supabase)
+-- JÁ APLICADO no projeto ELIZES-V20 (bucket de fotos: cs-imoveis). Mantido como referência.
 -- Rode este arquivo inteiro no SQL Editor do Supabase.
 
 create table if not exists public.cs_admins (

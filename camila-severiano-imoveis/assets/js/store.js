@@ -333,7 +333,7 @@
   const ready = (async () => {
     if (C.supabase && C.supabase.url && C.supabase.anonKey) {
       try {
-        await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');
+        await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js');
         return makeSupabase();
       } catch (e) { console.warn('Supabase indisponível, usando modo local.', e); }
     }
