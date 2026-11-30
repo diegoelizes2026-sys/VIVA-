@@ -2586,3 +2586,18 @@ iframe.pp-video{aspect-ratio:16/9;max-height:none}
 .pp-consent{align-items:flex-start!important;padding:12px;border:1px solid var(--pp-line);border-radius:14px;background:#faf7fe;font-size:13px!important;line-height:1.5}.pp-consent input{flex:none;margin-top:2px}.pp-consent a{color:var(--pp);font-weight:800}
 .pp-leave{justify-self:center;font-size:13px}
 .pp-renew{margin-bottom:14px;border-color:#fcd34d;background:#fffbeb}.pp-renew b{font-size:16px}
+.pp-loads{display:grid;gap:10px}
+.pp-load{display:grid;gap:6px;padding:12px;border:1px solid var(--pp-line);border-radius:16px;background:#fff}
+.pp-load-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.pp-load-head b{font-size:14px;min-width:0}
+.pp-load-head span{display:inline-flex;align-items:center;gap:6px;flex:none;font-weight:900;color:var(--pp-ink)}
+.pp-load-head em{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-style:normal;font-weight:850;color:var(--pp-muted)}.pp-load-head em.up{color:#15803d}.pp-load-head em.down{color:#b45309}
+.pp-load-svg{width:100%;height:auto;touch-action:pan-y;user-select:none}
+.pp-load-svg .grid{stroke:#ece6f3;stroke-width:1}.pp-load-svg .cross{stroke:#c9bfd6;stroke-width:1;stroke-dasharray:3 3}
+.pp-load-svg .axis{font-size:10px;fill:#8a8096}.pp-load-svg .val{font-size:11px;font-weight:800;fill:var(--pp-ink)}
+.pp-load-svg .line{fill:none;stroke:#6410C9;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.pp-load-svg .dot{fill:#6410C9;stroke:#fff;stroke-width:2}
+.pp-load-table{width:100%;border-collapse:collapse;font-size:13px}.pp-load-table th{text-align:left;font-size:11px;color:var(--pp-muted);padding:4px 6px}.pp-load-table td{padding:6px;border-top:1px solid var(--pp-line)}
+.pp-link.sm{font-size:12.5px;justify-self:start}
+.pp-ex-load{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pp-ex-load label{display:grid;gap:4px;font-size:11.5px;font-weight:800;color:var(--pp-muted)}
+.pp-ex-load input{height:42px;padding:0 10px;border:1px solid var(--pp-line);border-radius:11px;background:#fff;font-size:16px;min-width:0}
+.pp-ex-last{margin:0;font-size:12px;color:var(--pp-muted)}.pp-ex-last b{color:var(--pp)}
