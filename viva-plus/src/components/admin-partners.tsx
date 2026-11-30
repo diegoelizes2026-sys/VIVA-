@@ -123,7 +123,7 @@ export function AdminPartnerProfiles() {
       {p.photo_url ? <img src={p.photo_url} alt="" width={56} height={56} style={{ borderRadius: "50%", objectFit: "cover", flex: "none" }} /> : <span style={{ width: 56, height: 56, borderRadius: "50%", background: "#f3ebfd", flex: "none" }} />}
       <div style={{ flex: 1, display: "grid", gap: 4, fontSize: 13 }}>
         <b style={{ fontSize: 15 }}>{p.display_name} <span style={{ fontWeight: 600, color: p.status === "approved" ? "#0b6b37" : p.status === "rejected" ? "#b42318" : "#8a6d00" }}>· {p.status === "approved" ? "aprovado" : p.status === "rejected" ? "recusado" : "pendente"}{p.reviewer ? " · revisor dos treinos" : ""}</span></b>
-        <span>CREF <b>{p.cref}</b> · {p.city}/{p.state} · {p.email}</span>
+        <span>CREF <b>{p.cref || "não informado"}</b> · {p.city}/{p.state} · {p.email}</span>
         <span>{p.instagram ? "@" + p.instagram : "sem Instagram"} · {p.whatsapp ? "+" + p.whatsapp : "sem WhatsApp"}{p.bio ? " · " + p.bio : ""}</span>
         {p.status === "approved" && <span>Código <b>{p.code}</b> · {p.signups} cadastros · {p.paying} assinaram</span>}
         <a href="https://www.confef.org.br/" target="_blank" rel="noopener noreferrer" style={{ color: "#6410C9", fontWeight: 700 }}>Conferir CREF (site do CONFEF) ↗</a>

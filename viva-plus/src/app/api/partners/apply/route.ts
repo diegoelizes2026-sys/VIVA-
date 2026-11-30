@@ -18,7 +18,8 @@ export async function GET() {
 
 const Fields = z.object({
   display_name: z.string().trim().min(2, "Digite seu nome profissional.").max(80),
-  cref: z.string().trim().min(4, "Digite seu CREF completo (ex.: 012345-G/CE).").max(30),
+  // CREF opcional por enquanto (testes). Se informado, precisa estar completo.
+  cref: z.string().trim().max(30).optional().default("").refine(v => v === "" || v.length >= 4, "Digite seu CREF completo (ex.: 012345-G/CE) ou deixe em branco."),
   city: z.string().trim().min(2, "Digite sua cidade.").max(80),
   state: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, "Escolha o estado."),
   instagram: z.string().trim().max(31).optional().default(""),

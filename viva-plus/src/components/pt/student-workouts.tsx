@@ -12,7 +12,7 @@ import { Sheet } from "@/components/pt/pt-ui";
 import { MonthCalendar, WeekStrip } from "@/components/pt/pt-ui";
 import WhatsAppIcon from "@/components/whatsapp-icon";
 
-type Trainer = { link_id: string; trainer_name: string; photo_url: string | null; cref: string; whatsapp: string | null; instagram: string | null };
+type Trainer = { link_id: string; trainer_name: string; photo_url: string | null; cref: string | null; whatsapp: string | null; instagram: string | null };
 
 /** Aluno: treinos que o personal montou, frequência e "Iniciar treino". */
 export default function StudentWorkouts({ embedded = false }: { embedded?: boolean }) {
@@ -34,7 +34,7 @@ export default function StudentWorkouts({ embedded = false }: { embedded?: boole
     {trainers.length > 1 && <div className="pp-chips">{trainers.map(x => <button key={x.link_id} type="button" className={x.link_id === t.link_id ? "sel" : ""} onClick={() => setLink(x.link_id)}>{x.trainer_name}</button>)}</div>}
     <section className="pp-trainer">
       {t.photo_url ? <img src={t.photo_url} alt="" /> : <span className="pp-avatar lg" aria-hidden>{t.trainer_name.slice(0, 1)}</span>}
-      <div><span className="pp-eyebrow">SEU PERSONAL</span><b>{t.trainer_name}</b><small>CREF {t.cref}</small></div>
+      <div><span className="pp-eyebrow">SEU PERSONAL</span><b>{t.trainer_name}</b>{t.cref && <small>CREF {t.cref}</small>}</div>
       {t.whatsapp && <a className="pp-wa lg" href={waLink(t.whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="Falar com o personal no WhatsApp"><WhatsAppIcon size={22} /></a>}
     </section>
     <LinkWorkouts key={t.link_id} linkId={t.link_id} />

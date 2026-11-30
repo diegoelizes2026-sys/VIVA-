@@ -4,7 +4,7 @@ import Link from "next/link";
 import CredentialSeal from "@/components/credential-seal";
 import { BadgeCheck, ChevronRight, MessageCircle, Instagram, Radar } from "lucide-react";
 
-type Partner = { display_name: string; cref: string; city: string; state: string; instagram: string | null; whatsapp: string | null; photo_url: string | null; bio: string | null; reviewer: boolean; same_city: boolean };
+type Partner = { display_name: string; cref: string | null; city: string; state: string; instagram: string | null; whatsapp: string | null; photo_url: string | null; bio: string | null; reviewer: boolean; same_city: boolean };
 
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
 function Avatar({ p, size = 56 }: { p: Partner; size?: number }) {
@@ -24,13 +24,13 @@ export default function PartnerTrainers() {
   const shown = (nearby.length ? nearby : list).slice(0, 3);
   const wa = (p: Partner) => `https://wa.me/${p.whatsapp}?text=${encodeURIComponent(`Oi, ${p.display_name.split(" ")[0]}! Te achei pela VIVA+ e quero saber sobre acompanhamento de treino.`)}`;
   return <div className="pt-wrap">
-    {reviewer && <div className="pt-seal"><BadgeCheck aria-hidden /><span><b>Treinos revisados por profissional</b>{reviewer.display_name} · CREF {reviewer.cref}</span></div>}
+    {reviewer && <div className="pt-seal"><BadgeCheck aria-hidden /><span><b>Treinos revisados por profissional</b>{reviewer.display_name}{reviewer.cref ? ` · CREF ${reviewer.cref}` : ""}</span></div>}
     <section className="pt-card">
       <span className="pt-eyebrow">QUER ACOMPANHAMENTO DE VERDADE?</span>
       <h2>{nearby.length ? `Personais parceiros em ${nearby[0].city}` : "Personais parceiros da VIVA+"}</h2>
-      <div className="pt-list">{shown.map(p => <article key={p.cref} className="pt-item">
+      <div className="pt-list">{shown.map(p => <article key={p.display_name + p.city} className="pt-item">
         <Avatar p={p} />
-        <div className="pt-info"><b>{p.display_name}</b><CredentialSeal cref={p.cref} /><small>{p.city}/{p.state} · CREF {p.cref}</small>{p.bio && <span>{p.bio}</span>}
+        <div className="pt-info"><b>{p.display_name}</b>{p.cref && <CredentialSeal cref={p.cref} />}<small>{p.city}/{p.state}{p.cref ? ` · CREF ${p.cref}` : ""}</small>{p.bio && <span>{p.bio}</span>}
           <div className="pt-btns">
             {p.whatsapp && <a className="pt-wa" href={wa(p)} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} aria-hidden /> WhatsApp</a>}
             {p.instagram && <a className="pt-ig" href={`https://instagram.com/${p.instagram}`} target="_blank" rel="noopener noreferrer"><Instagram size={16} aria-hidden /> Instagram</a>}
