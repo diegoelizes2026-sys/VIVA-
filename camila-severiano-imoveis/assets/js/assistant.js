@@ -127,6 +127,8 @@
     const d = document.createElement('div');
     d.className = 'msg msg--' + who;
     d.innerHTML = html;
+    const txt = (d.textContent || '').trim();
+    if (txt) { S.log = S.log || []; S.log.push({ who: who === 'me' ? 'Cliente' : 'Assistente', text: txt.slice(0, 400), at: new Date().toISOString() }); }
     el.log.appendChild(d);
     el.log.scrollTop = el.log.scrollHeight;
     return d;
@@ -231,9 +233,14 @@
       propertyId: liked ? liked.id : null, propertyTitle: liked ? `${liked.code} · ${liked.title}` : '',
       message: S.shown.length ? 'Sugestões da assistente: ' + S.shown.map((x) => x.code).join(', ') : 'Sem imóvel publicado no perfil — buscar fora do site.' + (S.intents ? ' Assuntos: ' + S.intents.join(', ') : '')
     };
-    if (api()) await api().saveLead(lead);
     const i = lead.interest;
     const busca = [i.type || 'imóvel', i.region ? 'em ' + i.region : '', i.maxPrice ? 'até ' + U.brlShort(i.maxPrice) : '', i.bedrooms ? i.bedrooms + '+ quartos' : '', i.purpose ? 'para ' + i.purpose.toLowerCase() : ''].filter(Boolean).join(', ');
+    const INTENT = { financiamento: 'financiamento', visita: 'agendar visita', permuta: 'permuta', documentacao: 'documentação', vender: 'quer VENDER um imóvel', humano: 'quer falar com a Camila' };
+    lead.summary = 'Procura: ' + busca + (liked ? ` · Gostou do ${liked.code}` : '') + (S.intents && S.intents.length ? ' · Assuntos: ' + S.intents.map((x) => INTENT[x] || x).join(', ') : '');
+    lead.suggested = S.shown.map((x) => `${x.code} · ${x.title} (${U.brl(x.price)})`);
+    lead.transcript = (S.log || []).slice(-40);
+    lead.notes = [{ at: new Date().toISOString(), text: 'Lead captado pela assistente IA no site. ' + lead.summary, auto: true }];
+    if (api()) await api().saveLead(lead);
     const txt = `Olá, Camila! Sou ${S.name}. Conversei com a ${botName()} no seu site e procuro: ${busca}.` +
       (liked ? `\nGostei do *${liked.code} · ${liked.title}* (${U.brl(liked.price)}).` : S.shown.length ? `\nOpções sugeridas: ${S.shown.map((x) => x.code).join(', ')}.` : '') +
       (S.intents && S.intents.length ? `\nTambém quero falar sobre: ${S.intents.join(', ')}.` : '') +
@@ -263,12 +270,13 @@
     add(U.esc(label || text), 'me');
     quick([]);
     const r = parse(text);
+    if (r.phone && !S.phone && S.step !== 'phone' && S.step !== 'name') S.phone = r.phone.length >= 10 ? r.phone : '';
 
     if (S.step === 'name') {
       const nm = text.replace(/^(meu nome e|me chamo|sou o|sou a|sou)\s+/i, '').replace(/[^\p{L}\s'-]/gu, '').trim();
       if (nm.length < 2) return say('Pode me dizer seu nome, por favor?');
       S.name = nm.split(/\s+/).slice(0, 3).map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(' ');
-      return askPhone();
+      return S.phone ? finish() : askPhone();
     }
     if (S.step === 'phone') {
       const d = U.digits(text);

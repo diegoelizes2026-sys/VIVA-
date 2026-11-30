@@ -278,3 +278,21 @@ tbody tr:hover { background: var(--ivory); }
 .vid__txt b { display: block; font-size: 13.5px; }
 .vid__txt small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 button[disabled] { opacity: .55; cursor: wait; }
+
+/* Leads da assistente IA */
+.lcard__wa { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.lcard__src.is-ai { background: #56684B; color: #fff; }
+.seek { background: #EDF1E8; border: 1px solid rgba(86, 104, 75, .3); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; }
+.seek small { font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #56684B; }
+.seek b { font-size: 15px; line-height: 1.35; }
+.seek span { font-size: 12.5px; color: var(--muted); }
+.chat summary { cursor: pointer; list-style: none; }
+.chat summary::-webkit-details-marker { display: none; }
+.chat summary h4 { display: inline; }
+.chat summary::after { content: ' ▾'; color: var(--muted); font-size: 12px; }
+.chat[open] summary::after { content: ' ▴'; }
+.chat__log { display: grid; gap: 6px; margin-top: 10px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+.chat__m { background: var(--paper); border: 1px solid var(--line); border-radius: 12px 12px 12px 4px; padding: 8px 10px; font-size: 13px; max-width: 88%; }
+.chat__m.is-me { justify-self: end; background: #EDF1E8; border-color: rgba(86, 104, 75, .3); border-radius: 12px 12px 4px 12px; }
+.chat__m small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+.wa-tpl a { color: var(--ink); } .wa-tpl a b { color: #1F8F5F; }

@@ -71,6 +71,21 @@
     $('#passBox').hidden = store.mode === 'supabase';
     await reload();
     route();
+    setInterval(checkNewLeads, 40000);
+  }
+  async function checkNewLeads() {
+    if (document.hidden) return;
+    try {
+      const fresh = await store.listLeads();
+      const known = new Set(leads.map((l) => l.id));
+      const novos = fresh.filter((l) => !known.has(l.id));
+      if (!novos.length) return;
+      leads = fresh; renderAll();
+      const l = novos[0];
+      toast(novos.length > 1 ? `${novos.length} novos leads chegaram!` : `Novo lead${/IA/.test(l.source || '') ? ' da assistente IA' : ''}: ${l.name}`);
+      document.title = `(${novos.length}) Novo lead · Painel`;
+      setTimeout(() => { document.title = 'Painel · Camila Severiano Imóveis'; }, 15000);
+    } catch (e) { /* sem conexão: tenta de novo no próximo ciclo */ }
   }
 
   async function reload() {
@@ -177,8 +192,9 @@
           const i = l.interest || {};
           return `<article class="lcard" draggable="true" data-lead="${l.id}">
             <div class="lcard__top"><b>${U.esc(l.name)}</b><span class="temp temp--${l.temperature || 'Frio'}">${l.temperature || 'Frio'}</span></div>
-            <p>${U.esc([i.type, i.region, i.maxPrice ? 'até ' + U.brlShort(i.maxPrice) : ''].filter(Boolean).join(' · ') || l.propertyTitle || 'Sem preferências')}</p>
-            <div class="lcard__foot"><span class="lcard__src">${U.esc(l.source || '')}</span>${l.followUp ? `<span class="lcard__fu ${l.followUp < todayStr ? 'late' : ''}">↻ ${U.esc(l.followUp.split('-').reverse().slice(0, 2).join('/'))}</span>` : `<span>${U.ago(l.createdAt)}</span>`}</div>
+            <p>${U.esc(l.summary ? l.summary.replace(/^Procura: /, '') : ([i.type, i.region, i.maxPrice ? 'até ' + U.brlShort(i.maxPrice) : ''].filter(Boolean).join(' · ') || l.propertyTitle || 'Sem preferências'))}</p>
+            <div class="lcard__wa">${U.esc(U.phoneFmt(l.phone))}</div>
+            <div class="lcard__foot"><span class="lcard__src ${/IA/.test(l.source || '') ? 'is-ai' : ''}">${/IA/.test(l.source || '') ? '✦ IA' : U.esc(l.source || '')}</span>${l.followUp ? `<span class="lcard__fu ${l.followUp < todayStr ? 'late' : ''}">↻ ${U.esc(l.followUp.split('-').reverse().slice(0, 2).join('/'))}</span>` : `<span>${U.ago(l.createdAt)}</span>`}</div>
           </article>`;
         }).join('')}</div></div>`;
     }).join('');
@@ -208,8 +224,8 @@
   $$('.seg button').forEach((b) => b.addEventListener('click', () => { lv.view = b.dataset.lv; $$('.seg button').forEach((x) => x.classList.toggle('is-on', x === b)); renderCRM(); }));
 
   $('#exportCsv').addEventListener('click', () => {
-    const cols = ['Nome', 'Telefone', 'E-mail', 'Origem', 'Etapa', 'Temperatura', 'Pontuação', 'Tipo', 'Região', 'Orçamento', 'Quartos', 'Imóvel', 'Follow-up', 'Criado em', 'Mensagem'];
-    const rows = filteredLeads().map((l) => { const i = l.interest || {}; return [l.name, U.phoneFmt(l.phone), l.email, l.source, STAGE[l.stage]?.label, l.temperature, l.score, i.type, i.region, i.maxPrice, i.bedrooms, l.propertyTitle, l.followUp, U.date(l.createdAt, true), l.message]; });
+    const cols = ['Nome', 'Telefone', 'E-mail', 'Origem', 'Etapa', 'Temperatura', 'Pontuação', 'Tipo', 'Região', 'Orçamento', 'Quartos', 'Imóvel', 'Follow-up', 'Criado em', 'O que procura', 'Mensagem'];
+    const rows = filteredLeads().map((l) => { const i = l.interest || {}; return [l.name, U.phoneFmt(l.phone), l.email, l.source, STAGE[l.stage]?.label, l.temperature, l.score, i.type, i.region, i.maxPrice, i.bedrooms, l.propertyTitle, l.followUp, U.date(l.createdAt, true), l.summary || '', l.message]; });
     const csv = '﻿' + [cols, ...rows].map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
     download(csv, `leads-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv');
   });
@@ -252,10 +268,12 @@
           </div>
           <div class="row2"><label>Orçamento até (R$)<input name="maxPrice" inputmode="numeric" value="${i.maxPrice ? Number(i.maxPrice).toLocaleString('pt-BR') : ''}"></label><label>Quartos (mín.)<input name="bedrooms" type="number" min="0" value="${i.bedrooms || ''}"></label></div>
           <label>Imóvel de interesse<select name="propertyId"><option value="">—</option>${props.map((p) => `<option value="${p.id}" ${p.id === d.propertyId ? 'selected' : ''}>${U.esc(p.code + ' · ' + p.title)}</option>`).join('')}</select></label>
+          ${d.summary ? `<div class="seek"><small>O que o cliente procura</small><b>${U.esc(d.summary.replace(/^Procura: /, ''))}</b>${(d.suggested || []).length ? `<span>Imóveis sugeridos pela IA: ${U.esc(d.suggested.join(' | '))}</span>` : ''}</div>` : ''}
           ${d.message ? `<div class="note"><small>Mensagem do lead</small>${U.esc(d.message)}</div>` : ''}
           <div class="btnrow"><button class="btn btn--dark" type="submit">${isNew ? 'Cadastrar lead' : 'Salvar alterações'}</button>${isNew ? '' : '<button type="button" class="btn btn--danger" id="delLead"><svg class="ic"><use href="#i-trash"/></svg> Excluir</button>'}</div>
         </form>
         ${isNew ? '' : `
+        ${(d.transcript || []).length ? `<details class="dw__sec chat"><summary><h4>Conversa com a assistente IA (${d.transcript.length} mensagens)</h4></summary><div class="chat__log">${d.transcript.map((m) => `<div class="chat__m ${m.who === 'Cliente' ? 'is-me' : ''}"><small>${U.esc(m.who)}</small>${U.esc(m.text)}</div>`).join('')}</div></details>` : ''}
         <div class="dw__sec"><h4>Mensagens prontas (WhatsApp)</h4><div class="wa-tpl">${tpls.map(([t, m]) => `<a href="${U.wa(d.phone, m)}" target="_blank" rel="noopener"><b>${t}</b><br><span class="muted">${U.esc(m.slice(0, 80))}…</span></a>`).join('')}</div></div>
         <div class="dw__sec"><h4>Histórico e anotações</h4><div class="notes">
           <form id="noteForm"><input name="note" placeholder="Registrar ligação, visita, proposta…"><button class="btn btn--dark" type="submit">Anotar</button></form>

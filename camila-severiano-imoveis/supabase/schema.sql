@@ -44,7 +44,7 @@ create policy "props_admin_write" on public.cs_properties for all using (public.
 -- Leads: qualquer visitante pode CRIAR (formulário/assistente); só o admin lê e edita
 drop policy if exists "leads_public_insert" on public.cs_leads;
 create policy "leads_public_insert" on public.cs_leads for insert with check (
-  length(data::text) < 20000 and coalesce(data->>'name','') <> '' and length(coalesce(data->>'phone','')) between 10 and 13
+  length(data::text) < 60000 and coalesce(data->>'name','') <> '' and length(coalesce(data->>'phone','')) between 10 and 13
 );
 drop policy if exists "leads_admin_all" on public.cs_leads;
 create policy "leads_admin_all" on public.cs_leads for all using (public.cs_is_admin()) with check (public.cs_is_admin());
