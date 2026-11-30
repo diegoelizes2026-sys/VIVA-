@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { addDays, agoLabel, brlCents, engagement, fmtDate, inviteUrl, levelLabel, parseBrl, todayISO, waLink, type PtFeedback, type PtPayment, type PtStudent } from "@/lib/personal-panel";
 import Assessments from "@/components/pt/assessments";
 import AccessRequests from "@/components/pt/access-requests";
+import StudentAvatar from "@/components/pt/student-avatar";
 import { FeedbackItem } from "@/components/pt/feedback";
 import RoutineEditor from "@/components/pt/routine-editor";
 import StudentForm from "@/components/pt/student-form";
@@ -48,7 +49,7 @@ export default function TrainerStudent({ id, initialTab }: { id: string; initial
   return <div className="pp-stack">
     <Link href="/personal" className="pp-back"><ChevronLeft size={18} />Seus alunos</Link>
     <header className="pp-student-head">
-      <span className="pp-avatar lg" aria-hidden>{student.name.slice(0, 1).toUpperCase()}</span>
+      <StudentAvatar name={student.name} path={student.photo_path} size="lg" />
       <div><h1>{student.name}</h1><p>{student.status === "inactive" ? "Inativo" : student.student_id ? "Acesso autorizado" : student.pending_student_id ? "Pediu acesso" : "Ainda não entrou pelo link"}{student.goal ? ` · ${student.goal}` : ""}{student.level ? ` · ${levelLabel(student.level)}` : ""}</p></div>
       {student.whatsapp && <a className="pp-wa lg" href={waLink(student.whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="Conversar no WhatsApp"><WhatsAppIcon size={22} /></a>}
     </header>

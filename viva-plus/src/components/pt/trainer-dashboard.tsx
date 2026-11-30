@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Search, TrendingUp, UserPlus, Users, Wallet, Dumbbell, MessageSquareText, Video, Link2 } from "lucide-react";
 import AccessRequests from "@/components/pt/access-requests";
+import StudentAvatar from "@/components/pt/student-avatar";
 import CheckoutActions from "@/app/(app)/planos/checkout-actions";
 import { createClient } from "@/lib/supabase/client";
 import { addDays, agoLabel, brlCents, engagement, inviteUrl, todayISO, weekStart, type PtCheckin, type PtFeedback, type PtStudent } from "@/lib/personal-panel";
@@ -132,7 +133,7 @@ export default function TrainerDashboard({ trainerName }: { trainerName: string 
         : !list.length ? <p className="pp-muted">Nenhum aluno aqui.</p>
         : <ul className="pp-students">{list.map(s => { const e = eng(s); return <li key={s.id}>
             <Link href={`/personal/aluno/${s.id}`}>
-              <span className="pp-avatar" aria-hidden>{s.name.slice(0, 1).toUpperCase()}</span>
+              <StudentAvatar name={s.name} path={s.photo_path} />
               <span className="pp-st-main"><b>{s.name}</b><small>{s.pending_student_id ? "Pediu acesso: autorize acima" : !s.student_id ? "Ainda não entrou pelo link" : `Último treino: ${agoLabel(e.lastDaysAgo).toLowerCase()}`}</small></span>
               {s.status === "active" && <em className={"pp-badge " + e.tone}>{e.label}</em>}
               <ChevronRight size={18} aria-hidden />
