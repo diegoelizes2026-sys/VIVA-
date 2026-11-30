@@ -296,3 +296,33 @@ button[disabled] { opacity: .55; cursor: wait; }
 .chat__m.is-me { justify-self: end; background: #EDF1E8; border-color: rgba(86, 104, 75, .3); border-radius: 12px 12px 4px 12px; }
 .chat__m small { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
 .wa-tpl a { color: var(--ink); } .wa-tpl a b { color: #1F8F5F; }
+
+/* ===== Mobile / PWA ===== */
+html { -webkit-text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; }
+a, button, select, label { touch-action: manipulation; }
+[data-install][hidden] { display: none !important; }
+html.is-app body { overscroll-behavior-y: none; }
+@media (max-width: 860px) {
+  input:not([type=checkbox]):not([type=file]), select, textarea { font-size: 16px; }
+  .main { padding: calc(18px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(104px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+  .side { padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .side__foot [data-install] { display: none !important; }
+  .top { margin-bottom: 18px; }
+  .top__act { width: 100%; }
+  .top__act .search { flex: 1 1 100%; }
+  .search input { width: 100% !important; }
+  .top__act select { flex: 1; }
+  .top__act .btn { flex: 1; min-height: 46px; }
+  .board { grid-template-columns: repeat(6, 84vw); scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px 12px; scroll-padding: 16px; }
+  .col { scroll-snap-align: start; }
+  .iconbtn { width: 42px; height: 42px; }
+  .login__art { padding-top: calc(40px + env(safe-area-inset-top, 0px)); }
+  .modal__head { padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
+  .drawer__box { height: 100dvh; }
+  .dw__head { padding-top: calc(22px + env(safe-area-inset-top, 0px)); }
+  .dw__head .iconbtn { top: calc(16px + env(safe-area-inset-top, 0px)); }
+  .dw__body { padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)); }
+  .toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: max-content; max-width: calc(100vw - 32px); }
+  .stages button { padding: 9px 13px; }
+}

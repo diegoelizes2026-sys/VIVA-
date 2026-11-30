@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Camila Severiano Imóveis",
+  "short_name": "Camila Imóveis",
+  "description": "Imóveis no Aquiraz Riviera, Eusébio e litoral leste do Ceará, com a corretora Camila Severiano.",
+  "lang": "pt-BR",
+  "start_url": "./?origem=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF8F3",
+  "theme_color": "#FBF8F3",
+  "categories": ["business", "lifestyle"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Ver imóveis", "url": "./?origem=app#imoveis", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Falar com a Camila", "url": "./?origem=app#contato", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
