@@ -85,3 +85,47 @@ export function parseBrl(v: string): number | null {
   const n = Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t);
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : null;
 }
+
+// ---- Vídeos, avaliações e feedback ----
+export type PtVideo = { id: string; trainer_id: string; exercise_key: string; title: string; storage_path: string | null; external_url: string | null; updated_at: string };
+export type PtAssessment = { id: string; student_link_id: string; assessed_on: string; weight_kg: number | null; height_cm: number | null; body_fat_pct: number | null; muscle_kg: number | null; chest_cm: number | null; waist_cm: number | null; abdomen_cm: number | null; hip_cm: number | null; arm_cm: number | null; thigh_cm: number | null; calf_cm: number | null; resting_hr: number | null; notes: string | null };
+export type Feeling = "facil" | "ideal" | "dificil";
+export type PtFeedback = PtCheckin & { feeling: Feeling | null; pain: boolean; comment: string | null; feedback_at: string | null; reply: string | null; replied_at: string | null };
+
+/** Chave do vídeo: o mesmo exercício (pelo nome) usa o mesmo vídeo em todos os alunos. */
+export const videoKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 80);
+export const VIDEO_MAX_MB = 50;
+/** YouTube (watch, youtu.be, shorts) vira link de incorporação; outros links abrem fora. */
+export function youtubeEmbed(url: string): string | null {
+  const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,15})/);
+  return m ? `https://www.youtube-nocookie.com/embed/${m[1]}` : null;
+}
+
+export const FEELINGS: { id: Feeling; label: string; emoji: string }[] = [
+  { id: "facil", label: "Fácil", emoji: "😌" },
+  { id: "ideal", label: "Na medida", emoji: "💪" },
+  { id: "dificil", label: "Difícil", emoji: "🥵" },
+];
+export const feelingLabel = (f: Feeling | null) => { const x = FEELINGS.find(y => y.id === f); return x ? `${x.emoji} ${x.label}` : ""; };
+
+/** Campos da avaliação física (rótulo, unidade). */
+// better: qual direção é boa (sem "better" = depende do objetivo, mostra a variação sem cor).
+export const ASSESSMENT_FIELDS: { key: keyof PtAssessment; label: string; unit: string; better?: "lower" | "higher" }[] = [
+  { key: "weight_kg", label: "Peso", unit: "kg" },
+  { key: "height_cm", label: "Altura", unit: "cm" },
+  { key: "body_fat_pct", label: "Gordura corporal", unit: "%", better: "lower" },
+  { key: "muscle_kg", label: "Massa muscular", unit: "kg", better: "higher" },
+  { key: "chest_cm", label: "Peitoral", unit: "cm" },
+  { key: "waist_cm", label: "Cintura", unit: "cm", better: "lower" },
+  { key: "abdomen_cm", label: "Abdômen", unit: "cm", better: "lower" },
+  { key: "hip_cm", label: "Quadril", unit: "cm" },
+  { key: "arm_cm", label: "Braço", unit: "cm" },
+  { key: "thigh_cm", label: "Coxa", unit: "cm" },
+  { key: "calf_cm", label: "Panturrilha", unit: "cm" },
+  { key: "resting_hr", label: "FC de repouso", unit: "bpm", better: "lower" },
+];
+export function bmi(a: Pick<PtAssessment, "weight_kg" | "height_cm">): number | null {
+  if (!a.weight_kg || !a.height_cm) return null;
+  const h = Number(a.height_cm) / 100; return Math.round((Number(a.weight_kg) / (h * h)) * 10) / 10;
+}
+export const num = (v: number | null) => (v == null ? "" : Number(v).toLocaleString("pt-BR", { maximumFractionDigits: 1 }));

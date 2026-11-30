@@ -1,16 +1,20 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, ClipboardList, Dumbbell, Play, Timer, Trophy, X } from "lucide-react";
+import { Bot, Check, ChevronRight, ClipboardList, Dumbbell, MessageSquareText, Play, Ruler, Timer, Trophy, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { addDays, engagement, fmtDate, restLabel, todayISO, waLink, type PtCheckin, type PtExercise, type PtRoutine, type PtWorkout } from "@/lib/personal-panel";
+import { addDays, engagement, fmtDate, restLabel, todayISO, videoKey, waLink, type PtExercise, type PtFeedback, type PtRoutine, type PtVideo, type PtWorkout } from "@/lib/personal-panel";
+import { VideoToggle } from "@/components/pt/pt-video";
+import { FeedbackForm, FeedbackItem } from "@/components/pt/feedback";
+import Assessments from "@/components/pt/assessments";
+import { Sheet } from "@/components/pt/pt-ui";
 import { MonthCalendar, WeekStrip } from "@/components/pt/pt-ui";
 import WhatsAppIcon from "@/components/whatsapp-icon";
 
 type Trainer = { link_id: string; trainer_name: string; photo_url: string | null; cref: string; whatsapp: string | null; instagram: string | null };
 
 /** Aluno: treinos que o personal montou, frequência e "Iniciar treino". */
-export default function StudentWorkouts() {
+export default function StudentWorkouts({ embedded = false }: { embedded?: boolean }) {
   const sb = useMemo(() => createClient(), []);
   const [trainers, setTrainers] = useState<Trainer[] | null>(null);
   const [link, setLink] = useState<string | null>(null);
@@ -22,6 +26,7 @@ export default function StudentWorkouts() {
   }, [sb]);
 
   if (!trainers) return <p className="pp-muted pp-loading">Carregando seus treinos…</p>;
+  if (!trainers.length && embedded) return null;
   if (!trainers.length) return <div className="pp-empty"><Dumbbell size={30} aria-hidden /><b>Você ainda não tem um personal na VIVA+</b><span>Peça ao seu personal o link de acesso. Quando você entrar por ele, os treinos aparecem aqui.</span><Link className="pp-btn" href="/saude/personais">Encontrar um personal perto de mim</Link></div>;
   const t = trainers.find(x => x.link_id === link) ?? trainers[0];
   return <div className="pp-stack">
@@ -32,6 +37,7 @@ export default function StudentWorkouts() {
       {t.whatsapp && <a className="pp-wa lg" href={waLink(t.whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="Falar com o personal no WhatsApp"><WhatsAppIcon size={22} /></a>}
     </section>
     <LinkWorkouts key={t.link_id} linkId={t.link_id} />
+    {!embedded && <Link href="/saude" className="pp-card pp-row-link"><span className="pp-routine-ic" aria-hidden><Bot size={20} /></span><span><b>Personal com IA da VIVA</b><small>Tire dúvidas a qualquer hora, veja dicas e registre água, sono e alimentação.</small></span><ChevronRight size={18} aria-hidden /></Link>}
   </div>;
 }
 
@@ -40,7 +46,10 @@ function LinkWorkouts({ linkId }: { linkId: string }) {
   const [routines, setRoutines] = useState<PtRoutine[] | null>(null);
   const [workouts, setWorkouts] = useState<PtWorkout[]>([]);
   const [exercises, setExercises] = useState<PtExercise[]>([]);
-  const [checkins, setCheckins] = useState<PtCheckin[]>([]);
+  const [checkins, setCheckins] = useState<PtFeedback[]>([]);
+  const [videos, setVideos] = useState<Map<string, PtVideo>>(new Map());
+  const [feedbackFor, setFeedbackFor] = useState<string | null>(null);
+  const [section, setSection] = useState<"treino" | "avaliacoes" | "feedbacks">("treino");
   const [rid, setRid] = useState<string | null>(null); const [wid, setWid] = useState<string | null>(null);
   const [session, setSession] = useState<Set<string> | null>(null); // treino em andamento: exercícios feitos
   const [rest, setRest] = useState<{ id: string; ends: number } | null>(null); const [now, setNow] = useState(Date.now());
@@ -53,7 +62,8 @@ function LinkWorkouts({ linkId }: { linkId: string }) {
         sb.from("viva_pt_routines").select("*").eq("student_link_id", linkId).eq("archived", false).order("position").order("created_at", { ascending: false }),
         sb.from("viva_pt_checkins").select("*").eq("student_link_id", linkId).gte("done_on", addDays(today, -400)).order("done_on", { ascending: false }),
       ]);
-      const r = (rs ?? []) as PtRoutine[]; setRoutines(r); setCheckins((cs ?? []) as PtCheckin[]);
+      const r = (rs ?? []) as PtRoutine[]; setRoutines(r); setCheckins((cs ?? []) as PtFeedback[]);
+      sb.from("viva_pt_videos").select("*").then(({ data: vs }) => setVideos(new Map(((vs ?? []) as PtVideo[]).map(v => [v.exercise_key, v]))));
       if (!r.length) return;
       const { data: ws } = await sb.from("viva_pt_workouts").select("*").in("routine_id", r.map(x => x.id)).order("position");
       const w = (ws ?? []) as PtWorkout[]; setWorkouts(w);
@@ -61,7 +71,7 @@ function LinkWorkouts({ linkId }: { linkId: string }) {
       // Sugere o próximo treino da sequência (depois do último feito).
       const first = r[0].id; setRid(first);
       const own = w.filter(x => x.routine_id === first);
-      const lastDone = ((cs ?? []) as PtCheckin[]).find(c => own.some(o => o.id === c.workout_id));
+      const lastDone = ((cs ?? []) as PtFeedback[]).find(c => own.some(o => o.id === c.workout_id));
       const idx = lastDone ? own.findIndex(o => o.id === lastDone.workout_id) : -1;
       setWid(own[(idx + 1) % Math.max(own.length, 1)]?.id ?? own[0]?.id ?? null);
     })();
@@ -79,7 +89,23 @@ function LinkWorkouts({ linkId }: { linkId: string }) {
   const freq = <>
     <section className="pp-card"><h2>Sua frequência</h2><WeekStrip days={days} /><p className="pp-muted">{e.monthDays ? `Você treinou ${e.monthDays} ${e.monthDays === 1 ? "dia" : "dias"} este mês.` : "Nenhum treino este mês ainda. Bora começar?"}</p></section>
   </>;
-  if (!routines.length) return <>{freq}<div className="pp-empty"><ClipboardList size={30} aria-hidden /><b>Seu personal ainda está montando seus treinos</b><span>Assim que ficarem prontos, eles aparecem aqui.</span></div></>;
+  const withFeedback = checkins.filter(c => c.feedback_at || c.reply);
+  const unread = checkins.filter(c => c.replied_at && Date.now() - Date.parse(c.replied_at) < 7 * 86400000).length; // respostas da última semana
+  const nav = <nav className="pp-tabs three" role="tablist">
+    <button type="button" role="tab" aria-selected={section === "treino"} className={section === "treino" ? "sel" : ""} onClick={() => setSection("treino")}><Dumbbell size={15} aria-hidden />Treino</button>
+    <button type="button" role="tab" aria-selected={section === "avaliacoes"} className={section === "avaliacoes" ? "sel" : ""} onClick={() => setSection("avaliacoes")}><Ruler size={15} aria-hidden />Avaliações</button>
+    <button type="button" role="tab" aria-selected={section === "feedbacks"} className={section === "feedbacks" ? "sel" : ""} onClick={() => setSection("feedbacks")}><MessageSquareText size={15} aria-hidden />Feedbacks{unread ? <i className="pp-dot" aria-label={`${unread} respostas`} /> : null}</button>
+  </nav>;
+  const feedbackSheet = feedbackFor && <Sheet title="Como foi o treino?" onClose={() => setFeedbackFor(null)}>
+    <FeedbackForm checkinId={feedbackFor} onDone={fb => { setCheckins(l => l.map(c => (c.id === feedbackFor ? { ...c, feeling: fb.feeling, pain: fb.pain, comment: fb.comment || null, feedback_at: fb.feeling || fb.comment || fb.pain ? new Date().toISOString() : c.feedback_at } : c))); setFeedbackFor(null); }} />
+  </Sheet>;
+  if (section === "avaliacoes") return <>{nav}<Assessments linkId={linkId} editable={false} /></>;
+  if (section === "feedbacks") return <>{nav}
+    <section className="pp-card"><h2><MessageSquareText size={18} aria-hidden /> Seus feedbacks e respostas</h2>
+      <p className="pp-muted">Depois de cada treino, conte como foi. Seu personal responde por aqui.</p>
+      {withFeedback.length ? <ul className="pp-fbs">{withFeedback.map(c => <FeedbackItem key={c.id} item={c} canReply={false} />)}</ul> : <p className="pp-muted">Nenhum feedback ainda. Conclua um treino para mandar o primeiro.</p>}
+    </section></>;
+  if (!routines.length) return <>{nav}{freq}<div className="pp-empty"><ClipboardList size={30} aria-hidden /><b>Seu personal ainda está montando seus treinos</b><span>Assim que ficarem prontos, eles aparecem aqui.</span></div></>;
 
   const routine = routines.find(r => r.id === rid) ?? routines[0];
   const own = workouts.filter(w => w.routine_id === routine.id);
@@ -93,12 +119,16 @@ function LinkWorkouts({ linkId }: { linkId: string }) {
     const { data, error } = await sb.rpc("viva_pt_checkin", { p_workout: w.id });
     setBusy(false);
     if (error) { console.error("VIVA pt checkin", error); setMsg("Não consegui registrar. Confira a conexão e tente de novo."); return; }
-    if (!(data as { already?: boolean })?.already) setCheckins(l => [{ id: crypto.randomUUID(), student_link_id: linkId, workout_id: w.id, workout_name: w.name, done_on: today, source: "aluno" }, ...l]);
+    const res = data as { already?: boolean; checkin_id?: string };
+    if (!res?.already && res?.checkin_id) setCheckins(l => [{ id: res.checkin_id!, student_link_id: linkId, workout_id: w.id, workout_name: w.name, done_on: today, source: "aluno", feeling: null, pain: false, comment: null, feedback_at: null, reply: null, replied_at: null }, ...l]);
     setSession(null); setRest(null); setMsg("Treino concluído! Seu personal já vê na frequência. 💪");
+    if (res?.checkin_id) setFeedbackFor(res.checkin_id);
   }
 
   return <>
+    {nav}
     {freq}
+    {feedbackSheet}
     <section className="pp-card">
       {routines.length > 1 && <div className="pp-chips">{routines.map(r => <button type="button" key={r.id} className={r.id === routine.id ? "sel" : ""} onClick={() => { setRid(r.id); setWid(null); setSession(null); }}>{r.name}</button>)}</div>}
       <h2>{routine.name}</h2>
@@ -114,6 +144,7 @@ function LinkWorkouts({ linkId }: { linkId: string }) {
           <div><b>{x.name}</b>{x.muscle && <small>{x.muscle}</small>}</div></div>
         <dl className="pp-ex-info">{x.sets_reps && <div><dt>Séries</dt><dd>{x.sets_reps}</dd></div>}{x.load && <div><dt>Carga</dt><dd>{x.load}</dd></div>}{x.rest_seconds != null && x.rest_seconds > 0 && <div><dt>Intervalo</dt><dd>{restLabel(x.rest_seconds)}</dd></div>}</dl>
         {x.notes && <p className="pp-ex-obs">{x.notes}</p>}
+        {videos.get(videoKey(x.name)) && <VideoToggle video={videos.get(videoKey(x.name))!} />}
         {session && x.rest_seconds ? <button type="button" className={"pp-btn ghost sm" + (timing ? " timing" : "")} onClick={() => setRest(timing ? null : { id: x.id, ends: Date.now() + x.rest_seconds! * 1000 })}><Timer size={16} />{timing ? `Descanso: ${Math.max(0, Math.ceil((rest!.ends - now) / 1000))}s (parar)` : `Descansar ${restLabel(x.rest_seconds)}`}</button> : null}
       </li>; })}</ul>
       {session && <button type="button" className="pp-btn big" onClick={finish} disabled={busy}>{busy ? "Salvando…" : <><Check size={20} />Concluir treino</>}</button>}
