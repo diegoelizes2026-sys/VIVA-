@@ -1,9 +1,9 @@
 import Link from "next/link";
 import HealthHub from "@/components/health-hub";
 import PartnerTrainers from "@/components/partner-trainers";
-import StudentWorkouts from "@/components/pt/student-workouts";
 import ProNudge from "@/components/pt/pro-nudge";
 import { createClient } from "@/lib/supabase/server";
+import { CalendarCheck, ChevronRight, Dumbbell, LineChart, MessageSquareText } from "lucide-react";
 export const metadata = { title: "Saúde e Bem-Estar" };
 export default async function Page(){
  // Aluno de um personal da VIVA: o personal (foto, nome) e os treinos dele aparecem aqui, junto com tudo da Saúde.
@@ -21,7 +21,20 @@ export default async function Page(){
  return <>
   {partner?.status==="approved"&&<div className="pp-shortcuts"><Link href="/personal" className="pp-shortcut coach"><b>Painel do Personal</b><span>Alunos, treinos, avaliações e mensalidades</span></Link></div>}
   {waiting.map(w=><div key={w.trainer_name} className="pp-embed"><p className="pp-note">⏳ Você pediu acesso a <b>{w.trainer_name}</b>. Assim que ele autorizar, o seu personal e os treinos aparecem aqui.{w.whatsapp&&<> <a href={`https://wa.me/${w.whatsapp}?text=${encodeURIComponent("Oi! Pedi acesso aos treinos na VIVA+, consegue autorizar?")}`} target="_blank" rel="noopener noreferrer">Avisar no WhatsApp</a></>}</p></div>)}
-  {hasTrainer&&<section id="personal" className="pp-embed" aria-label="Seu personal"><StudentWorkouts embedded/>{!paid&&<ProNudge price={Number(pro?.monthly_price_brl??24.9)} credits={Number(pro?.monthly_credits??150)}/>}</section>}
+  {hasTrainer&&<section id="personal" className="pp-embed" aria-label="Meu Personal"><MyTrainerCard trainer={(trainers as {trainer_name:string;photo_url:string|null}[])[0]} count={(trainers as unknown[]).length}/>{!paid&&<ProNudge price={Number(pro?.monthly_price_brl??24.9)} credits={Number(pro?.monthly_credits??150)}/>}</section>}
   <div className="pt-page"><PartnerTrainers/></div><HealthHub/>
  </>;
+}
+
+/** Atalho do aluno para a área "Meu Personal" (treinos, frequência, evolução e feedbacks do personal físico). */
+function MyTrainerCard({trainer,count}:{trainer:{trainer_name:string;photo_url:string|null};count:number}){
+ const items=[["treino","Treino de hoje",Dumbbell,"t-orange"],["frequencia","Frequência",CalendarCheck,"t-green"],["avaliacoes","Evolução",LineChart,"t-blue"],["feedbacks","Feedbacks",MessageSquareText,"t-pink"]] as const;
+ return <div className="mp-card">
+  <Link href="/meu-personal" className="mp-head">
+   {trainer.photo_url?<img src={trainer.photo_url} alt=""/>:<span className="pp-avatar lg" aria-hidden>{trainer.trainer_name.slice(0,1)}</span>}
+   <span><small>MEU PERSONAL{count>1?` · ${count} personais`:""}</small><b>{trainer.trainer_name}</b></span>
+   <ChevronRight size={20} aria-hidden/>
+  </Link>
+  <nav className="mp-icons" aria-label="Meu Personal">{items.map(([id,label,Icon,tone])=><Link key={id} href={id==="treino"?"/meu-personal":`/meu-personal?aba=${id}`}><span className={"pp-gi "+tone}><Icon size={24} aria-hidden/></span><b>{label}</b></Link>)}</nav>
+ </div>;
 }
