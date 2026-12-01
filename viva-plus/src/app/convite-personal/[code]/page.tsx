@@ -24,7 +24,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
       <h1>Treine com {info.trainer_name?.split(" ")[0]} pela VIVA+</h1>
       <ul className="pp-invite-perks"><li><Dumbbell size={18} aria-hidden />Treino do dia no celular, com séries, carga e descanso</li><li><CalendarCheck size={18} aria-hidden />Marque cada treino feito e acompanhe sua frequência</li><li><MessageCircle size={18} aria-hidden />Fale com seu personal pelo WhatsApp</li></ul>
       {info.state === "used" ? <p className="pp-error">Este link já foi usado por outra conta. Peça um novo ao seu personal.</p>
-        : info.state === "approved" ? <Link className="pp-btn big" href="/saude#personal">Ver meus treinos</Link>
+        : info.state === "approved" ? <Link className="pp-btn big" href="/meu-personal">Ver meus treinos</Link>
         : info.state === "pending" ? <InvitePending trainerName={info.trainer_name ?? ""} />
         : !info.trainer_active ? <p className="pp-error">O cadastro deste personal está pausado no momento. Fale com ele.</p>
         : user ? <InviteAccept code={code} trainerName={info.trainer_name ?? ""} />

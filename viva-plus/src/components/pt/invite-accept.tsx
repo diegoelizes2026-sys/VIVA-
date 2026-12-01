@@ -25,10 +25,10 @@ export default function InviteAccept({ code, trainerName }: { code: string; trai
     setBusy(false);
     if (error) {
       const key = Object.keys(ERRORS).find(k => error.message.includes(k));
-      if (key === "already_linked") { router.replace("/saude#personal"); return; }
+      if (key === "already_linked") { router.replace("/meu-personal"); return; }
       setErr(key ? ERRORS[key] : "Não consegui concluir agora. Tente de novo."); return;
     }
-    if ((data as { status?: string })?.status === "approved") { router.replace("/saude#personal"); return; }
+    if ((data as { status?: string })?.status === "approved") { router.replace("/meu-personal"); return; }
     setPending(true);
   }
   if (pending) return <InvitePending trainerName={trainerName} />;

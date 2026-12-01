@@ -2711,3 +2711,16 @@ iframe.pp-video{aspect-ratio:16/9;max-height:none}
 @media(prefers-reduced-motion:reduce){.pp-skeleton i{animation:none}}
 @media(max-width:360px){.pp-gi{width:50px;height:50px}.pp-grid-icons b{font-size:11px}.pp-tiles.three b{font-size:15px}}
 @media print{.pp-tabbar,.pp-fab{display:none!important}.pp-app.has-nav{position:static;height:auto;overflow:visible}.pp-app.has-nav .pp-main{overflow:visible}}
+/* Área Saúde: atalho "Meu Personal" do aluno */
+.mp-card{display:grid;gap:14px;padding:16px;border-radius:24px;background:linear-gradient(140deg,#3d0a86,#6410C9 60%,#8b3de8);color:#fff;box-shadow:0 16px 34px rgba(100,16,201,.25)}
+.mp-head{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}
+.mp-head img,.mp-head .pp-avatar{flex:none;width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.6)}
+.mp-head span{display:grid;flex:1;min-width:0}.mp-head small{font-size:11.5px;font-weight:900;letter-spacing:.08em;color:#ffd43b}.mp-head b{font-size:19px;font-weight:950;letter-spacing:-.02em}
+.mp-icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:14px 6px;border-radius:18px;background:#fff}
+.mp-icons a{display:grid;justify-items:center;gap:6px;color:#21172c;text-decoration:none;min-width:0}
+.mp-icons b{font-size:12px;font-weight:800;line-height:1.2;text-align:center}
+.mp-icons .pp-gi{width:52px;height:52px;border-radius:16px}
+.pp-history{display:grid;margin:0;padding:0;list-style:none}
+.pp-history li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--pp-line,#eee6f8)}.pp-history li:first-child{border-top:0}
+.pp-history .pp-gi{width:38px;height:38px;border-radius:12px}.pp-history li>span:nth-child(2){display:grid;flex:1;min-width:0}.pp-history small{color:var(--pp-muted,#6f6680);font-size:12.5px}
+.pp-trainer.big{padding:22px 18px}
