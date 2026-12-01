@@ -310,5 +310,6 @@
 
   /* API para a assistente */
   window.CS_SITE = { props: () => props, settings: () => settings, openProperty, saveLead, setFilter };
+  try { const q = new URLSearchParams(location.search).get('imovel'); if (q && props.some((x) => x.id === q)) setTimeout(() => openProperty(q), 300); } catch (e) { /* sem parâmetro */ }
   document.dispatchEvent(new CustomEvent('cs:ready'));
 })();
