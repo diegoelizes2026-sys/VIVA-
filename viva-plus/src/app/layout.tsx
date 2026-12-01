@@ -27,9 +27,10 @@ export const metadata: Metadata = {
   category: "finance",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/icons/viva-192.svg", type: "image/svg+xml" }],
+    icon: [{ url: "/icons/viva-192.png", sizes: "192x192", type: "image/png" }, { url: "/icons/viva-192.svg", type: "image/svg+xml" }],
     shortcut: "/favicon.svg",
-    apple: [{ url: "/icons/apple-touch-icon.svg", sizes: "180x180", type: "image/svg+xml" }],
+    // iPhone só usa PNG como ícone da Tela de Início (com SVG ele mostra um print da página).
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   appleWebApp: {
     capable: true,

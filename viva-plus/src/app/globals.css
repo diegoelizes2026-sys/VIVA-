@@ -2644,3 +2644,13 @@ iframe.pp-video{aspect-ratio:16/9;max-height:none}
     position:static;height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto;touch-action:auto
   }
 }
+/* App instalado (PWA): sem links de "site" e com o cartão de instalação */
+.is-app .auth-back{display:none!important}
+.ia-card{gap:12px;border:2px solid #e4d8f5}
+.ia-head{display:flex;gap:12px;align-items:center}.ia-head h2{font-size:clamp(19px,5.2vw,22px)}.ia-head p{font-size:14.5px}
+.ia-icon{flex:none;display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:14px;background:#6410C9;color:#fff;font-size:24px;font-weight:950;letter-spacing:-.06em;box-shadow:0 8px 18px rgba(100,16,201,.3)}.ia-icon b{color:#e9e9e9}
+.ia-warn{display:flex;gap:8px;padding:12px;border-radius:14px;background:#fff4e6;color:#5b4127!important;font-size:14.5px}.ia-warn svg{flex:none;width:18px;height:18px;margin-top:2px;color:#a04a00}
+.ia-steps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.ia-steps li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#faf7fe;font-size:14.5px;line-height:1.4}
+.ia-steps em{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#6410C9;color:#fff;font-style:normal;font-weight:900;font-size:13px}
+.ia-inline{display:inline-block!important;width:16px;height:16px;vertical-align:-3px;margin:0 2px}
