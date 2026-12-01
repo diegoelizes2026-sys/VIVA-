@@ -42,6 +42,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Comportamento de app: sem zoom ao tocar num campo e sem pinça (no iPhone o sistema ainda permite pinça por acessibilidade).
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: "cover",
   colorScheme: "only light",
   themeColor: [
