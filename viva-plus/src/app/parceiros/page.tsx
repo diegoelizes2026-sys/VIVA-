@@ -15,7 +15,7 @@ export default async function ParceirosPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const { data: plan } = await supabase.from("viva_plans").select("monthly_price_brl").eq("id", "personal").maybeSingle();
-  const price = Number(plan?.monthly_price_brl ?? 49.9).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const price = Number(plan?.monthly_price_brl ?? 28.9).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const perks = [
     { icon: Dumbbell, t: "Painel do Personal", d: `Venda suas aulas e seu acompanhamento online: alunos, treinos com seus vídeos, avaliações, feedback e mensalidades. ${price}/mês.` },
     { icon: MapPin, t: "Alunos da sua cidade", d: "Seu perfil aparece na área de Saúde da VIVA para quem mora perto de você, com WhatsApp e Instagram." },

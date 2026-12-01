@@ -18,10 +18,10 @@ export default async function PersonalLayout({ children }: { children: React.Rea
     supabase.from("viva_plans").select("monthly_price_brl").eq("id", "personal").maybeSingle(),
     supabase.from("viva_subscriptions").select("status,current_period_end,payment_method,gateway").eq("user_id", user.id).eq("plan_id", "personal").order("current_period_end", { ascending: false }).limit(1).maybeSingle(),
   ]);
-  if (!active) return <PtShell tag="Personal"><TrainerSubscribe name={profile.display_name} price={Number(plan?.monthly_price_brl ?? 49.9)} expired={Boolean(lastSub && lastSub.status !== "pending")} /></PtShell>;
+  if (!active) return <PtShell tag="Personal"><TrainerSubscribe name={profile.display_name} price={Number(plan?.monthly_price_brl ?? 28.9)} expired={Boolean(lastSub && lastSub.status !== "pending")} /></PtShell>;
   // Plano vencendo em até 5 dias (Pix ou presente; cartão renova sozinho): aviso com botão de renovar.
   const end = lastSub?.current_period_end ? new Date(lastSub.current_period_end).getTime() : 0;
   const daysLeft = Math.ceil((end - Date.now()) / 86400000);
   const renew = end > Date.now() && daysLeft <= 5 && !(lastSub?.payment_method === "card" && lastSub?.gateway !== "gift");
-  return <PtShell tag="Personal" nav>{renew && <RenewBanner days={daysLeft} price={Number(plan?.monthly_price_brl ?? 49.9)} />}{children}</PtShell>;
+  return <PtShell tag="Personal" nav>{renew && <RenewBanner days={daysLeft} price={Number(plan?.monthly_price_brl ?? 28.9)} />}{children}</PtShell>;
 }
