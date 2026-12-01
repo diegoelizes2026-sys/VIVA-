@@ -2827,3 +2827,6 @@ html:has(.ms),body:has(.ms){background:#f6f2fc}
 .pa-count{justify-self:end;font-size:12px;font-weight:700;color:#8a8096}
 .pr-bio{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pr-profile{display:inline-block;margin:2px 0 4px;color:#6410C9;font-weight:800;font-size:14px;text-decoration:none}
+.pp-trial-card{border:2px solid #FFD43B;background:linear-gradient(160deg,#fffbeb,#fff)}.pp-trial-card h2{margin:0}
+.pp-trial{display:grid;gap:8px}.pp-trial small{color:var(--pp-muted,#6f6680);font-size:13px;text-align:center}
+.pp-trial-btn{background:#FFD43B!important;color:#2a1050!important;box-shadow:0 12px 24px rgba(180,140,0,.25)}
