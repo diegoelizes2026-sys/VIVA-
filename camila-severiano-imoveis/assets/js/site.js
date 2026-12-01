@@ -102,6 +102,18 @@
     $$('#grid img').forEach((img) => guardImg(img, img.dataset.type, img.dataset.seed));
     $('#empty').hidden = list.length > 0;
     $('#count').textContent = list.length ? `${list.length} ${list.length === 1 ? 'imóvel encontrado' : 'imóveis encontrados'}` : '';
+    // faixa "Imóveis em <região>" com atalho para ver todos
+    const rb = $('#regionBar');
+    rb.hidden = !state.region;
+    if (state.region) rb.innerHTML = `<span><svg class="ic"><use href="#i-pin"/></svg> Imóveis em <b>${U.esc(state.region)}</b> · ${list.length}</span><button type="button" data-clear-region>Ver todos os imóveis ✕</button>`;
+    // mensagem própria quando a região não tem imóvel publicado
+    const r = state.region;
+    $('#emptyTitle').textContent = r ? `Ainda não tenho imóveis publicados em ${r}` : 'Ainda não encontrei esse imóvel aqui no site';
+    $('#emptyText').textContent = r
+      ? `Novas oportunidades em ${r} chegam toda semana, muitas antes de serem anunciadas. Me diga o que você procura e eu te aviso primeiro.`
+      : 'Boa parte das oportunidades chega antes de ser anunciada. Conte o que você procura e eu busco para você.';
+    $('#emptyWa').href = U.wa(settings.whatsapp, r ? `Olá, Camila! Procuro um imóvel em ${r}. Pode me avisar das oportunidades?` : 'Olá, Camila! Não encontrei no site o imóvel que procuro. Pode me ajudar?');
+    $('#emptyAll').hidden = !(state.region || state.type || state.max || state.beds || state.text);
     observeReveal();
   }
 
@@ -121,7 +133,17 @@
   $('#fSort').addEventListener('change', (e) => setFilter('sort', e.target.value));
   let t; $('#fText').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => setFilter('text', e.target.value.trim()), 180); });
 
-  const gotoRegion = (r) => { setFilter('type', ''); setFilter('region', r); $('#imoveis').scrollIntoView({ behavior: 'smooth' }); };
+  const gotoRegion = (r) => { setFilter('type', ''); setFilter('region', r); $('#regionBar').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  const clearAll = () => { state.text = ''; $('#fText').value = ''; ['type', 'max', 'beds'].forEach((k) => { state[k] = ''; }); $('#fMax').value = ''; $('#fBeds').value = ''; setFilter('type', ''); setFilter('region', ''); };
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-clear-region], #emptyAll')) clearAll(); });
+  // quantos imóveis cada região tem
+  $$('.region').forEach((el) => {
+    const n = props.filter((p) => p.region === el.dataset.region).length;
+    const tag = document.createElement('span');
+    tag.className = 'region__count' + (n ? '' : ' is-zero');
+    tag.textContent = n ? `${n} ${n === 1 ? 'imóvel' : 'imóveis'}` : 'Sob consulta';
+    el.querySelector('.region__txt').prepend(tag);
+  });
   $$('.region').forEach((el) => el.addEventListener('click', () => gotoRegion(el.dataset.region)));
   $$('[data-goto-region]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); gotoRegion(el.dataset.gotoRegion); }));
 

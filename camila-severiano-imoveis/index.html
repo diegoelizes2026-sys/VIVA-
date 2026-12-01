@@ -154,13 +154,18 @@
           </div>
         </div>
 
+        <div class="regionbar" id="regionBar" hidden></div>
         <p class="count" id="count" aria-live="polite"></p>
         <div class="grid" id="grid"></div>
         <div class="empty" id="empty" hidden>
           <svg class="ic ic--xl"><use href="#i-mark"/></svg>
-          <h3>Ainda não encontrei esse imóvel aqui no site</h3>
-          <p>Boa parte das oportunidades chega antes de ser anunciada. Conte o que você procura e eu busco para você.</p>
-          <button class="btn btn--dark" data-open-assistant>Pedir para a assistente buscar</button>
+          <h3 id="emptyTitle">Ainda não encontrei esse imóvel aqui no site</h3>
+          <p id="emptyText">Boa parte das oportunidades chega antes de ser anunciada. Conte o que você procura e eu busco para você.</p>
+          <div class="empty__cta">
+            <a class="btn btn--wa" id="emptyWa" href="#" target="_blank" rel="noopener"><svg class="ic"><use href="#i-chat"/></svg> Pedir à Camila no WhatsApp</a>
+            <button class="btn btn--dark" data-open-assistant>Pedir para a assistente buscar</button>
+            <button class="btn btn--ghost" id="emptyAll" hidden>Ver todos os imóveis</button>
+          </div>
         </div>
       </div>
     </section>
