@@ -81,7 +81,7 @@ export default function PartnerLocation({ data, onSaved }: { data: PartnerLocati
     </div>
   </div>;
 
-  return <section className="pl-card">
+  return <section className="pl-card" id="onde-atendo">
     <h3><MapPin aria-hidden />Onde você atende</h3>
     {!editing ? <>
       {summary}

@@ -2781,3 +2781,5 @@ html.pp-sheet-open .viva-install-layer{display:none!important}
 @media(max-width:360px){.pp-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sf-steps button{font-size:10.5px}}
 @media(prefers-reduced-motion:reduce){.sf-done-ok{animation:none}}
 .sf-err{margin:0 16px 8px!important}
+.pp-radar-warn{display:flex;align-items:center;gap:12px;border-color:#fde68a!important;background:#fffbeb!important;color:var(--pp-ink);text-decoration:none}
+.pp-radar-warn>span:nth-child(2){display:grid;gap:2px;flex:1;min-width:0}.pp-radar-warn small{color:#78530f;font-size:13px;line-height:1.4}.pp-radar-warn .pp-gi{width:46px;height:46px;border-radius:14px}

@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, CalendarClock, Check, ChevronRight, ClipboardList, Dumbbell, LineChart, Link2, MessageSquareText, Plus, Search, Send, Sparkles, TrendingUp, UserPlus, Users, Video, Wallet, Gift } from "lucide-react";
+import { AlertTriangle, CalendarClock, Check, MapPin, ChevronRight, ClipboardList, Dumbbell, LineChart, Link2, MessageSquareText, Plus, Search, Send, Sparkles, TrendingUp, UserPlus, Users, Video, Wallet, Gift } from "lucide-react";
 import { useRouter } from "next/navigation";
 import AccessRequests from "@/components/pt/access-requests";
 import StudentAvatar from "@/components/pt/student-avatar";
@@ -37,6 +37,7 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
   const [cap, setCap] = useState<{ used: number; limit: number } | null>(null);
   const [extraPrice, setExtraPrice] = useState(19.9);
   const [upgrade, setUpgrade] = useState(false);
+  const [onMap, setOnMap] = useState<boolean | null>(null);
   const loadCap = () => { const sb = createClient(); sb.rpc("viva_pt_my_capacity").then(({ data }) => data && setCap(data as { used: number; limit: number })); };
 
   useEffect(() => {
@@ -44,6 +45,8 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
     const since = addDays(todayISO(), -90);
     const monthStart = todayISO().slice(0, 8) + "01";
     loadCap();
+    // Personal sem endereço no mapa não aparece no Radar por distância: avisa no Início.
+    supabase.auth.getUser().then(({ data: { user } }) => user && supabase.from("viva_partner_profiles").select("service_lat").eq("user_id", user.id).maybeSingle().then(({ data }) => setOnMap(data ? data.service_lat != null : null)));
     supabase.from("viva_plans").select("monthly_price_brl").eq("id", "personal_extra").maybeSingle().then(({ data }) => data && setExtraPrice(Number(data.monthly_price_brl)));
     supabase.rpc("viva_pt_my_join_code").then(({ data }) => setJoinCode(typeof data === "string" ? data : null));
     fetch("/api/referral").then(r => (r.ok ? r.json() : null)).then(d => setRefCode(typeof d?.code === "string" ? d.code : null)).catch(() => null);
@@ -147,6 +150,8 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
         {shortcuts.map(({ label, icon: Icon, tone, badge, onClick, href }) => { const inner = <><span className={"pp-gi t-" + tone}><Icon size={24} aria-hidden />{badge ? <em>{badge > 99 ? "99+" : badge}</em> : null}</span><b>{label}</b></>;
           return href ? <Link key={label} href={href}>{inner}</Link> : <button key={label} type="button" onClick={onClick}>{inner}</button>; })}
       </section>
+
+      {onMap === false && <Link href="/parceiros#onde-atendo" className="pp-card pp-radar-warn"><span className="pp-gi t-amber"><MapPin size={22} aria-hidden /></span><span><b>Você ainda não aparece no Radar por distância</b><small>Cadastre a academia ou o bairro onde atende para alunos perto de você te encontrarem.</small></span><ChevronRight size={18} aria-hidden /></Link>}
 
       <AccessRequests students={students} onChange={s => setStudents(l => (l ?? []).flatMap(x => (x.id === s.id ? (s.deleted ? [] : [s.row]) : [x])))} />
 
