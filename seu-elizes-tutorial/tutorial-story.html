@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Agende pelo App</title>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Bebas+Neue&family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--or:#FF6A00;--or2:#FF8A2B;--bg:#0b0b0b;--card:#151515;--txt:#f4efe7;--mut:#a9a39a;--green:#22c55e;--blue:#1f7ae0}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:1080px;height:1920px;background:var(--bg);color:var(--txt);font-family:Montserrat,sans-serif;overflow:hidden;position:relative}
+  .bg{position:absolute;inset:0;background:
+      radial-gradient(900px 600px at 50% -10%,rgba(255,106,0,.28),transparent 60%),
+      radial-gradient(700px 500px at 100% 100%,rgba(255,106,0,.16),transparent 60%),
+      repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 2px,transparent 2px 14px)}
+  .wrap{position:relative;padding:60px 60px 0}
+  header{display:flex;align-items:center;gap:34px}
+  header img{width:190px;height:190px;border-radius:44px;box-shadow:0 0 0 3px rgba(255,106,0,.5),0 20px 50px rgba(255,106,0,.25)}
+  .kicker{font-family:'Bebas Neue';letter-spacing:6px;color:var(--or);font-size:38px}
+  h1{font-family:Rye,serif;font-size:76px;line-height:1.02;font-weight:400}
+  h1 span{color:var(--or)}
+  .sub{margin-top:26px;font-size:30px;color:var(--mut);font-weight:500}
+  .sub b{color:var(--txt)}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:46px}
+  .col h2{display:flex;align-items:center;gap:16px;font-family:'Bebas Neue';font-size:56px;letter-spacing:2px;margin-bottom:22px}
+  .num{width:66px;height:66px;border-radius:50%;background:var(--or);color:#000;display:grid;place-items:center;font-size:44px;flex:none}
+
+  /* phone */
+  .phone{width:440px;height:800px;margin:0 auto;border-radius:58px;background:#000;padding:16px;
+         box-shadow:0 0 0 3px #2b2b2b,0 0 0 6px #111,0 30px 70px rgba(0,0,0,.7),0 0 80px rgba(255,106,0,.15);position:relative}
+  .screen{width:100%;height:100%;border-radius:44px;overflow:hidden;position:relative}
+  .notch{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:120px;height:32px;background:#000;border-radius:20px;z-index:5}
+  .status{height:58px}
+
+  /* store screen */
+  .store{background:#fff;color:#202124;height:100%;font-family:Roboto,Arial,sans-serif}
+  .search{margin:6px 18px 0;background:#eef1f4;border-radius:30px;padding:16px 20px;font-size:19px;display:flex;gap:12px;align-items:center;color:#202124}
+  .search .mag{width:20px;height:20px;border:3px solid #5f6368;border-radius:50%;position:relative;flex:none}
+  .search .mag:after{content:"";position:absolute;width:3px;height:9px;background:#5f6368;right:-5px;bottom:-7px;transform:rotate(-45deg)}
+  .appinfo{display:flex;gap:18px;padding:28px 22px 10px}
+  .appinfo img{width:110px;height:110px;border-radius:24px}
+  .appinfo .t{font-size:26px;font-weight:700;line-height:1.15}
+  .appinfo .d{color:#01875f;font-size:17px;margin-top:6px;font-weight:600}
+  .meta{display:flex;justify-content:space-around;padding:16px 10px;border-bottom:1px solid #eee;font-size:17px;text-align:center}
+  .meta b{display:block;font-size:20px}
+  .meta small{color:#5f6368}
+  .install{margin:24px 22px;background:#01875f;color:#fff;text-align:center;border-radius:14px;padding:20px;font-size:23px;font-weight:700;position:relative}
+  .shots{display:flex;gap:10px;padding:0 22px}
+  .shots div{flex:1;height:220px;border-radius:12px;background:linear-gradient(160deg,#111,#2a1200);display:grid;place-items:center}
+  .shots img{width:56px;border-radius:12px;opacity:.9}
+
+  /* app screen */
+  .app{background:#0f0f10;height:100%;color:#e8e8e8}
+  .apphead{display:flex;align-items:center;gap:12px;padding:0 20px 14px;border-bottom:1px solid #222}
+  .apphead img{width:46px;height:46px;border-radius:12px}
+  .apphead b{font-size:20px}
+  .apphead small{display:block;color:var(--mut);font-size:14px}
+  .svc{display:flex;align-items:center;gap:12px;padding:18px 18px;border-bottom:1px solid #1e1e1e;position:relative}
+  .ico{width:52px;height:52px;border-radius:50%;border:4px solid var(--or);display:grid;place-items:center;color:var(--or);font-family:Rye;font-size:24px;flex:none}
+  .svc .n{font-size:16px;font-weight:800;line-height:1.2}
+  .svc .p{color:var(--green);font-size:15px;margin-top:6px;font-weight:700}
+  .svc .p i{color:#bbb;font-style:normal;margin-left:14px;font-weight:500}
+  .btn{margin-left:auto;background:var(--blue);color:#fff;font-weight:800;font-size:15px;padding:11px 14px;border-radius:8px;flex:none}
+  .svc.hl{background:rgba(255,106,0,.10);outline:3px solid var(--or);outline-offset:-3px}
+  .tap{position:absolute;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.35);border:3px solid #fff;box-shadow:0 0 0 12px rgba(255,255,255,.15),0 0 0 26px rgba(255,255,255,.07)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:#1a1a1b;border-radius:28px 28px 0 0;padding:22px 20px 26px;box-shadow:0 -20px 40px rgba(0,0,0,.6);border-top:3px solid var(--or)}
+  .sheet h4{font-size:17px;color:var(--mut);font-weight:600;margin-bottom:12px}
+  .days{display:flex;gap:8px;margin-bottom:14px}
+  .days span{flex:1;text-align:center;background:#262627;border-radius:10px;padding:8px 0;font-size:13px;color:#ccc}
+  .days span b{display:block;font-size:19px;color:#fff}
+  .days .on{background:var(--or);color:#000}.days .on b{color:#000}
+  .hours{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+  .hours span{background:#262627;border-radius:8px;text-align:center;padding:9px 0;font-size:15px;font-weight:700}
+  .hours .on{background:var(--or);color:#000}
+  .confirm{background:var(--green);color:#04210f;text-align:center;font-weight:900;font-size:19px;padding:15px;border-radius:12px}
+
+  /* steps */
+  .steps{margin-top:54px;display:grid;grid-template-columns:1fr 1fr;gap:16px 40px}
+  .step{display:flex;gap:16px;align-items:flex-start;background:var(--card);border:1px solid #262626;border-left:6px solid var(--or);border-radius:16px;padding:18px 20px}
+  .step .k{font-family:'Bebas Neue';font-size:46px;color:var(--or);line-height:.9;width:34px;flex:none}
+  .step p{font-size:23px;line-height:1.3;font-weight:600}
+  .step p b{color:var(--or2)}
+
+  footer{position:absolute;left:0;right:0;bottom:0;height:200px;background:var(--or);color:#000;display:flex;align-items:center;justify-content:space-between;padding:0 60px}
+  footer .l{font-family:'Bebas Neue';font-size:64px;line-height:.95;letter-spacing:1px}
+  footer .l small{display:block;font-family:Montserrat;font-weight:800;font-size:24px;letter-spacing:0;margin-top:8px}
+  footer .r{background:#000;color:var(--txt);border-radius:22px;padding:20px 26px;text-align:center}
+  footer .r .s{color:#ffb400;font-size:30px;letter-spacing:3px}
+  footer .r b{font-size:26px;display:block;margin-top:4px}
+  footer .r small{color:var(--mut);font-size:17px}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="wrap">
+  <header>
+    <img src="logo.png" alt="Seu Elizes Barbershop">
+    <div>
+      <div class="kicker">SEU ELIZES BARBERSHOP · PRIME</div>
+      <h1>Agende pelo <span>App</span> em 1 minuto</h1>
+    </div>
+  </header>
+  <p class="sub">Sem fila, sem ligação: <b>escolha o serviço, o dia e o horário</b> direto no celular.</p>
+
+  <div class="cols">
+    <div class="col">
+      <h2><span class="num">1</span>BAIXE O APP</h2>
+      <div class="phone"><div class="screen store">
+        <div class="notch"></div><div class="status"></div>
+        <div class="search"><span class="mag"></span>Seu Elizes Barbershop</div>
+        <div class="appinfo"><img src="logo.png" alt=""><div><div class="t">Seu Elizes Barbershop</div><div class="d">StarApp Sistemas</div></div></div>
+        <div class="meta"><div><b>4,9 ★</b><small>48 avaliações</small></div><div><b>1 mil+</b><small>downloads</small></div></div>
+        <div class="install">Instalar<span class="tap" style="right:40px;top:-2px"></span></div>
+        <div class="shots"><div><img src="logo.png" alt=""></div><div><img src="logo.png" alt=""></div><div><img src="logo.png" alt=""></div></div>
+      </div></div>
+    </div>
+    <div class="col">
+      <h2><span class="num">2</span>AGENDE</h2>
+      <div class="phone"><div class="screen app">
+        <div class="notch"></div><div class="status"></div>
+        <div class="apphead"><img src="logo.png" alt=""><div><b>Serviços</b><small>Escolha e toque em Agendar</small></div></div>
+        <div class="svc hl"><div class="ico">E</div><div><div class="n">CORTE MASCULINO ADULTO</div><div class="p">R$ 50,00<i>30 min</i></div></div><div class="btn">Agendar</div><span class="tap" style="right:2px;top:40px"></span></div>
+        <div class="svc"><div class="ico">E</div><div><div class="n">CORTE + BARBATERAPIA</div><div class="p">R$ 95,00<i>60 min</i></div></div><div class="btn">Agendar</div></div>
+        <div class="svc"><div class="ico">E</div><div><div class="n">COMBO OURO</div><div class="p">R$ 185,00<i>75 min</i></div></div><div class="btn">Agendar</div></div>
+        <div class="sheet">
+          <h4>Escolha o dia e o horário</h4>
+          <div class="days"><span>SEG<b>07</b></span><span class="on">TER<b>08</b></span><span>QUA<b>09</b></span><span>QUI<b>10</b></span><span>SEX<b>11</b></span></div>
+          <div class="hours"><span>09:00</span><span>10:30</span><span class="on">14:00</span><span>16:30</span></div>
+          <div class="confirm">✓ CONFIRMAR AGENDAMENTO</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step"><span class="k">1</span><p>Abra a <b>loja de apps</b> do seu celular</p></div>
+    <div class="step"><span class="k">4</span><p>Escolha o <b>serviço</b> e toque em <b>Agendar</b></p></div>
+    <div class="step"><span class="k">2</span><p>Pesquise <b>“Seu Elizes Barbershop”</b></p></div>
+    <div class="step"><span class="k">5</span><p>Selecione o <b>barbeiro, dia e horário</b></p></div>
+    <div class="step"><span class="k">3</span><p>Toque em <b>Instalar</b> e crie seu cadastro</p></div>
+    <div class="step"><span class="k">6</span><p><b>Confirme</b> e pronto: horário garantido!</p></div>
+  </div>
+</div>
+
+<footer>
+  <div class="l">BAIXE AGORA<small>Seu horário na palma da mão ✂</small></div>
+  <div class="r"><div class="s">★★★★★</div><b>Seu Elizes Barbershop</b><small>pesquise na loja de apps</small></div>
+</footer>
+</body>
+</html>
