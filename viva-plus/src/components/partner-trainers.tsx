@@ -4,7 +4,7 @@ import Link from "next/link";
 import CredentialSeal from "@/components/credential-seal";
 import { BadgeCheck, ChevronRight, MessageCircle, Instagram, Radar } from "lucide-react";
 
-type Partner = { display_name: string; cref: string | null; city: string; state: string; instagram: string | null; whatsapp: string | null; photo_url: string | null; bio: string | null; reviewer: boolean; same_city: boolean };
+type Partner = { slug?: string | null; display_name: string; cref: string | null; city: string; state: string; instagram: string | null; whatsapp: string | null; photo_url: string | null; bio: string | null; reviewer: boolean; same_city: boolean };
 
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
 function Avatar({ p, size = 56 }: { p: Partner; size?: number }) {
@@ -34,6 +34,7 @@ export default function PartnerTrainers() {
           <div className="pt-btns">
             {p.whatsapp && <a className="pt-wa" href={wa(p)} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} aria-hidden /> WhatsApp</a>}
             {p.instagram && <a className="pt-ig" href={`https://instagram.com/${p.instagram}`} target="_blank" rel="noopener noreferrer"><Instagram size={16} aria-hidden /> Instagram</a>}
+            {p.slug && <a className="pt-ig" href={`/p/${p.slug}`}>Ver perfil</a>}
           </div>
         </div>
       </article>)}</div>

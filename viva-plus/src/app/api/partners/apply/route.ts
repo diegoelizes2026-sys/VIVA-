@@ -24,7 +24,7 @@ const Fields = z.object({
   state: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, "Escolha o estado."),
   instagram: z.string().trim().max(31).optional().default(""),
   whatsapp: z.string().trim().max(20).optional().default(""),
-  bio: z.string().trim().max(160).optional().default(""),
+  bio: z.string().trim().max(600).optional().default(""),
   desired_code: z.string().trim().max(12).optional().default(""),
   consent: z.literal("true", { errorMap: () => ({ message: "Marque a autorização para mostrar seus dados no app." }) }),
 });
