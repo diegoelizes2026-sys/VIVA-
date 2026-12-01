@@ -1,0 +1,163 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#12052e;font-family:"Inter Display","Inter",sans-serif;color:#fff}
+.scene{position:absolute;inset:0;opacity:0;overflow:hidden}
+.bg{position:absolute;inset:0;background-repeat:no-repeat;background-size:auto 100%;background-position:right center}
+.shade{position:absolute;inset:0}
+.logo{position:absolute;top:110px;left:80px;font-weight:900;font-size:64px;letter-spacing:-2px}
+.logo b{color:#FFD43B}
+.t{position:absolute;left:80px;right:80px;font-weight:900;letter-spacing:-2px;line-height:1.02}
+.w{display:inline-block;opacity:0}
+.hl{background:#FFD43B;color:#2a0b5c;padding:0 .14em;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.y{color:#FFD43B}
+.pill{display:inline-block;background:#FFD43B;color:#2a0b5c;font-weight:800;border-radius:999px;padding:18px 36px;font-size:40px;letter-spacing:-.5px}
+.chip{position:absolute;left:80px;display:flex;align-items:center;gap:26px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.22);border-radius:28px;padding:30px 40px;font-size:58px;font-weight:800;opacity:0}
+.chip i{width:62px;height:62px;border-radius:50%;background:#FFD43B;color:#2a0b5c;display:grid;place-items:center;font-style:normal;font-size:38px;font-weight:900}
+.week{position:absolute;display:flex;gap:18px;left:80px}
+.day{width:140px;height:150px;border-radius:24px;background:rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:28px;font-weight:700;color:#d8c8f5}
+.day .ck{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center;color:#2a0b5c;font-size:32px;font-weight:900}
+.phone{position:absolute;left:50%;width:600px;border-radius:64px;background:#111;padding:16px;box-shadow:0 60px 140px rgba(0,0,0,.55)}
+.phone img{display:block;width:100%;border-radius:50px}
+.card{position:absolute;background:#fff;color:#2a0b5c;border-radius:28px;padding:26px 32px;font-size:36px;font-weight:800;display:flex;align-items:center;gap:20px;box-shadow:0 30px 70px rgba(0,0,0,.35);opacity:0;white-space:nowrap}
+.card i{width:56px;height:56px;border-radius:16px;background:#7028D8;color:#FFD43B;display:grid;place-items:center;font-style:normal;font-size:32px}
+.btn{position:absolute;left:80px;right:80px;height:150px;border-radius:999px;background:#FFD43B;color:#2a0b5c;display:flex;align-items:center;justify-content:center;gap:24px;font-size:58px;font-weight:900;letter-spacing:-1px;box-shadow:0 0 0 0 rgba(255,212,59,.5)}
+.bar{position:absolute;top:44px;left:80px;right:80px;height:8px;border-radius:8px;background:rgba(255,255,255,.18)}
+.bar div{height:100%;border-radius:8px;background:#FFD43B;width:0}
+</style></head><body>
+
+<div class="bar"><div id="prog"></div></div>
+
+<!-- S1 gancho -->
+<div class="scene" id="s1">
+  <div class="bg" id="s1bg" style="background-image:url(homem.jpg)"></div>
+  <div class="shade" style="background:linear-gradient(180deg,rgba(18,5,46,.15) 0%,rgba(18,5,46,.35) 40%,rgba(18,5,46,.92) 62%,#12052e 100%)"></div>
+  <div class="logo">VIVA<b>+</b></div>
+  <div class="t" id="s1a" style="top:1130px;font-size:96px"></div>
+  <div class="t" id="s1b" style="top:1480px;font-size:66px;letter-spacing:-1px;line-height:1.15"></div>
+</div>
+
+<!-- S2 problema / solução -->
+<div class="scene" id="s2" style="background:radial-gradient(120% 80% at 20% 10%,#8a3df0 0%,#5a17c4 45%,#2a0b5c 100%)">
+  <div class="logo">VIVA<b>+</b></div>
+  <div id="s2p1" style="position:absolute;inset:0">
+    <div class="t" id="s2a" style="top:330px;font-size:92px"></div>
+    <div class="chip" id="c1" style="top:820px"><i>1</i>o próprio corpo</div>
+    <div class="chip" id="c2" style="top:1000px"><i>2</i>seu objetivo</div>
+    <div class="chip" id="c3" style="top:1180px"><i>3</i>sua rotina</div>
+  </div>
+  <div id="s2p2" style="position:absolute;inset:0;opacity:0">
+    <div class="t" id="s2b" style="top:330px;font-size:104px"></div>
+    <div class="t" id="s2c" style="top:820px;font-size:68px;letter-spacing:-1px"></div>
+    <div class="week" id="week" style="top:1010px"></div>
+    <div class="t" id="s2d" style="top:1250px;font-size:76px;letter-spacing:-1.5px"></div>
+  </div>
+</div>
+
+<!-- S3 prova -->
+<div class="scene" id="s3" style="background:radial-gradient(110% 70% at 80% 20%,#8a3df0 0%,#5a17c4 50%,#2a0b5c 100%)">
+  <div class="logo">VIVA<b>+</b></div>
+  <div style="position:absolute;top:230px;left:80px" id="s3pill"><span class="pill">CONSULTORIA ONLINE PERSONALIZADA</span></div>
+  <div class="t" id="s3t" style="top:340px;font-size:84px"></div>
+  <div class="phone" id="phone" style="top:640px"><img src="app.png"></div>
+  <div class="card" id="k1" style="top:760px;left:40px"><i>✓</i>Treino do zero</div>
+  <div class="card" id="k2" style="top:1060px;right:40px"><i>✓</i>Acompanhamento semanal</div>
+  <div class="card" id="k3" style="top:1360px;left:40px"><i>✓</i>Ajustes na sua evolução</div>
+</div>
+
+<!-- S4 CTA -->
+<div class="scene" id="s4">
+  <div class="bg" id="s4bg" style="background-image:url(mulher.jpg)"></div>
+  <div class="shade" style="background:linear-gradient(180deg,rgba(18,5,46,.1) 0%,rgba(18,5,46,.3) 38%,rgba(18,5,46,.93) 58%,#12052e 100%)"></div>
+  <div class="logo">VIVA<b>+</b></div>
+  <div class="t" id="s4a" style="top:1080px;font-size:100px"></div>
+  <div class="t" id="s4b" style="top:1330px;font-size:54px;font-weight:700;letter-spacing:-.5px;line-height:1.2;color:#e6dcf7"></div>
+  <div class="btn" id="cta" style="top:1500px">
+    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#2a0b5c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+    Enviar mensagem
+  </div>
+</div>
+
+<script>
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>1-Math.pow(1-clamp(x),3);
+const back=x=>{x=clamp(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const $=id=>document.getElementById(id);
+
+// words: split text, wrap words; markers *x* => highlight, _x_ => yellow
+function words(el,html){
+  el.innerHTML=html.split(' ').map(w=>{
+    let cls='w';
+    if(w.startsWith('*')){w=w.replace(/\*/g,'');cls+=' hl'}
+    if(w.startsWith('_')){w=w.replace(/_/g,'');cls+=' y'}
+    return `<span class="${cls}">${w}</span>`}).join(' ');
+  return [...el.querySelectorAll('.w')];
+}
+function reveal(ws,t,start,step){
+  ws.forEach((w,i)=>{const p=ease((t-start-i*step)/.28);
+    w.style.opacity=p;w.style.transform=`translateY(${(1-p)*40}px)`;});
+}
+const W={
+  s1a:words($('s1a'),'Você treina há meses e o corpo _não_ _muda?_'),
+  s1b:words($('s1b'),'O problema provavelmente *não* *é* *o* *treino.*'),
+  s2a:words($('s2a'),'Muita gente treina _sem_ _um_ _plano_ feito para:'),
+  s2b:words($('s2b'),'Eu monto o seu treino _do_ _zero_'),
+  s2c:words($('s2c'),'e acompanho cada semana'),
+  s2d:words($('s2d'),'para você ter *resultado* *de* *verdade.*'),
+  s3t:words($('s3t'),'Seu treino feito _sob_ _medida_'),
+  s4a:words($('s4a'),'Quer saber como _funciona?_'),
+  s4b:words($('s4b'),'Toca no botão e me chama no direct.'),
+};
+$('week').innerHTML=['SEM 1','SEM 2','SEM 3','SEM 4','SEM 5','SEM 6'].map(d=>`<div class="day"><div class="ck">✓</div>${d}</div>`).join('');
+const days=[...document.querySelectorAll('.day')];
+
+function scene(id,t,a,b){ // fade in/out
+  const o=clamp((t-a)/.25)*clamp((b-t)/.25);
+  $(id).style.opacity=(t>=a-0.001&&t<=b)?o:0;
+}
+function pop(el,t,start,dx=0){const p=back((t-start)/.45);const o=clamp((t-start)/.2);
+  el.style.opacity=o;el.style.transform=`translateX(${(1-p)*dx}px) scale(${.6+.4*p})`;}
+
+window.render=function(t){
+  $('prog').style.width=(clamp(t/25)*100)+'%';
+  // S1 0-3.1
+  scene('s1',t,0,3.15);
+  $('s1bg').style.transform=`scale(${1.12-0.08*clamp(t/3)})`;
+  $('s1bg').style.transformOrigin='70% 30%';
+  reveal(W.s1a,t,0.05,0.12);
+  reveal(W.s1b,t,1.55,0.1);
+  // S2 3-12
+  scene('s2',t,3,12.1);
+  const p1o=clamp((7.5-t)/.3);
+  $('s2p1').style.opacity=p1o;
+  reveal(W.s2a,t,3.1,0.11);
+  ['c1','c2','c3'].forEach((c,i)=>pop($(c),t,4.6+i*.55,-200));
+  $('s2p2').style.opacity=clamp((t-7.5)/.3);
+  reveal(W.s2b,t,7.55,0.1);
+  reveal(W.s2c,t,9.0,0.1);
+  days.forEach((d,i)=>{const s=9.4+i*.2;const p=back((t-s)/.35);
+    d.style.opacity=clamp((t-s)/.15);d.style.transform=`scale(${.5+.5*p})`;
+    const on=t>s+.25;d.firstChild.style.background=on?'#FFD43B':'rgba(255,255,255,.15)';
+    d.style.background=on?'rgba(255,212,59,.18)':'rgba(255,255,255,.1)';});
+  reveal(W.s2d,t,10.5,0.11);
+  // S3 12-20
+  scene('s3',t,12,20.1);
+  const pp=ease((t-12.1)/.4);$('s3pill').style.opacity=pp;$('s3pill').style.transform=`translateY(${(1-pp)*-30}px)`;
+  reveal(W.s3t,t,12.3,0.1);
+  const ph=ease((t-12.5)/.8);
+  $('phone').style.transform=`translateX(-50%) translateY(${(1-ph)*900 - clamp((t-13.3)/6.7)*120}px) rotate(${(1-ph)*8}deg)`;
+  pop($('k1'),t,14.2,-300);pop($('k2'),t,15.6,300);pop($('k3'),t,17.0,-300);
+  // S4 20-25
+  scene('s4',t,20,25.5);
+  $('s4bg').style.transform=`scale(${1.04+0.06*clamp((t-20)/5)})`;$('s4bg').style.transformOrigin='75% 30%';
+  reveal(W.s4a,t,20.1,0.12);
+  reveal(W.s4b,t,21.0,0.07);
+  const cb=back((t-21.7)/.5);const pulse=t>22.3?1+0.04*Math.sin((t-22.3)*Math.PI*2.2):1;
+  $('cta').style.opacity=clamp((t-21.7)/.2);
+  $('cta').style.transform=`scale(${(.6+.4*cb)*pulse})`;
+  const r=((t-22.3)%1.2)/1.2; $('cta').style.boxShadow=t>22.3?`0 0 0 ${r*50}px rgba(255,212,59,${.5*(1-r)})`:'none';
+};
+render(0);
+</script>
+</body></html>
