@@ -2644,3 +2644,70 @@ iframe.pp-video{aspect-ratio:16/9;max-height:none}
     position:static;height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto;touch-action:auto
   }
 }
+/* App instalado (PWA): sem links de "site" e com o cartão de instalação */
+.is-app .auth-back{display:none!important}
+.ia-card{gap:12px;border:2px solid #e4d8f5}
+.ia-head{display:flex;gap:12px;align-items:center}.ia-head h2{font-size:clamp(19px,5.2vw,22px)}.ia-head p{font-size:14.5px}
+.ia-icon{flex:none;display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:14px;background:#6410C9;color:#fff;font-size:24px;font-weight:950;letter-spacing:-.06em;box-shadow:0 8px 18px rgba(100,16,201,.3)}.ia-icon b{color:#e9e9e9}
+.ia-warn{display:flex;gap:8px;padding:12px;border-radius:14px;background:#fff4e6;color:#5b4127!important;font-size:14.5px}.ia-warn svg{flex:none;width:18px;height:18px;margin-top:2px;color:#a04a00}
+.ia-steps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.ia-steps li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#faf7fe;font-size:14.5px;line-height:1.4}
+.ia-steps em{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#6410C9;color:#fff;font-style:normal;font-weight:900;font-size:13px}
+.ia-inline{display:inline-block!important;width:16px;height:16px;vertical-align:-3px;margin:0 2px}
+
+/* ===== Painel do Personal como aplicativo ===== */
+/* Na tela: moldura fixa (topo + conteúdo que rola por dentro + abas embaixo). Sem "puxar" a página inteira nem zoom com toque duplo. */
+@media screen{
+  html:has(.pp-app.has-nav),body:has(.pp-app.has-nav){position:fixed!important;inset:0;height:100%!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:manipulation!important}
+  .pp-app.has-nav{position:fixed;inset:0;display:flex;flex-direction:column;min-height:0;height:100dvh;overflow:hidden;touch-action:manipulation}
+  .pp-app.has-nav .pp-top{position:relative;flex:none;height:calc(56px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+  .pp-app.has-nav .pp-main{flex:1;min-height:0;width:100%;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:28px}
+}
+.pp-app{-webkit-tap-highlight-color:transparent}
+.pp-app button,.pp-app a{-webkit-user-select:none;user-select:none}
+/* Sem zoom automático ao tocar num campo (iPhone aumenta a tela quando a letra é menor que 16px) */
+@media (max-width:768px){.pp-app input,.pp-app select,.pp-app textarea{font-size:16px!important}}
+.pp-tabbar{flex:none;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--pp-line);background:rgba(255,255,255,.97);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 -8px 24px rgba(61,10,134,.06)}
+.pp-tabbar a{display:grid;justify-items:center;gap:2px;padding:4px 0;color:#8a8096;font-size:11.5px;font-weight:800;text-decoration:none}
+.pp-tabbar a span{display:grid;place-items:center;width:52px;height:30px;border-radius:99px;transition:background .15s}
+.pp-tabbar a.on{color:var(--pp)}.pp-tabbar a.on span{background:var(--pp-soft)}
+@media(min-width:769px){.pp-tabbar{max-width:560px;width:100%;margin:0 auto 12px;border:1px solid var(--pp-line);border-radius:22px;padding-bottom:6px}}
+.pp-hello{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 0}
+.pp-hello h1{margin:2px 0 0;font-size:28px;font-weight:950;letter-spacing:-.04em}
+.pp-hello .pp-eyebrow{display:block;color:var(--pp-muted);text-transform:none;letter-spacing:0;font-size:13px}.pp-hello .pp-eyebrow::first-letter{text-transform:uppercase}
+.pp-fab-inline{display:grid;place-items:center;flex:none;width:46px;height:46px;border:0;border-radius:15px;background:var(--pp);color:#fff;box-shadow:0 10px 22px rgba(100,16,201,.28);cursor:pointer}
+.pp-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pp-tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pp-tiles>*{display:grid;gap:2px;justify-items:start;padding:14px;border:1px solid var(--pp-line);border-radius:20px;background:#fff;color:inherit;text-align:left;font:inherit;cursor:pointer;min-width:0}
+.pp-tiles>div{cursor:default}
+.pp-tiles span{display:grid;place-items:center;width:34px;height:34px;margin-bottom:6px;border-radius:11px}
+.pp-tiles b{font-size:22px;font-weight:950;letter-spacing:-.03em;font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-tiles.three b{font-size:17px}
+.pp-tiles small{font-size:12.5px;font-weight:700;color:var(--pp-muted);line-height:1.3}
+.t-violet{background:#f1e8fd;color:#6410C9}.t-green{background:#e3f7ea;color:#15803d}.t-orange{background:#ffedd9;color:#c2410c}.t-pink{background:#fde7f3;color:#be185d}
+.t-teal{background:#dcf5f2;color:#0f766e}.t-blue{background:#e0ecff;color:#1d4ed8}.t-red{background:#fde4e4;color:#b91c1c}.t-amber{background:#fff3cf;color:#a16207}
+.pp-grid-icons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px;padding:18px 10px;border:1px solid var(--pp-line);border-radius:24px;background:#fff}
+.pp-grid-icons>*{display:grid;justify-items:center;gap:7px;padding:0;border:0;background:none;color:var(--pp-ink);text-decoration:none;font:inherit;cursor:pointer;min-width:0}
+.pp-grid-icons b{font-size:12px;font-weight:800;line-height:1.2;text-align:center}
+.pp-gi{position:relative;display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:18px}
+.pp-gi em{position:absolute;top:-5px;right:-6px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border:2px solid #fff;border-radius:99px;background:#e11d48;color:#fff;font-size:11px;font-style:normal;font-weight:900;line-height:16px;text-align:center}
+.pp-grid-icons>*:active .pp-gi,.pp-more>*:active .pp-gi{transform:scale(.94)}
+.pp-page-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 0}
+.pp-page-head h1{margin:0;font-size:28px;font-weight:950;letter-spacing:-.04em}
+.pp-ai-tip{display:flex;gap:12px;align-items:flex-start}.pp-ai-tip div{display:grid;gap:4px}.pp-ai-tip small{color:var(--pp-muted);font-size:13.5px;line-height:1.45}.pp-ai-tip .pp-gi{width:46px;height:46px;border-radius:14px}
+.pp-pays{display:grid;margin:0;padding:0;list-style:none}
+.pp-pays li{border-top:1px solid var(--pp-line)}.pp-pays li:first-child{border-top:0}
+.pp-pays a{display:flex;align-items:center;gap:10px;padding:12px 2px;color:inherit;text-decoration:none}
+.pp-pay-val{display:grid;justify-items:end;gap:3px;flex:none}.pp-pay-val b{font-variant-numeric:tabular-nums}
+.pp-more{display:grid;border:1px solid var(--pp-line);border-radius:22px;background:#fff;overflow:hidden}
+.pp-more>*{display:flex;align-items:center;gap:12px;padding:13px 14px;border:0;border-top:1px solid var(--pp-line);background:none;color:inherit;text-align:left;text-decoration:none;font:inherit;cursor:pointer}
+.pp-more>*:first-child{border-top:0}.pp-more .pp-gi{width:44px;height:44px;border-radius:14px}
+.pp-more>*>span:nth-child(2){display:grid;gap:2px;flex:1;min-width:0}.pp-more small{color:var(--pp-muted);font-size:12.5px}
+.pp-fab{position:fixed;right:18px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:30;display:grid;place-items:center;width:58px;height:58px;border:0;border-radius:20px;background:linear-gradient(135deg,#6410C9,#8b3de8);color:#fff;box-shadow:0 14px 30px rgba(100,16,201,.38);cursor:pointer}
+@media(min-width:769px){.pp-fab{right:calc(50% - 380px)}}
+.pp-empty.sm{padding:18px 14px}
+.pp-skeleton{display:grid;gap:12px}.pp-skeleton i{display:block;height:92px;border-radius:20px;background:linear-gradient(90deg,#f1ebf8,#faf7fe,#f1ebf8);background-size:200% 100%;animation:pp-sk 1.2s linear infinite}
+@keyframes pp-sk{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.pp-skeleton i{animation:none}}
+@media(max-width:360px){.pp-gi{width:50px;height:50px}.pp-grid-icons b{font-size:11px}.pp-tiles.three b{font-size:15px}}
+@media print{.pp-tabbar,.pp-fab{display:none!important}.pp-app.has-nav{position:static;height:auto;overflow:visible}.pp-app.has-nav .pp-main{overflow:visible}}

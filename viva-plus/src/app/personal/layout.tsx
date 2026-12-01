@@ -23,5 +23,5 @@ export default async function PersonalLayout({ children }: { children: React.Rea
   const end = lastSub?.current_period_end ? new Date(lastSub.current_period_end).getTime() : 0;
   const daysLeft = Math.ceil((end - Date.now()) / 86400000);
   const renew = end > Date.now() && daysLeft <= 5 && !(lastSub?.payment_method === "card" && lastSub?.gateway !== "gift");
-  return <PtShell tag="Personal">{renew && <RenewBanner days={daysLeft} price={Number(plan?.monthly_price_brl ?? 49.9)} />}{children}</PtShell>;
+  return <PtShell tag="Personal" nav>{renew && <RenewBanner days={daysLeft} price={Number(plan?.monthly_price_brl ?? 49.9)} />}{children}</PtShell>;
 }

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Check, Sparkles } from "lucide-react";
+import InstallAppCard from "@/components/install-app-card";
 import { AREA_LABEL, LIFE_KEY, PLAN, computeLife, type LifeAnswers, type LifeResult } from "@/lib/life-diagnostic";
 
 const tone = (s: number) => (s < 40 ? "low" : s < 70 ? "mid" : "ok");
@@ -26,6 +27,7 @@ export default function FullDiagnostic({ serverAnswers, firstName }: { serverAns
       <p>Não encontramos suas respostas neste aparelho. Leva 1 minuto e o resultado completo aparece aqui.</p>
       <Link href="/diagnostico-vida" className="dq-btn">Fazer meu diagnóstico <ArrowRight aria-hidden /></Link>
     </section> : <>
+      <InstallAppCard path="/meu-diagnostico" title="Pro liberado! Agora instale o app VIVA+" />
       <section className="dq-card lv-result">
         <span className="dq-pill lv-pill">Diagnóstico completo · Pro</span>
         <div className="lv-index"><strong>{result.index}<small>/100</small></strong><span>{firstName ? firstName + ", este" : "Este"} é o equilíbrio da sua vida hoje</span></div>
