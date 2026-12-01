@@ -97,7 +97,7 @@ export default function PartnerApply() {
       <label>Instagram<input maxLength={31} value={f.instagram} onChange={e => setF({ ...f, instagram: e.target.value })} placeholder="@seuperfil" /></label>
       <label>WhatsApp<input inputMode="tel" maxLength={20} value={f.whatsapp} onChange={e => setF({ ...f, whatsapp: e.target.value })} placeholder="(85) 99999-0000" /></label>
     </div>
-    <label>Frase curta sobre seu trabalho<input maxLength={160} value={f.bio} onChange={e => setF({ ...f, bio: e.target.value })} placeholder="Ex.: Treino em casa e emagrecimento, online e presencial" /></label>
+    <label>Sobre mim (aparece na sua página e no Radar)<textarea rows={5} maxLength={600} value={f.bio} onChange={e => setF({ ...f, bio: e.target.value })} placeholder="Ex.: Personal há 6 anos, especialista em emagrecimento e hipertrofia. Atendo na academia, a domicílio e online, com acompanhamento semanal pelo app." /><small className="pa-count">{f.bio.length}/600</small></label>
     <label>Código do seu link (opcional)<input maxLength={12} value={f.desired_code} onChange={e => setF({ ...f, desired_code: e.target.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase() })} placeholder="Ex.: JOAO10" /></label>
     <label className="pa-check"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> Autorizo a VIVA+ a mostrar no app meu nome, foto, CREF, cidade, Instagram e WhatsApp para os usuários. Posso pedir para sair a qualquer momento.</label>
     {err && <p className="pa-error" role="alert">{err}</p>}

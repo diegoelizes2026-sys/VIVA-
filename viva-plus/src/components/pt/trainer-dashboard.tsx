@@ -12,6 +12,7 @@ import { FeedbackItem } from "@/components/pt/feedback";
 import StudentForm from "@/components/pt/student-form";
 import { ShareLink, Sheet } from "@/components/pt/pt-ui";
 import WhatsAppIcon from "@/components/whatsapp-icon";
+import { MyPublicPage } from "@/components/pt/my-public-page";
 import type { PtTab } from "@/components/pt/pt-tabbar";
 import { PUBLIC_SITE } from "@/lib/site";
 
@@ -151,6 +152,8 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
           return href ? <Link key={label} href={href}>{inner}</Link> : <button key={label} type="button" onClick={onClick}>{inner}</button>; })}
       </section>
 
+      <MyPublicPage compact />
+
       {onMap === false && <Link href="/parceiros#onde-atendo" className="pp-card pp-radar-warn"><span className="pp-gi t-amber"><MapPin size={22} aria-hidden /></span><span><b>Você ainda não aparece no Radar por distância</b><small>Cadastre a academia ou o bairro onde atende para alunos perto de você te encontrarem.</small></span><ChevronRight size={18} aria-hidden /></Link>}
 
       <AccessRequests students={students} onChange={s => setStudents(l => (l ?? []).flatMap(x => (x.id === s.id ? (s.deleted ? [] : [s.row]) : [x])))} />
@@ -225,6 +228,7 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
 
     {tab === "mais" && <>
       <div className="pp-page-head"><h1>Mais</h1></div>
+      <MyPublicPage />
       <section className="pp-more">
         <Link href="/personal/videos"><span className="pp-gi t-red"><Video size={22} aria-hidden /></span><span><b>Meus vídeos de exercícios</b><small>Grave uma vez: aparece para todos os alunos com o exercício</small></span><ChevronRight size={18} aria-hidden /></Link>
         <button type="button" onClick={openDemo} disabled={demoBusy}><span className="pp-gi t-pink"><Sparkles size={22} aria-hidden /></span><span><b>{students.some(s => s.is_demo) ? "Abrir a aluna de exemplo" : "Ver com uma aluna de exemplo"}</b><small>Veja como o aluno recebe o treino</small></span><ChevronRight size={18} aria-hidden /></button>
