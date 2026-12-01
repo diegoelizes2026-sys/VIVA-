@@ -7,7 +7,7 @@ import { MODES } from "@/components/partner-location";
 import CredentialSeal from "@/components/credential-seal";
 
 type Partner = { display_name: string; cref: string | null; city: string; state: string; instagram: string | null; whatsapp: string | null; photo_url: string | null; bio: string | null; reviewer: boolean; credentialed_at?: string | null; join_code?: string | null;
-  gym_name?: string | null; neighborhood?: string | null; modes?: string[] | null; home_radius_km?: number | null; distance_km?: number | null; comes_to_you?: boolean; online_only?: boolean; same_city?: boolean };
+  gym_name?: string | null; neighborhood?: string | null; modes?: string[] | null; home_radius_km?: number | null; distance_km?: number | null; comes_to_you?: boolean; online_only?: boolean; same_city?: boolean; same_state?: boolean };
 type Gym = { name: string; city: string; state: string; neighborhood: string | null; address: string | null; lat: number; lon: number; modalities: string[]; price_from_cents: number | null; hours: string | null;
   whatsapp: string | null; instagram: string | null; photo_url: string | null; bio: string | null; perk: string | null; credentialed_at: string | null; distance_km: number; personal_count: number };
 type Status = "idle" | "locating" | "loading" | "ready" | "denied" | "error";
@@ -59,6 +59,10 @@ export default function PartnerRadar() {
 
   const near = list.filter(p => !p.online_only);
   const online = list.filter(p => p.online_only);
+  // Personais aprovados da cidade/estado de quem busca que ainda não marcaram o endereço no mapa:
+  // não têm distância, mas aparecem no Radar mesmo assim.
+  const shown = new Set(list.map(p => p.display_name + "|" + (p.cref || "")));
+  const regional = (city || []).filter(p => !shown.has(p.display_name + "|" + (p.cref || "")) && (p.same_city || p.same_state || !near.length));
 
   return <div className="pr">
     <header className="pr-head">
@@ -97,8 +101,9 @@ export default function PartnerRadar() {
       </>}
       {status === "ready" && pros && <>
         <h2 className="pr-sub">{near.length ? `${near.length} ${near.length === 1 ? "personal" : "personais"} até ${radius} km` : `Nenhum personal até ${radius} km`}</h2>
-        {!near.length && <p className="pr-muted">{radius < 50 ? <>Tente aumentar a distância. </> : null}A rede está crescendo: indique seu personal para entrar na VIVA+!</p>}
+        {!near.length && !regional.length && <p className="pr-muted">{radius < 50 ? <>Tente aumentar a distância. </> : null}A rede está crescendo: indique seu personal para entrar na VIVA+!</p>}
         <div className="pr-list">{near.map(p => <Card key={p.display_name + p.city} p={p} />)}</div>
+        {regional.length > 0 && <><h2 className="pr-sub pr-sub-ic"><MapPin aria-hidden />{regional.some(p => p.same_city) ? `Também em ${regional.find(p => p.same_city)!.city}` : "Personais parceiros da sua região"}</h2><div className="pr-list">{regional.map(p => <Card key={"r" + p.display_name + p.city} p={p} />)}</div></>}
         {online.length > 0 && mode !== "academia" && mode !== "domicilio" && mode !== "ar_livre" && <><h2 className="pr-sub pr-sub-ic"><Monitor aria-hidden />Atendem online, de qualquer lugar</h2><div className="pr-list">{online.map(p => <Card key={p.cref} p={p} />)}</div></>}
       </>}
     </>}
