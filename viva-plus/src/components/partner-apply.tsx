@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Camera, CheckCircle2, Clock3, Copy, Check } from "lucide-react";
 import PartnerLocation from "@/components/partner-location";
 import CredentialSeal from "@/components/credential-seal";
+import { PUBLIC_SITE } from "@/lib/site";
 
 type Profile = { display_name: string; cref: string | null; city: string; state: string; instagram: string | null; whatsapp: string | null; photo_url: string | null; bio: string | null; desired_code: string | null; status: "pending" | "approved" | "rejected"; reviewer: boolean; admin_note: string | null; gym_name: string | null; neighborhood: string | null; service_lat: number | null; modes: string[] | null; home_radius_km: number | null; approved_at?: string | null };
 const UFS = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
@@ -55,7 +56,7 @@ export default function PartnerApply() {
   }
 
   if (loading) return <p className="pa-muted">Carregando…</p>;
-  const link = code && typeof window !== "undefined" ? `${window.location.origin}/cadastro?convite=${code}` : "";
+  const link = code && typeof window !== "undefined" ? `${PUBLIC_SITE}/cadastro?convite=${code}` : "";
 
   if (profile && !editing) return <section className="pa-status">
     {profile.status === "approved" ? <>

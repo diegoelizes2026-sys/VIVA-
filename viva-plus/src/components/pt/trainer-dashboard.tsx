@@ -13,6 +13,7 @@ import StudentForm from "@/components/pt/student-form";
 import { ShareLink, Sheet } from "@/components/pt/pt-ui";
 import WhatsAppIcon from "@/components/whatsapp-icon";
 import type { PtTab } from "@/components/pt/pt-tabbar";
+import { PUBLIC_SITE } from "@/lib/site";
 
 type Filter = "active" | "inactive" | "risk" | "pending";
 type RoutineRow = Pick<PtRoutine, "id" | "student_link_id" | "name" | "ends_on">;
@@ -243,7 +244,7 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
       {refCode && <section className="pp-card pp-earn">
         <h2><Gift size={18} aria-hidden /> Divulgue a VIVA e ganhe R$ 10 no Pix</h2>
         <p className="pp-muted">Cada pessoa que criar a conta pelo seu link e assinar o Pro rende R$ 10 para você, mais R$ 50 a cada 10 assinantes.</p>
-        <ShareLink url={`${typeof window !== "undefined" ? window.location.origin : ""}/cadastro?convite=${refCode}`} text="Tô usando a VIVA+ pra organizar o dinheiro e a saúde. Cria sua conta grátis pelo meu link:" />
+        <ShareLink url={`${PUBLIC_SITE}/cadastro?convite=${refCode}`} text="Tô usando a VIVA+ pra organizar o dinheiro e a saúde. Cria sua conta grátis pelo meu link:" />
         <Link className="pp-link" href="/indique">Ver meus ganhos e sacar no Pix →</Link>
       </section>}
     </>}
