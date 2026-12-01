@@ -14,6 +14,14 @@ export const dynamic = "force-dynamic";
 export default async function ParceirosPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  // Quem já tem cadastro vê direto a Área do Personal (dados, foto e página de divulgação).
+  const { data: mine } = user ? await supabase.from("viva_partner_profiles").select("status").eq("user_id", user.id).maybeSingle() : { data: null };
+  if (user && mine) return <main id="conteudo" className="pa-page">
+    <header className="pa-top"><Link href="/meu-dia" className="pa-logo">VIVA<span>+</span></Link><Link href="/meu-dia" className="pa-top-link">Voltar ao app</Link></header>
+    <section className="pa-area-head"><span className="pa-eyebrow">ÁREA DO PERSONAL</span><h1>Seu perfil e sua página de divulgação</h1></section>
+    <PartnerApply />
+    <p className="pa-foot">Os treinos da VIVA são sugestões gerais e não substituem o acompanhamento individual de um profissional. <Link href="/termos">Termos de Uso</Link></p>
+  </main>;
   const perks = [
     { icon: MapPin, t: "Alunos da sua cidade", d: "Seu perfil aparece na área de Saúde da VIVA para quem mora perto de você, com WhatsApp e Instagram." },
     { icon: Banknote, t: "R$ 10 por assinante", d: "Cada aluno ou seguidor que assinar o Pro pelo seu link rende R$ 10 no Pix, sem limite por mês." },
