@@ -37,7 +37,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#12052e;font-fam
   <div class="shade" style="background:linear-gradient(180deg,rgba(18,5,46,.35) 0%,rgba(18,5,46,0) 18%,rgba(18,5,46,0) 50%,rgba(18,5,46,.85) 66%,#12052e 100%)"></div>
   <div class="logo">VIVA<b>+</b></div>
   <div class="t" id="s1a" style="top:1230px;font-size:92px"></div>
-  <div class="t" id="s1b" style="top:1230px;font-size:84px"></div>
+  <div class="t" id="s1b" style="top:1230px;font-size:100px"></div>
 </div>
 
 <!-- S2 problema / solucao -->
@@ -46,9 +46,9 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#12052e;font-fam
     <div class="bg cv" id="s2bg1" style="background-image:url(cena3.jpg)"></div>
     <div class="shade" style="background:linear-gradient(180deg,#12052e 0%,rgba(18,5,46,.85) 35%,rgba(18,5,46,0) 55%)"></div>
     <div class="t" id="s2a" style="top:250px;font-size:84px"></div>
-    <div class="chip" id="c1" style="top:520px"><i>1</i>o próprio corpo</div>
-    <div class="chip" id="c2" style="top:670px;left:180px"><i>2</i>seu objetivo</div>
-    <div class="chip" id="c3" style="top:820px;left:280px"><i>3</i>sua rotina</div>
+    <div class="chip" id="c1" style="top:600px"><i>1</i>o próprio corpo</div>
+    <div class="chip" id="c2" style="top:750px;left:180px"><i>2</i>seu objetivo</div>
+    <div class="chip" id="c3" style="top:900px;left:280px"><i>3</i>sua rotina</div>
   </div>
   <div id="s2p2" style="position:absolute;inset:0;opacity:0">
     <div class="bg cv" id="s2bg2" style="background-image:url(cena4.jpg)"></div>
@@ -72,7 +72,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#12052e;font-fam
   <div class="shade" style="background:linear-gradient(180deg,#12052e 0%,rgba(18,5,46,.75) 20%,rgba(18,5,46,0) 34%,rgba(18,5,46,0) 52%,rgba(18,5,46,.85) 68%,#12052e 100%)"></div>
   <div class="logo">VIVA<b>+</b></div>
   <div style="position:absolute;top:220px;left:80px" id="s3pill"><span class="pill">CONSULTORIA ONLINE PERSONALIZADA</span></div>
-  <div class="t" id="s3t" style="top:330px;font-size:84px"></div>
+  <div class="t" id="s3t" style="top:1020px;font-size:96px"></div>
   <div class="card" id="k1" style="top:1180px;left:80px"><i>✓</i>Treino feito do zero</div>
   <div class="card" id="k2" style="top:1330px;left:80px"><i>✓</i>Acompanhamento semanal</div>
   <div class="card" id="k3" style="top:1480px;left:80px"><i>✓</i>Ajustes na sua evolução</div>
@@ -112,12 +112,12 @@ function reveal(ws,t,start,step){
 }
 const W={
   s1a:words($('s1a'),'Você treina há meses e o corpo _não_ _muda?_'),
-  s1b:words($('s1b'),'O problema provavelmente não é o *treino.*'),
+  s1b:words($('s1b'),'O problema não é o *treino.*'),
   s2a:words($('s2a'),'Muita gente treina _sem_ _um_ _plano_ feito para:'),
   s2b:words($('s2b'),'Eu monto o seu treino _do_ _zero_'),
   s2c:words($('s2c'),'E acompanho _cada_ _semana_'),
-  s2d:words($('s2d'),'para você ter *resultado* *de* *verdade.*'),
-  s3t:words($('s3t'),'Seu treino feito _sob_ _medida_'),
+  s2d:words($('s2d'),'pra você ter *resultado* *de* *verdade.*'),
+  s3t:words($('s3t'),'No seu _horário._'),
   s4a:words($('s4a'),'Quer saber como _funciona?_'),
   s4b:words($('s4b'),'Toca no botão e me chama no direct.'),
 };
@@ -133,47 +133,50 @@ function pop(el,t,start,dx=0){const p=back((t-start)/.45);const o=clamp((t-start
 
 window.render=function(t){
   $('prog').style.width=(clamp(t/25)*100)+'%';
-  // S1 0-3 : aluno frustrado -> personal
-  scene('s1',t,0,3.15);
-  $('s1bg').style.transform=`scale(${1.08-0.05*clamp(t/1.7)})`;
-  const sw=clamp((t-1.55)/.15);$('s1bg2').style.opacity=sw;
-  $('s1bg2').style.transform=`scale(${1.1-0.06*clamp((t-1.55)/1.5)})`;
-  reveal(W.s1a,t,0.05,0.1);$('s1a').style.opacity=1-sw;
-  reveal(W.s1b,t,1.65,0.1);
-  // S2 3-12
-  scene('s2',t,3,12.1);
-  $('s2p1').style.opacity=clamp((7.2-t)/.25);
-  $('s2bg1').style.transform=`scale(${1.04+0.05*clamp((t-3)/4.2)})`;
-  reveal(W.s2a,t,3.1,0.11);
-  ['c1','c2','c3'].forEach((c,i)=>pop($(c),t,4.5+i*.55,-200));
-  $('s2p2').style.opacity=clamp((t-7.0)/.25)*clamp((9.6-t)/.25);
-  $('s2bg2').style.transform=`scale(${1.1-0.06*clamp((t-7)/2.6)})`;
-  reveal(W.s2b,t,7.2,0.1);
-  $('s2p3').style.opacity=clamp((t-9.4)/.25);
-  $('s2bg3').style.transform=`scale(${1.04+0.05*clamp((t-9.4)/2.6)})`;
-  reveal(W.s2c,t,9.5,0.08);
-  days.forEach((d,i)=>{const s=9.8+i*.15;const p=back((t-s)/.3);
+  // S1 0-4.95 (voz: "Você treina há meses… e o corpo não muda?" 0-2.8 | "O problema não é o treino." 3.34-4.63)
+  scene('s1',t,0,4.95);
+  $('s1bg').style.transform=`scale(${1.08-0.06*clamp(t/3.2)})`;
+  const sw=clamp((t-3.15)/.15);$('s1bg2').style.opacity=sw;
+  $('s1bg2').style.transform=`scale(${1.1-0.06*clamp((t-3.15)/1.8)})`;
+  reveal(W.s1a,t,0.0,0.27);$('s1a').style.opacity=1-sw;
+  reveal(W.s1b,t,3.3,0.2);
+  // S2 4.95-16.05
+  scene('s2',t,4.95,16.05);
+  // "Muita gente treina sem um plano feito pro próprio corpo, objetivo e rotina." 5.14-9.83
+  $('s2p1').style.opacity=clamp((10.15-t)/.25);
+  $('s2bg1').style.transform=`scale(${1.04+0.05*clamp((t-4.95)/5.2)})`;
+  reveal(W.s2a,t,5.1,0.3);
+  pop($('c1'),t,7.85,-200);pop($('c2'),t,8.65,-200);pop($('c3'),t,9.25,-200);
+  // "Eu monto o seu treino do zero…" 10.33-11.90
+  $('s2p2').style.opacity=clamp((t-10.0)/.25)*clamp((12.25-t)/.25);
+  $('s2bg2').style.transform=`scale(${1.1-0.06*clamp((t-10)/2.2)})`;
+  reveal(W.s2b,t,10.3,0.2);
+  // "e acompanho cada semana, pra você ter resultado de verdade." 12.22-15.53
+  $('s2p3').style.opacity=clamp((t-12.0)/.25);
+  $('s2bg3').style.transform=`scale(${1.04+0.05*clamp((t-12)/4)})`;
+  reveal(W.s2c,t,12.2,0.17);
+  days.forEach((d,i)=>{const s=12.8+i*.14;const p=back((t-s)/.3);
     d.style.opacity=clamp((t-s)/.15);d.style.transform=`scale(${.5+.5*p})`;
     const on=t>s+.2;d.firstChild.style.background=on?'#FFD43B':'rgba(255,255,255,.15)';
     d.style.background=on?'rgba(255,212,59,.22)':'rgba(42,11,92,.7)';});
-  reveal(W.s2d,t,10.7,0.09);
-  // S3 12-20
-  scene('s3',t,12,20.1);
-  const pp=ease((t-12.1)/.4);$('s3pill').style.opacity=pp;$('s3pill').style.transform=`translateY(${(1-pp)*-30}px)`;
-  reveal(W.s3t,t,12.3,0.1);$('s3t').style.opacity=clamp((16.1-t)/.25);
-  const x2=clamp((t-16)/.3);$('s3bg2').style.opacity=x2;
-  $('s3bg1').style.transform=`scale(${1.03+0.06*clamp((t-12)/4.3)})`;
-  $('s3bg2').style.transform=`scale(${1.1-0.06*clamp((t-16)/4)})`;
-  pop($('k1'),t,13.6,-300);pop($('k2'),t,16.5,-300);pop($('k3'),t,17.8,-300);
-  // S4 20-25
-  scene('s4',t,20,25.5);
-  $('s4bg').style.transform=`scale(${1.04+0.06*clamp((t-20)/5)})`;$('s4bg').style.transformOrigin='40% 35%';
-  reveal(W.s4a,t,20.1,0.12);
-  reveal(W.s4b,t,21.0,0.07);
-  const cb=back((t-21.7)/.5);const pulse=t>22.3?1+0.04*Math.sin((t-22.3)*Math.PI*2.2):1;
-  $('cta').style.opacity=clamp((t-21.7)/.2);
+  reveal(W.s2d,t,13.9,0.2);
+  // S3 16-19.55 "Consultoria online, personalizada, no seu horário." 16.09-19.17
+  scene('s3',t,15.95,19.55);
+  const pp=ease((t-16.05)/.35);$('s3pill').style.opacity=pp;$('s3pill').style.transform=`translateY(${(1-pp)*-30}px)`;
+  reveal(W.s3t,t,17.9,0.2);
+  $('s3bg2').style.opacity=clamp((t-17.6)/.25);
+  $('s3bg1').style.transform=`scale(${1.03+0.06*clamp((t-16)/1.8)})`;
+  $('s3bg2').style.transform=`scale(${1.1-0.06*clamp((t-17.6)/2)})`;
+  pop($('k1'),t,16.5,-300);pop($('k2'),t,16.95,-300);pop($('k3'),t,17.4,-300);
+  // S4 19.5-25 "Quer saber como funciona?" 19.70-20.71 | "Toca no botão… e me chama no direct." 21.18-23.13
+  scene('s4',t,19.45,25.5);
+  $('s4bg').style.transform=`scale(${1.04+0.06*clamp((t-19.5)/5.5)})`;$('s4bg').style.transformOrigin='40% 35%';
+  reveal(W.s4a,t,19.65,0.2);
+  reveal(W.s4b,t,21.15,0.18);
+  const cb=back((t-21.2)/.5);const pulse=t>21.8?1+0.04*Math.sin((t-21.8)*Math.PI*2.2):1;
+  $('cta').style.opacity=clamp((t-21.2)/.2);
   $('cta').style.transform=`scale(${(.6+.4*cb)*pulse})`;
-  const r=((t-22.3)%1.2)/1.2; $('cta').style.boxShadow=t>22.3?`0 0 0 ${r*50}px rgba(255,212,59,${.5*(1-r)})`:'none';
+  const r=((t-21.8)%1.2)/1.2; $('cta').style.boxShadow=t>21.8?`0 0 0 ${r*50}px rgba(255,212,59,${.5*(1-r)})`:'none';
 };
 render(0);
 </script>
