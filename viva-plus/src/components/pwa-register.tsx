@@ -8,7 +8,7 @@ const SESSION_KEY="viva-install-guide-dismissed";
 const DONE_KEY="viva-install-done";
 // Telas onde o convite de instalar cobria o formulário e parecia que o site tinha travado
 // (cadastro/login, cadastro de personal e academia, funil de venda, termos): nelas ele não aparece.
-const NO_GUIDE=["/cadastro","/login","/recuperar-senha","/alterar-senha","/auth","/parceiros","/academias","/assinar","/aceite-termos","/boas-vindas","/diagnostico","/oferta-pro","/meu-diagnostico","/termos","/privacidade","/cookies","/reembolso","/conta-suspensa","/convite-personal"];
+const NO_GUIDE=["/personal","/meu-personal","/cadastro","/login","/recuperar-senha","/alterar-senha","/auth","/parceiros","/academias","/assinar","/aceite-termos","/boas-vindas","/diagnostico","/oferta-pro","/meu-diagnostico","/termos","/privacidade","/cookies","/reembolso","/conta-suspensa","/convite-personal"];
 const guideBlocked=(path:string)=>NO_GUIDE.some(p=>path===p||path.startsWith(p+"/")||path.startsWith(p+"-"));
 
 function safeGet(store:"local"|"session",key:string){try{return (store==="local"?localStorage:sessionStorage).getItem(key);}catch{return null;}}

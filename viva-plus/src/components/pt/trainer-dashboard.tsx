@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, CalendarClock, ChevronRight, ClipboardList, Dumbbell, LineChart, Link2, MessageSquareText, Plus, Search, Send, Sparkles, TrendingUp, UserPlus, Users, Video, Wallet, Gift } from "lucide-react";
+import { AlertTriangle, CalendarClock, Check, ChevronRight, ClipboardList, Dumbbell, LineChart, Link2, MessageSquareText, Plus, Search, Send, Sparkles, TrendingUp, UserPlus, Users, Video, Wallet, Gift } from "lucide-react";
 import { useRouter } from "next/navigation";
 import AccessRequests from "@/components/pt/access-requests";
 import StudentAvatar from "@/components/pt/student-avatar";
@@ -80,6 +80,7 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
     if (error) { setErr(error.message.includes("student_limit") ? "Sua turma está cheia: libere +10 alunos para ver o exemplo." : "Não consegui criar o exemplo agora. Tente de novo."); return; }
     router.push(`/personal/aluno/${(data as { student_id: string }).student_id}`);
   }
+  const closeAdd = useCallback(() => setAdding(false), []);
   if (!students) return <div className="pp-skeleton" aria-busy="true"><i /><i /><i /><span className="pp-muted">Carregando seus alunos…</span></div>;
 
   const today = todayISO();
@@ -253,12 +254,16 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
       <p>Cada pacote libera <b>mais 10 alunos ativos</b> por <b>{money(extraPrice)}/mês</b> (menos de R$ 2 por aluno). Pode assinar quantos pacotes precisar.</p>
       <CheckoutActions planId="personal_extra" interval="monthly" returnTo="/personal" successHref="/personal" successLabel="Voltar ao painel" />
     </Sheet>}
-    {adding && <Sheet title={created ? "Aluno adicionado" : "Adicionar aluno"} onClose={() => setAdding(false)}>
-      {created ? <div className="pp-stack sm">
-        <p>Agora mande o link de acesso para <b>{created.name}</b>. Ele cria a conta grátis na VIVA+ e pede acesso; quando você autorizar, ele vê os treinos que você montar.</p>
+    {adding && <Sheet full title={created ? "Aluno cadastrado" : "Novo aluno"} onClose={closeAdd}>
+      {created ? <div className="sf-done">
+        <span className="sf-done-ok"><Check size={34} strokeWidth={3} aria-hidden /></span>
+        <StudentAvatar name={created.name} path={created.photo_path} />
+        <h2>{created.name.split(" ")[0]} está cadastrado!</h2>
+        <p>Agora mande o acesso. O aluno cria a conta grátis na VIVA+, pede acesso e, quando você autorizar, vê no app os treinos que você montar.</p>
         <ShareLink url={inviteUrl(created.invite_code)} text={`Oi, ${created.name.split(" ")[0]}! Seus treinos agora ficam na VIVA+. Entre por este link:`} whatsapp={created.whatsapp} />
-        <Link className="pp-btn" href={`/personal/aluno/${created.id}?aba=treinos`}>Montar o treino agora</Link>
-      </div> : <StudentForm onSaved={s => { setStudents(l => [...(l ?? []), s].sort((a, b) => a.name.localeCompare(b.name))); setCreated(s); loadCap(); }} />}
+        <Link className="pp-btn big" href={`/personal/aluno/${created.id}?aba=treinos`}><Dumbbell size={20} />Montar o treino agora</Link>
+        <button type="button" className="pp-btn ghost" onClick={() => setCreated(null)}><UserPlus size={18} />Cadastrar outro aluno</button>
+      </div> : <StudentForm key="novo" onSaved={s => { setStudents(l => [...(l ?? []), s].sort((a, b) => a.name.localeCompare(b.name))); setCreated(s); loadCap(); }} />}
     </Sheet>}
   </div>;
 }
