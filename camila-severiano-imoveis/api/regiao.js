@@ -15,7 +15,7 @@ module.exports = async (req, res) => {
   const types = [...new Set(list.map((p) => p.type))];
   const minP = list.length ? Math.min(...list.map((p) => +p.price || Infinity)) : 0;
   const title = `Imóveis à venda em ${reg.name} - CE${list.length ? ` · ${list.length} opç${list.length === 1 ? 'ão' : 'ões'}` : ''} | Camila Severiano`;
-  const description = `${list.length ? `${list.length} imóve${list.length === 1 ? 'l' : 'is'} à venda em ${reg.name}` : `Imóveis em ${reg.name}`}, ${reg.city} - CE: ${types.length ? types.join(', ').toLowerCase() : 'casas, lotes e casas de praia'}${minP && isFinite(minP) ? ` a partir de ${S.brl(minP)}` : ''}. Atendimento personalizado com a corretora Camila Severiano.`;
+  const description = `${list.length ? `${list.length} imóve${list.length === 1 ? 'l' : 'is'} à venda em ${reg.name}` : `Imóveis em ${reg.name}`}${reg.city !== reg.name ? ', ' + reg.city : ''} - CE: ${types.length ? types.join(', ').toLowerCase() : 'casas, lotes e casas de praia'}${minP && isFinite(minP) ? ` a partir de ${S.brl(minP)}` : ''}. Atendimento personalizado com a corretora Camila Severiano.`;
 
   const itemList = { '@context': 'https://schema.org', '@type': 'ItemList', name: `Imóveis à venda em ${reg.name}`,
     itemListElement: list.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${base}/imovel/${encodeURIComponent(p.id)}`, name: p.title })) };
