@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
+import PartnerAnamnese from "@/components/partner-anamnese";
+import PartnerExercises from "@/components/partner-exercises";
 import { BadgeCheck, Camera, Check, CheckCircle2, Clock3, Copy, ExternalLink, Eye, MapPin, Plus, Trash2, X } from "lucide-react";
 
 type Mode = "online" | "presencial" | "domicilio";
@@ -28,7 +30,7 @@ export default function PartnerApply() {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [code, setCode] = useState<string | null>(null);
-  const [tab, setTab] = useState<"pagina" | "dados">("pagina");
+  const [tab, setTab] = useState<"pagina" | "anamnese" | "exercicios" | "dados">("pagina");
   const [origin, setOrigin] = useState("");
   useEffect(() => { setOrigin(window.location.origin); }, []);
 
@@ -45,10 +47,13 @@ export default function PartnerApply() {
   return <div className="pa-area">
     <StatusCard profile={profile} pageUrl={pageUrl} invite={invite} onPhoto={load} />
     <div className="pa-tabs" role="tablist" aria-label="Área do personal">
-      <button type="button" role="tab" aria-selected={tab === "pagina"} className={tab === "pagina" ? "on" : ""} onClick={() => setTab("pagina")}>Página de divulgação</button>
-      <button type="button" role="tab" aria-selected={tab === "dados"} className={tab === "dados" ? "on" : ""} onClick={() => setTab("dados")}>Meus dados</button>
+      {([["pagina", "Minha página"], ["anamnese", "Anamnese"], ["exercicios", "Exercícios"], ["dados", "Meus dados"]] as const).map(([id, label]) =>
+        <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? "on" : ""} onClick={() => setTab(id)}>{label}</button>)}
     </div>
-    {tab === "pagina" ? <PageEditor profile={profile} pageUrl={pageUrl} onSaved={load} /> : <DataForm profile={profile} onSaved={() => { load(); setTab("pagina"); }} />}
+    {tab === "pagina" && <PageEditor profile={profile} pageUrl={pageUrl} onSaved={load} />}
+    {tab === "anamnese" && <PartnerAnamnese approved={profile.status === "approved"} personalName={profile.display_name} />}
+    {tab === "exercicios" && <PartnerExercises />}
+    {tab === "dados" && <DataForm profile={profile} onSaved={() => { load(); setTab("pagina"); }} />}
   </div>;
 }
 
