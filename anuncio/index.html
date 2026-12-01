@@ -66,19 +66,21 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#12052e;font-fam
 </div>
 
 <!-- S3 prova -->
-<div class="scene" id="s3" style="background:radial-gradient(110% 70% at 80% 20%,#8a3df0 0%,#5a17c4 50%,#2a0b5c 100%)">
+<div class="scene" id="s3">
+  <div class="bg cv" id="s3bg1" style="background-image:url(cena6.jpg)"></div>
+  <div class="bg cv" id="s3bg2" style="background-image:url(cena7.jpg);opacity:0"></div>
+  <div class="shade" style="background:linear-gradient(180deg,#12052e 0%,rgba(18,5,46,.75) 20%,rgba(18,5,46,0) 34%,rgba(18,5,46,0) 52%,rgba(18,5,46,.85) 68%,#12052e 100%)"></div>
   <div class="logo">VIVA<b>+</b></div>
-  <div style="position:absolute;top:230px;left:80px" id="s3pill"><span class="pill">CONSULTORIA ONLINE PERSONALIZADA</span></div>
-  <div class="t" id="s3t" style="top:340px;font-size:84px"></div>
-  <div class="phone" id="phone" style="top:640px"><img src="app.png"></div>
-  <div class="card" id="k1" style="top:760px;left:40px"><i>✓</i>Treino do zero</div>
-  <div class="card" id="k2" style="top:1060px;right:40px"><i>✓</i>Acompanhamento semanal</div>
-  <div class="card" id="k3" style="top:1360px;left:40px"><i>✓</i>Ajustes na sua evolução</div>
+  <div style="position:absolute;top:220px;left:80px" id="s3pill"><span class="pill">CONSULTORIA ONLINE PERSONALIZADA</span></div>
+  <div class="t" id="s3t" style="top:330px;font-size:84px"></div>
+  <div class="card" id="k1" style="top:1180px;left:80px"><i>✓</i>Treino feito do zero</div>
+  <div class="card" id="k2" style="top:1330px;left:80px"><i>✓</i>Acompanhamento semanal</div>
+  <div class="card" id="k3" style="top:1480px;left:80px"><i>✓</i>Ajustes na sua evolução</div>
 </div>
 
 <!-- S4 CTA -->
 <div class="scene" id="s4">
-  <div class="bg" id="s4bg" style="background-image:url(mulher.jpg)"></div>
+  <div class="bg cv" id="s4bg" style="background-image:url(cena8.jpg)"></div>
   <div class="shade" style="background:linear-gradient(180deg,rgba(18,5,46,.1) 0%,rgba(18,5,46,.3) 38%,rgba(18,5,46,.93) 58%,#12052e 100%)"></div>
   <div class="logo">VIVA<b>+</b></div>
   <div class="t" id="s4a" style="top:1080px;font-size:100px"></div>
@@ -158,13 +160,14 @@ window.render=function(t){
   // S3 12-20
   scene('s3',t,12,20.1);
   const pp=ease((t-12.1)/.4);$('s3pill').style.opacity=pp;$('s3pill').style.transform=`translateY(${(1-pp)*-30}px)`;
-  reveal(W.s3t,t,12.3,0.1);
-  const ph=ease((t-12.5)/.8);
-  $('phone').style.transform=`translateX(-50%) translateY(${(1-ph)*900 - clamp((t-13.3)/6.7)*120}px) rotate(${(1-ph)*8}deg)`;
-  pop($('k1'),t,14.2,-300);pop($('k2'),t,15.6,300);pop($('k3'),t,17.0,-300);
+  reveal(W.s3t,t,12.3,0.1);$('s3t').style.opacity=clamp((16.1-t)/.25);
+  const x2=clamp((t-16)/.3);$('s3bg2').style.opacity=x2;
+  $('s3bg1').style.transform=`scale(${1.03+0.06*clamp((t-12)/4.3)})`;
+  $('s3bg2').style.transform=`scale(${1.1-0.06*clamp((t-16)/4)})`;
+  pop($('k1'),t,13.6,-300);pop($('k2'),t,16.5,-300);pop($('k3'),t,17.8,-300);
   // S4 20-25
   scene('s4',t,20,25.5);
-  $('s4bg').style.transform=`scale(${1.04+0.06*clamp((t-20)/5)})`;$('s4bg').style.transformOrigin='75% 30%';
+  $('s4bg').style.transform=`scale(${1.04+0.06*clamp((t-20)/5)})`;$('s4bg').style.transformOrigin='40% 35%';
   reveal(W.s4a,t,20.1,0.12);
   reveal(W.s4b,t,21.0,0.07);
   const cb=back((t-21.7)/.5);const pulse=t>22.3?1+0.04*Math.sin((t-22.3)*Math.PI*2.2):1;
