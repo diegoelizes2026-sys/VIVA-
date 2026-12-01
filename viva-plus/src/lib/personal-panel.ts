@@ -1,3 +1,4 @@
+import { PUBLIC_SITE } from "@/lib/site";
 // Painel do Personal: tipos, datas, frequência e engajamento (usado pelo personal e pelo aluno).
 
 export type PtStudent = { id: string; trainer_id: string; student_id: string | null; name: string; whatsapp: string | null; email: string | null; goal: string | null; level: Level | null; monthly_fee_cents: number | null; due_day: number | null; notes: string | null; status: "active" | "inactive"; invite_code: string; linked_at: string | null; created_at: string; pending_student_id: string | null; requested_at: string | null; request_name: string | null; request_email: string | null; origin: "invite" | "link"; photo_path: string | null; is_demo?: boolean;
@@ -77,7 +78,7 @@ export function normalizeWhatsapp(v: string): string | null {
   const full = d.length === 10 || d.length === 11 ? "55" + d : d;
   return /^\d{12,13}$/.test(full) ? full : "invalid";
 }
-export const inviteUrl = (code: string) => (typeof window !== "undefined" ? window.location.origin : "https://www.vivamaiss.app.br") + "/convite-personal/" + code;
+export const inviteUrl = (code: string) => PUBLIC_SITE + "/convite-personal/" + code;
 
 /** Valor em reais digitado ("150", "150,50", "1.200,00") para centavos. */
 export function parseBrl(v: string): number | null {

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Check, Copy, Download, MoreHorizontal, Share, Smartphone } from "lucide-react";
 import { detectPlatform, inAppBrowser, isStandalone, type Platform } from "@/lib/pwa";
+import { PUBLIC_SITE } from "@/lib/site";
 
 type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 
@@ -25,7 +26,7 @@ export default function InstallAppCard({ path = "/meu-dia", title = "Instale o a
   }, []);
 
   if (!state || state.standalone || state.platform === "other") return null;
-  const url = location.origin + path;
+  const url = PUBLIC_SITE + path;
   async function copy() { try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { window.prompt("Copie o link:", url); } }
   async function install() { if (!prompt) return; await prompt.prompt(); const c = await prompt.userChoice; if (c.outcome === "accepted") setDone(true); setPrompt(null); }
   const browser = state.platform === "ios" ? "Safari" : "Chrome";

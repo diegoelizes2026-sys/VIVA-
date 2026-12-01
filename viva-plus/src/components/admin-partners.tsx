@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { PUBLIC_SITE } from "@/lib/site";
 
 const reais = (c: number) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const box: React.CSSProperties = { display: "grid", gap: 8, padding: 14, border: "1px solid #eadff7", borderRadius: 14, background: "#fbf8ff", marginTop: 12 };
@@ -36,7 +37,7 @@ export function AdminUserGrowthTools({ userId, name, onChanged }: { userId: stri
     const r = await fetch("/api/admin/partners", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user_id: userId, code, reward_brl: Number(reward.replace(",", ".")) || 0, monthly_limit_brl: limit.trim() ? Number(limit.replace(",", ".")) : null }) });
     const j = await r.json().catch(() => ({})); setBusy("");
     if (!r.ok) { setErr(j.error || "Não foi possível salvar."); return; }
-    setMsg(`Parceiro salvo! Link: ${location.origin}/cadastro?convite=${j.code}`); onChanged?.();
+    setMsg(`Parceiro salvo! Link: ${PUBLIC_SITE}/cadastro?convite=${j.code}`); onChanged?.();
   }
 
   return <>
@@ -146,7 +147,7 @@ export default function AdminPartners() {
       .catch(e => setErr(e instanceof Error ? e.message : "Erro ao carregar."));
   }, []);
   useEffect(() => { load(); }, [load]);
-  const copy = async (code: string) => { try { await navigator.clipboard.writeText(`${location.origin}/cadastro?convite=${code}`); setCopied(code); setTimeout(() => setCopied(""), 2000); } catch { /* sem permissão */ } };
+  const copy = async (code: string) => { try { await navigator.clipboard.writeText(`${PUBLIC_SITE}/cadastro?convite=${code}`); setCopied(code); setTimeout(() => setCopied(""), 2000); } catch { /* sem permissão */ } };
   return <section className="viva-admin-section">
     <div className="viva-admin-section-title"><div><h2>Parceiros e influenciadores</h2><p>Para criar um parceiro ou liberar o Pro, abra “Gerenciar” na conta da pessoa, em Usuários e acessos.</p></div><button className="viva-admin-save" onClick={load}>Atualizar</button></div>
     {err && <p role="alert" style={{ color: "#b42318" }}>{err}</p>}

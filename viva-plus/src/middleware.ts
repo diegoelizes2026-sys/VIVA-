@@ -3,6 +3,14 @@ import { NextResponse, type NextRequest } from "next/server";
 import { PRIVACY_VERSION, TERMS_VERSION } from "@/lib/legal";
 
 export async function middleware(request: NextRequest) {
+  // Endereço antigo da Vercel: as telas vão para o domínio oficial (www.vivamaiss.app.br).
+  // APIs (pagamento, webhooks, cron) e o retorno do login continuam respondendo aqui.
+  const host = (request.headers.get("host") || "").toLowerCase();
+  const path0 = request.nextUrl.pathname;
+  if (host === "viva-plus-fundacao-mvp-1.vercel.app" && request.method === "GET" && !path0.startsWith("/api/") && !path0.startsWith("/auth/") && !path0.startsWith("/_next/")) {
+    const target = new URL(request.nextUrl.pathname + request.nextUrl.search, "https://www.vivamaiss.app.br");
+    return NextResponse.redirect(target, 308);
+  }
   let response = NextResponse.next({ request });
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
