@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, X, AlertCircle, Copy, Share2, ChevronLeft, ChevronRight, CalendarCheck } from "lucide-react";
 import { WEEK_SHORT, todayISO, weekStrip, type DayState } from "@/lib/personal-panel";
 
@@ -51,10 +52,22 @@ export function ShareLink({ url, text, whatsapp }: { url: string; text: string; 
   </div>;
 }
 
-/** Folha (bottom sheet no celular, janela no computador). */
-export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  return <div className="pp-sheet-layer" role="dialog" aria-modal="true" aria-label={title}>
+/**
+ * Folha (bottom sheet no celular, janela no computador). Abre por cima de tudo (fora da área que rola),
+ * para o teclado do celular não esconder os botões. Com `full`, ocupa a tela inteira no celular (tela de app).
+ */
+export function Sheet({ title, onClose, children, full = false }: { title: string; onClose: () => void; children: React.ReactNode; full?: boolean }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    document.documentElement.classList.add("pp-sheet-open");
+    return () => { window.removeEventListener("keydown", onKey); document.documentElement.classList.remove("pp-sheet-open"); };
+  }, [onClose]);
+  const layer = <div className={"pp-sheet-layer" + (full ? " full" : "")} role="dialog" aria-modal="true" aria-label={title}>
     <button type="button" className="pp-sheet-backdrop" aria-label="Fechar" onClick={onClose} />
-    <section className="pp-sheet"><header><h3>{title}</h3><button type="button" onClick={onClose} aria-label="Fechar"><X size={20} /></button></header>{children}</section>
+    <section className="pp-sheet"><header><button type="button" className="pp-sheet-x" onClick={onClose} aria-label="Fechar"><X size={20} /></button><h3>{title}</h3><span className="pp-sheet-gap" /></header>{children}</section>
   </div>;
+  return mounted ? createPortal(layer, document.body) : null;
 }

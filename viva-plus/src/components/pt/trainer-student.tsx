@@ -58,7 +58,7 @@ export default function TrainerStudent({ id, initialTab }: { id: string; initial
     <nav className="pp-tabs" role="tablist">
       {([["inicio", "Início"], ["treinos", "Treinos"], ["avaliacoes", "Avaliações"], ["financeiro", "Financeiro"], ["opcoes", "Opções"]] as [Tab, string][]).map(([t, l]) => <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? "sel" : ""} onClick={() => setTab(t)}>{l}</button>)}
     </nav>
-    {tab === "inicio" && <Overview student={student} checkins={checkins} setCheckins={setCheckins} onTab={setTab} onNotes={notes => update({ notes })} />}
+    {tab === "inicio" && <Overview student={student} checkins={checkins} setCheckins={setCheckins} onTab={setTab} onNotes={notes => update({ notes })} onEdit={() => setEditing(true)} />}
     {tab === "treinos" && <RoutineEditor student={student} />}
     {tab === "avaliacoes" && <><Assessments linkId={student.id} editable /><LoadProgress linkId={student.id} forStudent={false} /></>}
     {tab === "financeiro" && <Finance student={student} />}
@@ -78,11 +78,11 @@ export default function TrainerStudent({ id, initialTab }: { id: string; initial
         <button type="button" className="pp-text-danger" onClick={remove}><Trash2 size={16} />Excluir aluno</button>
       </section>
     </div>}
-    {editing && <Sheet title="Editar aluno" onClose={() => setEditing(false)}><StudentForm student={student} onSaved={x => { setS(x); setEditing(false); }} /></Sheet>}
+    {editing && <Sheet full title="Editar aluno" onClose={() => setEditing(false)}><StudentForm student={student} onSaved={x => { setS(x); setEditing(false); }} /></Sheet>}
   </div>;
 }
 
-function Overview({ student, checkins, setCheckins, onTab, onNotes }: { student: PtStudent; checkins: PtFeedback[]; setCheckins: (f: (l: PtFeedback[]) => PtFeedback[]) => void; onTab: (t: Tab) => void; onNotes: (n: string | null) => Promise<boolean> }) {
+function Overview({ student, checkins, setCheckins, onTab, onNotes, onEdit }: { student: PtStudent; checkins: PtFeedback[]; setCheckins: (f: (l: PtFeedback[]) => PtFeedback[]) => void; onTab: (t: Tab) => void; onNotes: (n: string | null) => Promise<boolean>; onEdit: () => void }) {
   const sb = useMemo(() => createClient(), []);
   const days = useMemo(() => new Set(checkins.map(c => c.done_on)), [checkins]);
   const e = engagement(checkins);
@@ -115,6 +115,7 @@ function Overview({ student, checkins, setCheckins, onTab, onNotes }: { student:
       <button type="button" onClick={() => onTab("financeiro")}><Wallet size={20} aria-hidden />Financeiro</button>
       <button type="button" onClick={() => onTab("opcoes")}><UserRound size={20} aria-hidden />Opções</button>
     </section>
+    <StudentProfile student={student} onEdit={onEdit} />
     <section className="pp-card">
       <h2>Frequência de treinos</h2>
       <WeekStrip days={days} />
@@ -214,4 +215,21 @@ function PaymentForm({ student, onClose, onSaved }: { student: PtStudent; onClos
       <button className="pp-btn" disabled={busy}>{busy ? "Salvando…" : "Salvar cobrança"}</button>
     </form>
   </Sheet>;
+}
+
+/** Ficha do aluno: dados do cadastro e anamnese (restrições em destaque). */
+function StudentProfile({ student: s, onEdit }: { student: PtStudent; onEdit: () => void }) {
+  const years = s.birth_date ? (() => { const b = new Date(s.birth_date + "T12:00:00"), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return a; })() : null;
+  const items: [string, string][] = [
+    ["Idade", years != null ? `${years} anos` : "—"], ["Sexo", s.sex ? s.sex[0].toUpperCase() + s.sex.slice(1) : "—"],
+    ["Altura", s.height_cm ? `${(s.height_cm / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2 })} m` : "—"], ["Treinos/semana", s.weekly_days ? `${s.weekly_days}x` : "—"],
+    ["Objetivo", s.goal || "—"], ["Desde", s.start_on ? new Date(s.start_on + "T12:00:00").toLocaleDateString("pt-BR") : "—"],
+  ];
+  const empty = !s.birth_date && !s.sex && !s.height_cm && !s.weekly_days && !s.health_notes && !s.start_on;
+  return <section className="pp-card pp-profile">
+    <div className="pp-card-head"><h2>Ficha do aluno</h2><button type="button" className="pp-link" onClick={onEdit}>{empty ? "Completar" : "Editar"}</button></div>
+    <dl className="pp-profile-grid">{items.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    {s.health_notes ? <div className="pp-health"><b>Atenção: restrições e saúde</b><p>{s.health_notes}</p></div>
+      : <p className="pp-muted">{empty ? "Complete a ficha (idade, altura, frequência e restrições) para montar treinos mais seguros." : "Nenhuma restrição de saúde informada."}</p>}
+  </section>;
 }
