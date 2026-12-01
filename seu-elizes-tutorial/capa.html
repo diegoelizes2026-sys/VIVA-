@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Capa Agende pelo App</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--or:#FF6A00;--cream:#EDE6DA;--mut:#8f887e;--bg:#0a0a0a}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;background:var(--bg);color:var(--cream);font-family:Montserrat,sans-serif;position:relative;overflow:hidden}
+.glow{position:absolute;inset:0;background:radial-gradient(700px 520px at 50% 47%,rgba(255,106,0,.13),transparent 70%),radial-gradient(1200px 900px at 50% 50%,transparent 55%,#000 100%)}
+.grain{position:absolute;inset:0;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>")}
+.frame{position:absolute;inset:64px;border:1.5px solid rgba(255,106,0,.45)}
+.frame:after{content:"";position:absolute;inset:14px;border:1px solid rgba(237,230,218,.12)}
+.c{position:absolute;left:0;right:0;text-align:center}
+.est{top:170px;font-size:24px;letter-spacing:12px;color:var(--mut);font-weight:500}
+.logo{top:360px}
+.logo img{width:300px;height:300px;border-radius:64px;box-shadow:0 30px 80px rgba(0,0,0,.8),0 0 0 1px rgba(255,106,0,.35)}
+.orn{display:flex;align-items:center;justify-content:center;gap:22px;color:var(--or)}
+.orn i{display:block;width:150px;height:1.5px;background:linear-gradient(90deg,transparent,var(--or))}
+.orn i:last-child{transform:scaleX(-1)}
+.o1{top:735px}
+h1{top:790px;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:150px;line-height:1.08;letter-spacing:-1px}
+h1 em{color:var(--or);font-style:italic;font-weight:600}
+.sub{top:1170px;font-size:30px;letter-spacing:9px;text-transform:uppercase;font-weight:500;color:var(--cream)}
+.sub b{color:var(--or);font-weight:600}
+.o2{top:1250px}
+.feat{top:1320px;display:flex;justify-content:center;gap:56px;font-size:23px;letter-spacing:4px;color:var(--mut);text-transform:uppercase}
+.feat span:before{content:"◆";color:var(--or);font-size:13px;margin-right:14px;vertical-align:3px}
+.cta{top:1470px}
+.cta span{display:inline-block;border:1.5px solid var(--or);color:var(--cream);padding:26px 64px;font-size:26px;letter-spacing:10px;font-weight:600;text-transform:uppercase}
+.foot{bottom:150px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:36px;color:var(--mut)}
+</style></head><body>
+<div class="glow"></div><div class="grain"></div><div class="frame"></div>
+<div class="c est">BARBERSHOP · PRIME</div>
+<div class="c logo"><img src="logo.png" alt="Seu Elizes Barbershop Prime"></div>
+<div class="c orn o1"><i></i>
+  <svg width="46" height="22" viewBox="0 0 46 22" fill="#FF6A00"><path d="M23 9c-3-6-9-8-14-6-4 2-6 6-9 4 1 6 7 9 13 8 4-1 7-3 10-6 3 3 6 5 10 6 6 1 12-2 13-8-3 2-5-2-9-4-5-2-11 0-14 6z"/></svg>
+<i></i></div>
+<h1 class="c">Agende<br>pelo <em>App</em></h1>
+<div class="c sub">Seu horário, <b>sem espera</b></div>
+<div class="c orn o2"><i></i><svg width="10" height="10"><rect x="1" y="1" width="8" height="8" transform="rotate(45 5 5)" fill="#FF6A00"/></svg><i></i></div>
+<div class="c feat"><span>Serviço</span><span>Dia</span><span>Horário</span></div>
+<div class="c cta"><span>Baixe agora</span></div>
+<div class="c foot">Seu Elizes Barbershop</div>
+</body></html>
