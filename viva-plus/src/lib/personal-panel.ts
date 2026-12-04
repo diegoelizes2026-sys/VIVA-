@@ -5,7 +5,7 @@ export type PtStudent = { id: string; trainer_id: string; student_id: string | n
   sex?: "feminino" | "masculino" | "outro" | null; birth_date?: string | null; height_cm?: number | null; weekly_days?: number | null; health_notes?: string | null; start_on?: string | null; experimental_until?: string | null };
 export type Level = "iniciante" | "intermediario" | "avancado";
 export type PtRoutine = { id: string; student_link_id: string; name: string; goal: string | null; level: Level | null; starts_on: string | null; ends_on: string | null; archived: boolean; position: number; created_at: string };
-export type PtWorkout = { id: string; routine_id: string; name: string; notes: string | null; position: number };
+export type PtWorkout = { id: string; routine_id: string; name: string; notes: string | null; position: number; weekdays?: number[] | null };
 export type PtExercise = { id: string; workout_id: string; name: string; muscle: string | null; sets_reps: string | null; load: string | null; rest_seconds: number | null; notes: string | null; position: number };
 export type PtCheckin = { id: string; student_link_id: string; workout_id: string | null; workout_name: string | null; done_on: string; source: "aluno" | "personal" };
 export type PtPayment = { id: string; student_link_id: string; description: string | null; amount_cents: number; due_on: string; paid_on: string | null };
@@ -157,3 +157,7 @@ export function followTime(s: Pick<PtStudent, "start_on" | "created_at">, today 
   const y = Math.floor(months / 12), m = months % 12;
   return `${y} ${y === 1 ? "ano" : "anos"}${m ? ` e ${m} ${m === 1 ? "mês" : "meses"}` : ""} de acompanhamento`;
 }
+
+// Etapa 3 — dias da semana de cada treino (1 = segunda ... 7 = domingo).
+export const WEEKDAYS = [[1, "S", "Segunda"], [2, "T", "Terça"], [3, "Q", "Quarta"], [4, "Q", "Quinta"], [5, "S", "Sexta"], [6, "S", "Sábado"], [7, "D", "Domingo"]] as const;
+export const weekdaysLabel = (d?: number[] | null) => (d?.length ? [...d].sort().map(n => WEEKDAYS[n - 1][2].slice(0, 3)).join(", ") : "");

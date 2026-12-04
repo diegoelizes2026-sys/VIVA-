@@ -3020,3 +3020,19 @@ html:has(.an-page),body:has(.an-page){background:#F7F5FB}
 .sf-clear{justify-self:start;border:0;background:none;padding:0;cursor:pointer}
 .pp-sit{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:99px;font-style:normal;font-size:11px;font-weight:850;vertical-align:1px}.pp-sit.bad{background:#fee2e2;color:#b91c1c}.pp-sit.warn{background:#fef3c7;color:#a16207}
 @media(max-width:480px){.pp-files li{flex-wrap:wrap}.pp-files-name{flex-basis:calc(100% - 56px)}.pp-files-name b{white-space:normal;overflow-wrap:anywhere}.pp-files-btns{width:100%;justify-content:flex-end}}
+
+/* Etapa 3 — Montagem de treinos: dias da semana, histórico, biblioteca própria, imagens */
+.pp-days{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pp-days-label{font-size:12.5px;font-weight:850;color:#4a3b5a;margin-right:2px}
+.pp-days button{width:34px;height:34px;border:1.5px solid var(--pp-line);border-radius:50%;background:#fff;color:#5b4d6c;font-size:13px;font-weight:900;cursor:pointer}
+.pp-days button.on{border-color:var(--pp);background:var(--pp);color:#fff}
+.pp-days small{flex-basis:100%;font-size:12.5px}
+.pp-history{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.pp-history li{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--pp-line);border-radius:14px;background:#fcfaff}
+.pp-history time{font-size:11.5px;font-weight:800;color:var(--pp-muted)}
+.pp-history b{font-size:14px}.pp-history span{font-size:13px;color:#3d3449;overflow-wrap:anywhere}
+.pp-mine{margin-left:6px;vertical-align:1px}
+.pp-media-img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;background:#f6f2fb;border-radius:16px}
+.pp-today{margin-left:6px;padding:1px 7px;border-radius:99px;background:#FFD43B;color:#3b2a00;font-size:10.5px;font-style:normal;font-weight:900}
+.pp-tabs-scroll button.sel .pp-today{background:#fff;color:var(--pp)}
+.pp-days-info{margin:0;font-size:13px;font-weight:700;color:var(--pp-muted)}

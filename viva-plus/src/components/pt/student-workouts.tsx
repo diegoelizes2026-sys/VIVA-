@@ -6,6 +6,7 @@ import { Bot, Camera, Check, ChevronRight, ClipboardList, Dumbbell, MessageSquar
 import { createClient } from "@/lib/supabase/client";
 import { addDays, engagement, fmtDate, num, restLabel, todayISO, videoKey, waLink, type PtExercise, type PtFeedback, type PtLoadLog, type PtRoutine, type PtVideo, type PtWorkout } from "@/lib/personal-panel";
 import { VideoToggle } from "@/components/pt/pt-video";
+import { weekdaysLabel } from "@/lib/personal-panel";
 import { FeedbackForm, FeedbackItem } from "@/components/pt/feedback";
 import Assessments from "@/components/pt/assessments";
 import LoadProgress from "@/components/pt/load-progress";
@@ -104,7 +105,10 @@ function LinkWorkouts({ linkId, section: fixed }: { linkId: string; section?: St
       const own = w.filter(x => x.routine_id === first);
       const lastDone = ((cs ?? []) as PtFeedback[]).find(c => own.some(o => o.id === c.workout_id));
       const idx = lastDone ? own.findIndex(o => o.id === lastDone.workout_id) : -1;
-      setWid(own[(idx + 1) % Math.max(own.length, 1)]?.id ?? own[0]?.id ?? null);
+      // Se o personal definiu os dias da semana, abre no treino de hoje.
+      const dow = ((new Date(today + "T12:00:00").getDay() + 6) % 7) + 1;
+      const forToday = own.find(o => (o.weekdays ?? []).includes(dow));
+      setWid(forToday?.id ?? own[(idx + 1) % Math.max(own.length, 1)]?.id ?? own[0]?.id ?? null);
     })();
   }, [sb, linkId, today]);
 
@@ -151,6 +155,7 @@ function LinkWorkouts({ linkId, section: fixed }: { linkId: string; section?: St
   const routine = routines.find(r => r.id === rid) ?? routines[0];
   const own = workouts.filter(w => w.routine_id === routine.id);
   const w = own.find(x => x.id === wid) ?? own[0];
+  const todayDow = ((new Date(today + "T12:00:00").getDay() + 6) % 7) + 1;
   const wex = w ? exercises.filter(x => x.workout_id === w.id).sort((a, b) => a.position - b.position) : [];
   const doneToday = w ? checkins.some(c => c.workout_id === w.id && c.done_on === today) : false;
 
@@ -174,8 +179,9 @@ function LinkWorkouts({ linkId, section: fixed }: { linkId: string; section?: St
       {routines.length > 1 && <div className="pp-chips">{routines.map(r => <button type="button" key={r.id} className={r.id === routine.id ? "sel" : ""} onClick={() => { setRid(r.id); setWid(null); setSession(null); }}>{r.name}</button>)}</div>}
       <h2>{routine.name}</h2>
       {(routine.goal || routine.ends_on) && <p className="pp-muted">{[routine.goal, routine.ends_on && `válido até ${fmtDate(routine.ends_on)}`].filter(Boolean).join(" · ")}</p>}
-      <div className="pp-tabs-scroll" role="tablist">{own.map(x => <button type="button" role="tab" key={x.id} aria-selected={x.id === w?.id} className={x.id === w?.id ? "sel" : ""} onClick={() => { setWid(x.id); setSession(null); }}>{x.name}{checkins.some(c => c.workout_id === x.id && c.done_on === today) && <Check size={14} aria-label="feito hoje" />}</button>)}</div>
+      <div className="pp-tabs-scroll" role="tablist">{own.map(x => <button type="button" role="tab" key={x.id} aria-selected={x.id === w?.id} className={x.id === w?.id ? "sel" : ""} onClick={() => { setWid(x.id); setSession(null); }}>{x.name}{(x.weekdays ?? []).includes(todayDow) && <em className="pp-today">hoje</em>}{checkins.some(c => c.workout_id === x.id && c.done_on === today) && <Check size={14} aria-label="feito hoje" />}</button>)}</div>
     </section>
+    {w?.weekdays?.length ? <p className="pp-days-info">{w.name}: {weekdaysLabel(w.weekdays)}</p> : null}
     {msg && <p className="pp-ok" role="status"><Trophy size={18} aria-hidden />{msg}</p>}
     {!w ? <p className="pp-muted">Este treino ainda não tem exercícios.</p> : <>
       {!session ? <button type="button" className="pp-btn big" onClick={() => { setSession(new Set()); setMsg(""); }} disabled={!wex.length}><Play size={20} />{doneToday ? "Fazer de novo" : "Iniciar treino"}</button>

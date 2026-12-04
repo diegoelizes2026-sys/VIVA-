@@ -4,13 +4,22 @@ import { Link2, PlayCircle, Trash2, Video, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { VIDEO_MAX_MB, videoKey, youtubeEmbed, type PtVideo } from "@/lib/personal-panel";
 
-/** Mostra o vídeo do exercício: arquivo enviado pelo personal ou link do YouTube. */
+const IMG = /\.(jpe?g|png|webp|gif)(\?.*)?$/i;
+const IMG_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+/** A demonstração do exercício é foto ou GIF (e não vídeo)? */
+export const isImageMedia = (v: PtVideo) => IMG.test(v.storage_path ?? "") || IMG.test(v.external_url ?? "");
+
+/** Mostra a demonstração do exercício: vídeo, foto ou GIF enviado pelo personal, ou link do YouTube. */
 export function VideoPlayer({ video }: { video: PtVideo }) {
   const sb = useMemo(() => createClient(), []);
   if (video.storage_path) {
     const src = sb.storage.from("viva-pt-videos").getPublicUrl(video.storage_path).data.publicUrl;
+    // eslint-disable-next-line @next/next/no-img-element
+    if (isImageMedia(video)) return <img className="pp-video pp-media-img" src={src} alt={`Demonstração: ${video.title}`} loading="lazy" />;
     return <video className="pp-video" src={src} controls playsInline preload="metadata" />;
   }
+  // eslint-disable-next-line @next/next/no-img-element
+  if (video.external_url && isImageMedia(video)) return <img className="pp-video pp-media-img" src={video.external_url} alt={`Demonstração: ${video.title}`} loading="lazy" />;
   const embed = video.external_url ? youtubeEmbed(video.external_url) : null;
   if (embed) return <iframe className="pp-video" src={embed} title={video.title} allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />;
   return video.external_url ? <a className="pp-btn ghost sm" href={video.external_url} target="_blank" rel="noopener noreferrer"><Link2 size={16} />Abrir vídeo</a> : null;
@@ -20,7 +29,7 @@ export function VideoPlayer({ video }: { video: PtVideo }) {
 export function VideoToggle({ video }: { video: PtVideo }) {
   const [open, setOpen] = useState(false);
   return <div className="pp-video-wrap">
-    <button type="button" className={"pp-btn sm " + (open ? "ghost" : "video")} onClick={() => setOpen(o => !o)}>{open ? <><X size={16} />Fechar vídeo</> : <><PlayCircle size={16} />Ver vídeo</>}</button>
+    <button type="button" className={"pp-btn sm " + (open ? "ghost" : "video")} onClick={() => setOpen(o => !o)}>{open ? <><X size={16} />{isImageMedia(video) ? "Fechar imagem" : "Fechar vídeo"}</> : <><PlayCircle size={16} />{isImageMedia(video) ? "Ver imagem" : "Ver vídeo"}</>}</button>
     {open && <VideoPlayer video={video} />}
   </div>;
 }
@@ -40,9 +49,11 @@ export function ExerciseVideo({ name, video, onChange }: { name: string; video: 
   }
   async function upload(file: File | undefined) {
     if (!file) return; setErr("");
-    if (!file.type.startsWith("video/")) { setErr("Escolha um arquivo de vídeo."); return; }
+    const image = IMG_TYPES.includes(file.type);
+    if (!file.type.startsWith("video/") && !image) { setErr("Escolha um vídeo, uma foto (JPG, PNG, WebP) ou um GIF."); return; }
+    if (image && file.size > 8 * 1024 * 1024) { setErr("A foto ou o GIF pode ter até 8 MB."); return; }
     if (file.size > VIDEO_MAX_MB * 1024 * 1024) { setErr(`O vídeo passou de ${VIDEO_MAX_MB} MB. Grave um trecho mais curto (até uns 30 segundos) ou em qualidade 720p.`); return; }
-    setBusy("Enviando vídeo… não feche a tela");
+    setBusy(image ? "Enviando imagem…" : "Enviando vídeo… não feche a tela");
     const { data: { user } } = await sb.auth.getUser();
     const ext = (file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "mp4";
     const path = `${user?.id}/${crypto.randomUUID()}.${ext}`;
@@ -58,7 +69,7 @@ export function ExerciseVideo({ name, video, onChange }: { name: string; video: 
     setBusy("Salvando…"); if (await save({ storage_path: null, external_url: u.slice(0, 500) })) { setLinking(false); setUrl(""); } setBusy("");
   }
   async function remove() {
-    if (!video || !confirm(`Remover o vídeo de "${name}"? Ele some para todos os alunos.`)) return;
+    if (!video || !confirm(`Remover a demonstração de "${name}"? Ela some para todos os alunos.`)) return;
     const { error } = await sb.from("viva_pt_videos").delete().eq("id", video.id);
     if (error) { setErr("Não consegui remover."); return; }
     if (video.storage_path) await sb.storage.from("viva-pt-videos").remove([video.storage_path]);
@@ -66,7 +77,7 @@ export function ExerciseVideo({ name, video, onChange }: { name: string; video: 
   }
 
   return <div className="pp-exvideo">
-    <input ref={input} type="file" accept="video/*" hidden onChange={e => upload(e.target.files?.[0])} />
+    <input ref={input} type="file" accept="video/*,image/jpeg,image/png,image/webp,image/gif" hidden onChange={e => upload(e.target.files?.[0])} />
     {busy ? <p className="pp-muted pp-busy">{busy}</p> : video ? <div className="pp-row-btns start">
       <VideoToggle video={video} />
       <button type="button" className="pp-btn ghost sm" onClick={() => input.current?.click()}><Video size={16} />Trocar</button>
@@ -76,7 +87,7 @@ export function ExerciseVideo({ name, video, onChange }: { name: string; video: 
       <button type="button" className="pp-btn sm" onClick={saveLink}>Salvar</button>
       <button type="button" className="pp-icon-btn" onClick={() => setLinking(false)} aria-label="Cancelar"><X size={16} /></button>
     </div> : <div className="pp-row-btns start">
-      <button type="button" className="pp-btn sm video" onClick={() => input.current?.click()}><Video size={16} />Gravar ou enviar vídeo</button>
+      <button type="button" className="pp-btn sm video" onClick={() => input.current?.click()}><Video size={16} />Vídeo, foto ou GIF</button>
       <button type="button" className="pp-btn ghost sm" onClick={() => setLinking(true)}><Link2 size={16} />Link</button>
     </div>}
     {err && <p className="pp-error" role="alert">{err}</p>}
