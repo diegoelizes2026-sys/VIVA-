@@ -25,10 +25,12 @@ export function PtBell() {
   const sb = useMemo(() => createClient(), []);
   const [count, setCount] = useState(0);
   useEffect(() => {
-    sb.from("viva_pt_checkins").select("id", { count: "exact", head: true }).not("feedback_at", "is", null).is("replied_at", null)
-      .then(({ count: c }) => setCount(c ?? 0));
+    Promise.all([
+      sb.from("viva_pt_checkins").select("id", { count: "exact", head: true }).not("feedback_at", "is", null).is("replied_at", null),
+      sb.rpc("viva_pt_unread"),
+    ]).then(([f, u]) => setCount((f.count ?? 0) + (Array.isArray(u.data) ? (u.data as { unread: number }[]).reduce((t, x) => t + Number(x.unread), 0) : 0)));
   }, [sb]);
-  return <Link href="/personal#pp-feedbacks" className="pp-top-icon" aria-label={count ? `${count} feedback${count > 1 ? "s" : ""} sem resposta` : "Avisos"}>
+  return <Link href="/personal#pp-avisos" className="pp-top-icon" aria-label={count ? `${count} ${count > 1 ? "avisos novos" : "aviso novo"}: feedbacks e mensagens` : "Avisos"}>
     <Bell size={21} />{count > 0 && <i className="pp-dot" aria-hidden />}
   </Link>;
 }

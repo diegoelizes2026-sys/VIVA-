@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, BookOpen, CalendarDays, Hand, CalendarClock, Check, MapPin, ChevronRight, ClipboardList, Dumbbell, LineChart, Link2, MessageSquareText, Plus, Search, Send, Sparkles, TrendingUp, UserPlus, Users, Video, Wallet, Gift } from "lucide-react";
+import { AlertTriangle, BookOpen, MessageCircle, CalendarDays, Hand, CalendarClock, Check, MapPin, ChevronRight, ClipboardList, Dumbbell, LineChart, Link2, MessageSquareText, Plus, Search, Send, Sparkles, TrendingUp, UserPlus, Users, Video, Wallet, Gift } from "lucide-react";
 import { useRouter } from "next/navigation";
 import AccessRequests from "@/components/pt/access-requests";
 import StudentAvatar from "@/components/pt/student-avatar";
@@ -33,6 +33,7 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
   const [adding, setAdding] = useState(false); const [created, setCreated] = useState<PtStudent | null>(null);
   const [err, setErr] = useState("");
   const [feedbacks, setFeedbacks] = useState<PtFeedback[]>([]);
+  const [unread, setUnread] = useState<{ link_id: string; unread: number; name: string }[]>([]);
   const [joinCode, setJoinCode] = useState<string | null>(null);
   const [refCode, setRefCode] = useState<string | null>(null);
   const [cap, setCap] = useState<{ used: number; limit: number } | null>(null);
@@ -49,6 +50,7 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
     // Personal sem endereço no mapa não aparece no Radar por distância: avisa no Início.
     supabase.auth.getUser().then(({ data: { user } }) => user && supabase.from("viva_partner_profiles").select("service_lat").eq("user_id", user.id).maybeSingle().then(({ data }) => setOnMap(data ? data.service_lat != null : null)));
     supabase.from("viva_plans").select("monthly_price_brl").eq("id", "personal_extra").maybeSingle().then(({ data }) => data && setExtraPrice(Number(data.monthly_price_brl)));
+    supabase.rpc("viva_pt_unread").then(({ data }) => setUnread(Array.isArray(data) ? (data as { link_id: string; unread: number; name: string }[]).map(x => ({ ...x, unread: Number(x.unread) })) : []));
     supabase.rpc("viva_pt_my_join_code").then(({ data }) => setJoinCode(typeof data === "string" ? data : null));
     fetch("/api/referral").then(r => (r.ok ? r.json() : null)).then(d => setRefCode(typeof d?.code === "string" ? d.code : null)).catch(() => null);
     Promise.all([
@@ -188,7 +190,7 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
           <b>Evolução dos seus alunos com mais inteligência!</b>
           <span className="pp-promo-list"><i><Check size={13} strokeWidth={3} aria-hidden /></i>Treinos personalizados</span>
           <span className="pp-promo-list"><i><Check size={13} strokeWidth={3} aria-hidden /></i>Acompanhamento em tempo real</span>
-          <span className="pp-promo-list"><i><Check size={13} strokeWidth={3} aria-hidden /></i>Mais retenção e <strong>resultados</strong></span>
+          <span className="pp-promo-list"><i><Check size={13} strokeWidth={3} aria-hidden /></i><span>Mais retenção e <strong>resultados</strong></span></span>
         </span>
         <svg className="pp-promo-art" viewBox="0 0 150 110" aria-hidden="true"><defs><linearGradient id="ppBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8b3de8" /><stop offset="1" stopColor="#6410C9" /></linearGradient></defs><rect x="6" y="84" width="24" height="20" rx="4" fill="#c9a8f5" /><rect x="38" y="68" width="24" height="36" rx="4" fill="#b48af0" /><rect x="70" y="50" width="24" height="54" rx="4" fill="#9b62ea" /><rect x="102" y="28" width="26" height="76" rx="4" fill="url(#ppBar)" /><path d="M8 70 C40 62 72 50 112 16" fill="none" stroke="#6410C9" strokeWidth="6" strokeLinecap="round" /><path d="M100 10 L122 8 L116 30 Z" fill="#6410C9" /></svg>
       </button>
@@ -209,6 +211,15 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
         </ol>
         <button type="button" className="pp-btn ai" onClick={openDemo} disabled={demoBusy}><Sparkles size={18} />{demoBusy ? "Preparando o exemplo…" : students.some(s => s.is_demo) ? "Abrir a aluna de exemplo" : "Ver funcionando com uma aluna de exemplo"}</button>
         <small className="pp-muted">A aluna de exemplo é fictícia (sem conta) e você pode excluir quando quiser.</small>
+      </section>}
+
+      <span id="pp-avisos" className="pp-anchor" />
+      {unread.length > 0 && <section className="pp-card">
+        <div className="pp-card-head"><h2><MessageCircle size={18} aria-hidden /> Mensagens novas</h2><em className="pp-badge warn">{unread.reduce((t, x) => t + x.unread, 0)}</em></div>
+        <ul className="pp-students">{unread.map(u => <li key={u.link_id}><Link href={`/personal/aluno/${u.link_id}?aba=mensagens`}>
+          <StudentAvatar name={u.name} path={students.find(s => s.id === u.link_id)?.photo_path ?? null} />
+          <span className="pp-st-main"><b>{u.name}</b><small>{u.unread === 1 ? "1 mensagem nova" : `${u.unread} mensagens novas`}</small></span>
+          <ChevronRight size={18} aria-hidden /></Link></li>)}</ul>
       </section>}
 
       {feedbacks.length > 0 && <section className="pp-card" id="pp-feedbacks">

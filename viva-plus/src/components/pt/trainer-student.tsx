@@ -8,6 +8,7 @@ import { addDays, agoLabel, brlCents, engagement, fmtDate, followTime, inviteUrl
 import Assessments from "@/components/pt/assessments";
 import StudentAnamnese from "@/components/pt/student-anamnese";
 import StudentFiles from "@/components/pt/student-files";
+import PtChat from "@/components/pt/pt-chat";
 import LoadProgress from "@/components/pt/load-progress";
 import AccessRequests from "@/components/pt/access-requests";
 import StudentAvatar from "@/components/pt/student-avatar";
@@ -17,8 +18,8 @@ import StudentForm from "@/components/pt/student-form";
 import { MonthCalendar, ShareLink, Sheet, WeekStrip } from "@/components/pt/pt-ui";
 import WhatsAppIcon from "@/components/whatsapp-icon";
 
-type Tab = "inicio" | "treinos" | "avaliacoes" | "anamnese" | "financeiro" | "documentos" | "opcoes";
-const TABS: [Tab, string][] = [["inicio", "Início"], ["treinos", "Treinos"], ["avaliacoes", "Avaliações"], ["anamnese", "Anamnese"], ["financeiro", "Financeiro"], ["documentos", "Documentos"], ["opcoes", "Opções"]];
+type Tab = "inicio" | "mensagens" | "treinos" | "avaliacoes" | "anamnese" | "financeiro" | "documentos" | "opcoes";
+const TABS: [Tab, string][] = [["inicio", "Início"], ["mensagens", "Mensagens"], ["treinos", "Treinos"], ["avaliacoes", "Avaliações"], ["anamnese", "Anamnese"], ["financeiro", "Financeiro"], ["documentos", "Documentos"], ["opcoes", "Opções"]];
 
 /** Ficha do aluno no Painel do Personal. */
 export default function TrainerStudent({ id, initialTab }: { id: string; initialTab?: string }) {
@@ -69,6 +70,7 @@ export default function TrainerStudent({ id, initialTab }: { id: string; initial
       {TABS.map(([t, l]) => <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? "sel" : ""} onClick={() => setTab(t)}>{l}</button>)}
     </nav>
     {tab === "inicio" && <Overview student={student} checkins={checkins} setCheckins={setCheckins} onTab={setTab} onNotes={notes => update({ notes })} onEdit={() => setEditing(true)} />}
+    {tab === "mensagens" && (student.student_id ? <PtChat linkId={student.id} as="trainer" otherName={student.name} /> : <section className="pp-card"><h2>Mensagens</h2><p className="pp-muted">{student.name.split(" ")[0]} ainda não entrou no app pelo seu link. Quando entrar, vocês conversam por aqui e ele recebe aviso no celular.</p></section>)}
     {tab === "treinos" && <RoutineEditor student={student} />}
     {tab === "avaliacoes" && <><Assessments linkId={student.id} editable /><LoadProgress linkId={student.id} forStudent={false} /></>}
     {tab === "anamnese" && <StudentAnamnese student={student} />}
