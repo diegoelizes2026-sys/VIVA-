@@ -19,9 +19,30 @@ const MP_MSG: Record<string, [string, boolean]> = {
   erro: ["Não consegui conectar ao Mercado Pago. Tente de novo.", false],
 };
 
+type FeeInfo = { current_bps: number; next_bps: number | null; next_at: string | null };
+const pct = (bps: number) => (bps / 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%";
+const dayBR = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Fortaleza" });
+
+/** Texto da taxa da VIVA+: a de hoje e, se houver, a mudança programada. */
+export function feeText(f: FeeInfo | null | undefined) {
+  if (!f) return "Valem as tarifas do Mercado Pago.";
+  const now = f.current_bps > 0 ? `A VIVA+ fica com ${pct(f.current_bps)} de cada mensalidade paga pelo app, além das tarifas do Mercado Pago.` : "Hoje a VIVA+ não cobra taxa; valem só as tarifas do Mercado Pago.";
+  const next = f.next_at && f.next_bps != null && f.next_bps !== f.current_bps
+    ? ` A partir de ${dayBR(f.next_at)}, a taxa da VIVA+ passa a ser ${pct(f.next_bps)} de cada mensalidade paga pelo app.` : "";
+  return now + next + " Pagamentos marcados com “Recebi” não têm taxa.";
+}
+
+/** Versão curta, para a lista de vantagens. */
+function feeShort(f: FeeInfo | null | undefined) {
+  if (!f) return "Valem as tarifas do Mercado Pago";
+  const next = f.next_at && f.next_bps != null && f.next_bps !== f.current_bps;
+  if (next) return `Taxa da VIVA+: ${pct(f.current_bps)} até ${dayBR(f.next_at!)}; depois, ${pct(f.next_bps!)} por mensalidade paga pelo app (mais as tarifas do Mercado Pago)`;
+  return f.current_bps > 0 ? `Taxa da VIVA+: ${pct(f.current_bps)} por mensalidade paga pelo app (mais as tarifas do Mercado Pago)` : "Sem taxa da VIVA+ (só as tarifas do Mercado Pago)";
+}
+
 /** Personal: conectar a conta Mercado Pago para receber as mensalidades pelo app. */
 export function MpConnectCard() {
-  const [st, setSt] = useState<{ configured: boolean; connected: boolean; status?: string; connected_at?: string; live_mode?: boolean } | null>(null);
+  const [st, setSt] = useState<{ configured: boolean; connected: boolean; status?: string; connected_at?: string; live_mode?: boolean; fee?: FeeInfo | null } | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<[string, boolean] | null>(null);
   useEffect(() => {
@@ -42,11 +63,11 @@ export function MpConnectCard() {
     {note && <p className={note[1] ? "pp-ok" : "pp-note"} role="status">{note[0]}</p>}
     {st.connected ? <>
       <p className="pp-muted">Seus alunos pagam a mensalidade por <b>Pix ou cartão</b> na área deles. O dinheiro cai direto na sua conta Mercado Pago e a mensalidade fica paga sozinha quando o pagamento é confirmado.</p>
-      <p className="pp-mp-meta"><ShieldCheck size={16} aria-hidden /> Conectado desde {fmtDate(st.connected_at?.slice(0, 10) ?? null)}{st.live_mode === false ? " · modo de teste" : ""}. A VIVA+ não cobra taxa; valem só as tarifas do Mercado Pago.</p>
+      <p className="pp-mp-meta"><ShieldCheck size={16} aria-hidden /> Conectado desde {fmtDate(st.connected_at?.slice(0, 10) ?? null)}{st.live_mode === false ? " · modo de teste" : ""}. {feeText(st.fee)}</p>
       <button type="button" className="pp-text-danger" onClick={disconnect} disabled={busy}><Unplug size={16} aria-hidden />Desconectar</button>
     </> : <>
       <p className="pp-muted">{st.status === "expired" ? "A autorização do Mercado Pago expirou. Conecte de novo para seus alunos continuarem pagando pelo app." : "Conecte sua conta Mercado Pago e seus alunos pagam a mensalidade por Pix ou cartão no app. O dinheiro cai direto na sua conta e a baixa é automática."}</p>
-      <ul className="pp-mp-list"><li>Sem taxa da VIVA+ (só as tarifas do Mercado Pago)</li><li>Pagamento confirmado aparece na hora no seu Financeiro</li><li>Você continua podendo marcar pagamentos em dinheiro com “Recebi”</li></ul>
+      <ul className="pp-mp-list"><li>{feeShort(st.fee)}</li><li>Pagamento confirmado aparece na hora no seu Financeiro</li><li>Você continua podendo marcar pagamentos em dinheiro com “Recebi”</li></ul>
       <a className="pp-btn" href="/api/personal/mp/connect"><Landmark size={18} aria-hidden />Conectar Mercado Pago</a>
     </>}
   </section>;

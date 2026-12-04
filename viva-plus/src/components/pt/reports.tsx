@@ -15,6 +15,7 @@ type Pay = { id: string; student_link_id: string; amount_cents: number; due_on: 
 type Rt = { student_link_id: string; ends_on: string | null; draft?: boolean };
 type As = { student_link_id: string; assessed_on: string; weight_kg: number | null; body_fat_pct: number | null };
 type Ex = { id: string; spent_on: string; description: string; category: string; amount_cents: number };
+type Fee = { on: string; fee_cents: number };
 type Bar = { key: string; label: string; value: number; lines: string[] };
 
 const PERIODS = [{ id: 30, label: "30 dias" }, { id: 90, label: "3 meses" }, { id: 180, label: "6 meses" }, { id: 365, label: "12 meses" }] as const;
@@ -31,7 +32,7 @@ export function TrainerReports() {
   const sb = useMemo(() => createClient(), []);
   const today = todayISO();
   const [days, setDays] = useState<number>(90);
-  const [d, setD] = useState<{ st: St[]; ck: Ck[]; pay: Pay[]; rt: Rt[]; as: As[]; ex: Ex[] } | null>(null);
+  const [d, setD] = useState<{ st: St[]; ck: Ck[]; pay: Pay[]; rt: Rt[]; as: As[]; ex: Ex[]; fee: Fee[] } | null>(null);
   const [err, setErr] = useState("");
 
   useEffect(() => {
@@ -43,9 +44,10 @@ export function TrainerReports() {
       sb.from("viva_pt_routines").select("student_link_id,ends_on,draft").eq("archived", false).limit(5000),
       sb.from("viva_pt_assessments").select("student_link_id,assessed_on,weight_kg,body_fat_pct").order("assessed_on").limit(10000),
       sb.from("viva_pt_expenses").select("id,spent_on,description,category,amount_cents").gte("spent_on", from).order("spent_on", { ascending: false }).limit(5000),
-    ]).then(([a, b, c, r, s, e]) => {
+      sb.rpc("viva_pt_my_app_fees", { p_from: from }),
+    ]).then(([a, b, c, r, s, e, f]) => {
       if (a.error || b.error || c.error) { setErr("Não consegui carregar os relatórios. Tente de novo."); return; }
-      setD({ st: (a.data ?? []) as St[], ck: (b.data ?? []) as Ck[], pay: (c.data ?? []) as Pay[], rt: (r.data ?? []) as Rt[], as: (s.data ?? []) as As[], ex: (e.data ?? []) as Ex[] });
+      setD({ st: (a.data ?? []) as St[], ck: (b.data ?? []) as Ck[], pay: (c.data ?? []) as Pay[], rt: (r.data ?? []) as Rt[], as: (s.data ?? []) as As[], ex: (e.data ?? []) as Ex[], fee: (Array.isArray(f.data) ? f.data : []) as Fee[] });
     });
   }, [sb, today]);
 
@@ -79,10 +81,12 @@ export function TrainerReports() {
     // Dinheiro.
     const months = monthsBack(today, Math.max(3, Math.round(days / 30)));
     const paidIn = (m: string) => d.pay.filter(p => p.paid_on && monthKey(p.paid_on) === m).reduce((t, p) => t + p.amount_cents, 0);
-    const spentIn = (m: string) => d.ex.filter(e => monthKey(e.spent_on) === m).reduce((t, e) => t + e.amount_cents, 0);
+    // A taxa da VIVA+ (mensalidades pagas pelo app) entra como custo no resultado.
+    const spentIn = (m: string) => d.ex.filter(e => monthKey(e.spent_on) === m).reduce((t, e) => t + e.amount_cents, 0) + d.fee.filter(x => monthKey(x.on) === m).reduce((t, x) => t + x.fee_cents, 0);
     const revenue: Bar[] = months.map(m => { const r = paidIn(m), e = spentIn(m); return { key: m, label: monthLabel(m), value: r, lines: [monthLabel(m), `Receita ${brl(r)}`, `Despesas ${brl(e)}`, `Resultado ${brl(r - e)}`] }; });
+    const feeP = d.fee.filter(x => x.on >= from && x.on <= today).reduce((t, x) => t + x.fee_cents, 0);
     const revP = d.pay.filter(p => p.paid_on && p.paid_on >= from && p.paid_on <= today).reduce((t, p) => t + p.amount_cents, 0);
-    const expP = d.ex.filter(e => e.spent_on >= from && e.spent_on <= today).reduce((t, e) => t + e.amount_cents, 0);
+    const expP = d.ex.filter(e => e.spent_on >= from && e.spent_on <= today).reduce((t, e) => t + e.amount_cents, 0) + feeP;
     const open = d.pay.filter(p => !p.paid_on && name.has(p.student_link_id));
     const toReceive = open.filter(p => p.due_on >= today).reduce((t, p) => t + p.amount_cents, 0);
     const lateList = open.filter(p => p.due_on < today);
@@ -104,7 +108,7 @@ export function TrainerReports() {
     const avg = (xs: (number | null)[]) => { const v = xs.filter((x): x is number => x != null); return v.length ? v.reduce((t, x) => t + x, 0) / v.length : null; };
     const assessedP = new Set(d.as.filter(a => a.assessed_on >= from && name.has(a.student_link_id)).map(a => a.student_link_id)).size;
 
-    return { from, active, newcomers, inactive: real.filter(s => s.status === "inactive"), retention, perWeek, ckP, noRoutine, idle, freq, revenue, revP, expP, toReceive, late, lateStudents, defaultRate,
+    return { from, active, newcomers, inactive: real.filter(s => s.status === "inactive"), retention, perWeek, ckP, noRoutine, idle, freq, revenue, revP, expP, feeP, toReceive, late, lateStudents, defaultRate,
       evo, avgW: avg(evo.map(e => e.dw)), avgF: avg(evo.map(e => e.df)), assessedP, expenses: d.ex.filter(e => e.spent_on >= from && e.spent_on <= today) };
   }, [d, days, today]);
 
@@ -148,6 +152,7 @@ export function TrainerReports() {
       </div>
       <BarChart title="Receita por mês" bars={R.revenue} fmt={brl} unit="recebido" />
       <div className="pp-result"><span>Receita <b>{brl(R.revP)}</b></span><span>Despesas <b>{brl(R.expP)}</b></span><span className={R.revP - R.expP < 0 ? "neg" : ""}>Resultado <b>{brl(R.revP - R.expP)}</b></span></div>
+      {R.feeP > 0 && <p className="pp-muted pp-fee-note">Despesas incluem {brl(R.feeP)} de taxa da VIVA+ nas mensalidades pagas pelo app.</p>}
       <Link className="pp-link" href="/personal?aba=financeiro">Ver mensalidades em aberto →</Link>
     </section>
 
