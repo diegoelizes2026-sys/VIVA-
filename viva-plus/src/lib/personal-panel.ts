@@ -2,7 +2,7 @@ import { PUBLIC_SITE } from "@/lib/site";
 // Painel do Personal: tipos, datas, frequência e engajamento (usado pelo personal e pelo aluno).
 
 export type PtStudent = { id: string; trainer_id: string; student_id: string | null; name: string; whatsapp: string | null; email: string | null; goal: string | null; level: Level | null; monthly_fee_cents: number | null; due_day: number | null; notes: string | null; status: "active" | "inactive"; invite_code: string; linked_at: string | null; created_at: string; pending_student_id: string | null; requested_at: string | null; request_name: string | null; request_email: string | null; origin: "invite" | "link"; photo_path: string | null; is_demo?: boolean;
-  sex?: "feminino" | "masculino" | "outro" | null; birth_date?: string | null; height_cm?: number | null; weekly_days?: number | null; health_notes?: string | null; start_on?: string | null; experimental_until?: string | null };
+  sex?: "feminino" | "masculino" | "outro" | null; birth_date?: string | null; height_cm?: number | null; weekly_days?: number | null; health_notes?: string | null; start_on?: string | null; experimental_until?: string | null; health_consent_at?: string | null; health_consent_by?: "aluno" | "personal" | null };
 export type Level = "iniciante" | "intermediario" | "avancado";
 export type PtRoutine = { id: string; student_link_id: string; name: string; goal: string | null; level: Level | null; starts_on: string | null; ends_on: string | null; archived: boolean; position: number; created_at: string };
 export type PtWorkout = { id: string; routine_id: string; name: string; notes: string | null; position: number; weekdays?: number[] | null };
@@ -90,7 +90,7 @@ export function parseBrl(v: string): number | null {
 
 // ---- Vídeos, avaliações e feedback ----
 export type PtVideo = { id: string; trainer_id: string; exercise_key: string; title: string; storage_path: string | null; external_url: string | null; updated_at: string };
-export type PtAssessment = { id: string; student_link_id: string; assessed_on: string; weight_kg: number | null; height_cm: number | null; body_fat_pct: number | null; muscle_kg: number | null; chest_cm: number | null; waist_cm: number | null; abdomen_cm: number | null; hip_cm: number | null; arm_cm: number | null; thigh_cm: number | null; calf_cm: number | null; resting_hr: number | null; notes: string | null };
+export type PtAssessment = { id: string; student_link_id: string; assessed_on: string; weight_kg: number | null; height_cm: number | null; body_fat_pct: number | null; muscle_kg: number | null; chest_cm: number | null; waist_cm: number | null; abdomen_cm: number | null; hip_cm: number | null; arm_cm: number | null; thigh_cm: number | null; calf_cm: number | null; resting_hr: number | null; notes: string | null ; posture?: string[] | null; posture_notes?: string | null };
 export type Feeling = "facil" | "ideal" | "dificil";
 export type PtFeedback = PtCheckin & { feeling: Feeling | null; pain: boolean; comment: string | null; feedback_at: string | null; reply: string | null; replied_at: string | null };
 
@@ -161,3 +161,21 @@ export function followTime(s: Pick<PtStudent, "start_on" | "created_at">, today 
 // Etapa 3 — dias da semana de cada treino (1 = segunda ... 7 = domingo).
 export const WEEKDAYS = [[1, "S", "Segunda"], [2, "T", "Terça"], [3, "Q", "Quarta"], [4, "Q", "Quinta"], [5, "S", "Sexta"], [6, "S", "Sábado"], [7, "D", "Domingo"]] as const;
 export const weekdaysLabel = (d?: number[] | null) => (d?.length ? [...d].sort().map(n => WEEKDAYS[n - 1][2].slice(0, 3)).join(", ") : "");
+
+// Etapa 5 — avaliação postural (desvios mais comuns observados na avaliação).
+export const POSTURE: { id: string; label: string; view: "Frente" | "Lado" | "Costas" }[] = [
+  { id: "cabeca_anteriorizada", label: "Cabeça anteriorizada", view: "Lado" },
+  { id: "ombros_protusos", label: "Ombros protusos", view: "Lado" },
+  { id: "hipercifose", label: "Hipercifose torácica", view: "Lado" },
+  { id: "hiperlordose", label: "Hiperlordose lombar", view: "Lado" },
+  { id: "retificacao_lombar", label: "Retificação lombar", view: "Lado" },
+  { id: "joelho_hiperestendido", label: "Joelho hiperestendido", view: "Lado" },
+  { id: "ombros_desnivelados", label: "Ombros desnivelados", view: "Frente" },
+  { id: "pelve_desnivelada", label: "Pelve desnivelada", view: "Frente" },
+  { id: "joelho_valgo", label: "Joelho valgo", view: "Frente" },
+  { id: "joelho_varo", label: "Joelho varo", view: "Frente" },
+  { id: "escoliose", label: "Escoliose (sinais)", view: "Costas" },
+  { id: "pe_plano", label: "Pé plano", view: "Costas" },
+  { id: "pe_cavo", label: "Pé cavo", view: "Costas" },
+];
+export const postureLabel = (id: string) => POSTURE.find(p => p.id === id)?.label ?? id;
