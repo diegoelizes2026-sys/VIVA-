@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, BookOpen, CalendarCheck, MessageCircle, CalendarDays, Hand, CalendarClock, Check, MapPin, ChevronRight, ClipboardList, Dumbbell, LineChart, Link2, MessageSquareText, Plus, Search, Send, Sparkles, TrendingUp, UserPlus, Users, Video, Wallet, Gift } from "lucide-react";
+import { AlertTriangle, BookOpen, CalendarCheck, MessageCircle, CalendarDays, Hand, CalendarClock, Check, MapPin, ChevronRight, ClipboardList, Dumbbell, LineChart, Link2, MessageSquareText, Plus, Search, Send, Sparkles, TrendingUp, UserPlus, Users, Video, Wallet, Gift, BarChart3, Tag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import AccessRequests from "@/components/pt/access-requests";
 import StudentAvatar from "@/components/pt/student-avatar";
@@ -287,6 +287,7 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
         <div><span className="t-green"><TrendingUp size={18} aria-hidden /></span><b>{brlCents(paidMonth).replace(/\u00a0/g, " ")}</b><small>recebido no mês</small></div>
       </section>
       <MpConnectCard />
+      <div className="pp-quick-links"><Link href="/personal/relatorios"><BarChart3 size={17} aria-hidden />Relatórios e despesas</Link><Link href="/personal/planos"><Tag size={17} aria-hidden />Planos e preços</Link></div>
       <section className="pp-card"><div className="pp-card-head"><h2>Mensalidades em aberto</h2>{late.length > 0 && <em className="pp-badge bad">{late.length} atrasada{late.length > 1 ? "s" : ""}</em>}</div>
         {!payments.length ? <div className="pp-empty sm"><Wallet size={26} aria-hidden /><b>Nada em aberto</b><span>Lance as mensalidades na ficha de cada aluno, na aba Financeiro. Dá para mandar o lembrete pelo WhatsApp.</span></div>
           : <ul className="pp-pays">{payments.map(p => <li key={p.id}><Link href={`/personal/aluno/${p.student_link_id}?aba=financeiro`}>
@@ -301,6 +302,8 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
       <MyPublicPage />
       <section className="pp-more">
         <Link href="/personal/anamneses"><span className="pp-gi t-blue"><ClipboardList size={22} aria-hidden /></span><span><b>Anamnese pelo celular</b><small>Mande o link: o aluno responde e você vê PAR-Q, saúde e rotina</small></span><ChevronRight size={18} aria-hidden /></Link>
+        <Link href="/personal/relatorios"><span className="pp-gi t-green"><BarChart3 size={22} aria-hidden /></span><span><b>Relatórios</b><small>Alunos, frequência, receita, inadimplência e evolução, com gráficos</small></span><ChevronRight size={18} aria-hidden /></Link>
+        <Link href="/personal/planos"><span className="pp-gi t-pink"><Tag size={22} aria-hidden /></span><span><b>Planos e preços</b><small>O que você vende, na sua página com botão de contratar</small></span><ChevronRight size={18} aria-hidden /></Link>
         <Link href="/personal/agenda"><span className="pp-gi t-teal"><CalendarDays size={22} aria-hidden /></span><span><b>Agenda</b><small>Horários com os alunos, com aviso no celular</small></span><ChevronRight size={18} aria-hidden /></Link>
         <Link href="/personal/exercicios"><span className="pp-gi t-violet"><BookOpen size={22} aria-hidden /></span><span><b>Biblioteca de exercícios</b><small>Passo a passo e erros comuns para mandar ao aluno</small></span><ChevronRight size={18} aria-hidden /></Link>
         <Link href="/personal/videos"><span className="pp-gi t-red"><Video size={22} aria-hidden /></span><span><b>Meus vídeos de exercícios</b><small>Grave uma vez: aparece para todos os alunos com o exercício</small></span><ChevronRight size={18} aria-hidden /></Link>
