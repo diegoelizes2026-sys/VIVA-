@@ -3162,3 +3162,15 @@ html:has(.an-page),body:has(.an-page){background:#F7F5FB}
 .pp-switch-row input:focus-visible{outline:3px solid #c4b0ec;outline-offset:2px}
 .pp-pref-time{padding:8px 0 4px}
 @media(prefers-reduced-motion:reduce){.pp-switch-row input,.pp-switch-row input::after{transition:none}}
+/* Etapa 9 — VIVA+ IA: rascunhos, versões e restrições */
+.pp-fieldset{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}.pp-fieldset legend{padding:0;margin-bottom:8px;font-size:13px;font-weight:800;color:#4a3b5a}
+.pp-ai-src{display:flex;gap:8px;align-items:flex-start;margin:0;padding:10px 12px;border-radius:12px;background:#f3eefe;color:#4a3b5a;font-size:12.5px;line-height:1.45}.pp-ai-src svg{flex:none;color:#6410C9;margin-top:1px}
+.pp-ai-saved{border:1px solid var(--pp-line);border-radius:14px;padding:10px 12px}.pp-ai-saved summary{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13.5px;font-weight:800;color:#6410C9}
+.pp-ai-saved ul{list-style:none;margin:10px 0 6px;padding:0;display:grid;gap:6px}.pp-ai-saved li button{width:100%;display:grid;gap:2px;text-align:left;padding:9px 11px;border:1px solid var(--pp-line);border-radius:11px;background:#fff;font:inherit;cursor:pointer}
+.pp-ai-saved li b{font-size:13.5px;overflow-wrap:anywhere}.pp-ai-saved li small{font-size:12px;color:var(--pp-muted)}
+.pp-ai-split{display:grid;gap:3px;margin:0;padding:10px 12px;border-radius:12px;background:#f3eefe;font-size:13px;line-height:1.45;color:#2b1d3d}.pp-ai-split b{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#6410C9}
+.pp-ai-list li{position:relative;padding-right:30px}
+.pp-ai-drop{position:absolute;right:0;top:0;width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:8px;background:#f5f2fa;color:#7a6b8a;cursor:pointer}.pp-ai-drop:hover{background:#fee2e2;color:#b91c1c}
+.pp-ai-adjust{display:flex;gap:8px;align-items:center}.pp-ai-adjust input{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid var(--pp-line);border-radius:13px;background:#faf7fe;font-size:16px;color:var(--pp-ink)}.pp-ai-adjust .pp-btn{flex:none}
+.pp-draft-bar{display:grid;gap:10px;margin-top:10px;padding:12px;border-radius:14px;background:#fffbeb;border:1px solid #fde68a}.pp-draft-bar p{margin:0;font-size:13px;line-height:1.45;color:#713f12}.pp-draft-bar p b{margin-right:4px}
+.pp-routine .pp-badge{justify-self:start;width:max-content;max-width:100%}
