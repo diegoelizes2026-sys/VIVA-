@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Archive, ArchiveRestore, ArrowDown, ArrowUp, ChevronLeft, ClipboardList, Copy, Eye, Pencil, Plus, Printer, Sparkles, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowDown, ArrowUp, ChevronLeft, ClipboardList, Copy, CopyPlus, Eye, History, MessageCircle, Pencil, Plus, Printer, Sparkles, Trash2 } from "lucide-react";
 import { VideoToggle } from "@/components/pt/pt-video";
-import { restLabel } from "@/lib/personal-panel";
+import { WEEKDAYS, restLabel, weekdaysLabel } from "@/lib/personal-panel";
 import { createClient } from "@/lib/supabase/client";
 import { LEVELS, countSets, fmtDate, levelLabel, videoKey, type Level, type PtExercise, type PtRoutine, type PtStudent, type PtVideo, type PtWorkout } from "@/lib/personal-panel";
 import { ExerciseVideo } from "@/components/pt/pt-video";
@@ -11,6 +11,7 @@ import ExercisePicker from "@/components/pt/exercise-picker";
 import { Sheet } from "@/components/pt/pt-ui";
 
 const LETTERS = "ABCDEFG";
+
 
 /** Aba "Treinos" do aluno: rotinas, treinos de cada rotina e exercícios (série/rep, carga e intervalo). */
 export default function RoutineEditor({ student }: { student: PtStudent }) {
@@ -29,6 +30,7 @@ export default function RoutineEditor({ student }: { student: PtStudent }) {
   const [loadingW, setLoadingW] = useState(false);
   const [err, setErr] = useState("");
   const [videos, setVideos] = useState<Map<string, PtVideo>>(new Map());
+  const [history, setHistory] = useState(false);
 
   // Vídeos do personal (um por exercício, valem para todos os alunos).
   useEffect(() => {
@@ -100,6 +102,31 @@ export default function RoutineEditor({ student }: { student: PtStudent }) {
     const { error } = await sb.from("viva_pt_workouts").delete().eq("id", w.id);
     if (error) return fail(error);
     const rest = workouts.filter(x => x.id !== w.id); setWorkouts(rest); setExercises(l => l.filter(e => e.workout_id !== w.id)); setWid(rest[0]?.id ?? null);
+  }
+
+  // Dias da semana do treino (o aluno vê "Treino de hoje").
+  async function toggleDay(w: PtWorkout, d: number) {
+    const cur = w.weekdays ?? [];
+    const next = (cur.includes(d) ? cur.filter(x => x !== d) : [...cur, d]).sort();
+    setWorkouts(l => l.map(x => (x.id === w.id ? { ...x, weekdays: next } : x)));
+    const { error } = await sb.from("viva_pt_workouts").update({ weekdays: next }).eq("id", w.id);
+    if (error) { setWorkouts(l => l.map(x => (x.id === w.id ? { ...x, weekdays: cur } : x))); fail(error); }
+  }
+  // Duplicar um treino dentro da mesma ficha (com todos os exercícios).
+  async function duplicateWorkout(w: PtWorkout) {
+    if (!current) return;
+    const trainer_id = await uid();
+    const name = `${w.name} (cópia)`.slice(0, 60);
+    const { data, error } = await sb.from("viva_pt_workouts").insert({ trainer_id, routine_id: current, name, notes: w.notes, position: workouts.length }).select("*").single();
+    if (error || !data) return fail(error);
+    const src = exercises.filter(e => e.workout_id === w.id).sort((a, b) => a.position - b.position);
+    let copied: PtExercise[] = [];
+    if (src.length) {
+      const { data: ex, error: e2 } = await sb.from("viva_pt_exercises").insert(src.map((e, i) => ({ trainer_id, workout_id: data.id, name: e.name, muscle: e.muscle, sets_reps: e.sets_reps, load: e.load, rest_seconds: e.rest_seconds, notes: e.notes, position: i }))).select("*");
+      if (e2) return fail(e2);
+      copied = (ex ?? []) as PtExercise[];
+    }
+    setWorkouts(l => [...l, data as PtWorkout]); setExercises(l => [...l, ...copied]); setWid(data.id);
   }
 
   async function addExercises(list: LibExercise[]) {
@@ -175,6 +202,8 @@ export default function RoutineEditor({ student }: { student: PtStudent }) {
         <button type="button" onClick={() => setPreview(true)}><Eye size={18} aria-hidden />Visão do aluno</button>
         <a href={`/personal/aluno/${student.id}/imprimir?rotina=${routine.id}`} target="_blank" rel="noopener noreferrer"><Printer size={18} aria-hidden />Baixar treino</a>
         <button type="button" onClick={() => setCopying(routine)}><Copy size={18} aria-hidden />Copiar</button>
+        <a href={`https://wa.me/${student.whatsapp ?? ""}?text=${encodeURIComponent(routineText(routine, workouts, exercises, student.name))}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
+        <button type="button" onClick={() => setHistory(true)}><History size={18} aria-hidden />Histórico</button>
       </div>
       <div className="pp-tabs-scroll" role="tablist">{workouts.map(x => <button type="button" role="tab" key={x.id} aria-selected={x.id === wid} className={x.id === wid ? "sel" : ""} onClick={() => setWid(x.id)}>{x.name}</button>)}
         <button type="button" className="add" onClick={addWorkout}><Plus size={16} />Treino</button></div>
@@ -182,7 +211,12 @@ export default function RoutineEditor({ student }: { student: PtStudent }) {
     {err && <p className="pp-error" role="alert">{err}</p>}
     {loadingW ? <p className="pp-muted">Carregando treinos…</p> : !w ? <div className="pp-empty"><b>Adicione o primeiro treino desta rotina</b><button type="button" className="pp-btn" onClick={addWorkout}><Plus size={18} />Adicionar treino</button></div> : <>
       <section className="pp-card">
-        <div className="pp-card-head"><h2>{w.name}</h2><div className="pp-row-btns"><button type="button" className="pp-icon-btn" onClick={() => renameWorkout(w)} aria-label="Renomear treino"><Pencil size={16} /></button><button type="button" className="pp-icon-btn danger" onClick={() => removeWorkout(w)} aria-label="Excluir treino"><Trash2 size={16} /></button></div></div>
+        <div className="pp-card-head"><h2>{w.name}</h2><div className="pp-row-btns"><button type="button" className="pp-icon-btn" onClick={() => renameWorkout(w)} aria-label="Renomear treino"><Pencil size={16} /></button><button type="button" className="pp-icon-btn" onClick={() => duplicateWorkout(w)} aria-label="Duplicar treino" title="Duplicar treino"><CopyPlus size={16} /></button><button type="button" className="pp-icon-btn danger" onClick={() => removeWorkout(w)} aria-label="Excluir treino"><Trash2 size={16} /></button></div></div>
+        <div className="pp-days" role="group" aria-label="Dias da semana deste treino">
+          <span className="pp-days-label">Dias</span>
+          {WEEKDAYS.map(([d, short, full]) => <button key={d} type="button" className={(w.weekdays ?? []).includes(d) ? "on" : ""} aria-pressed={(w.weekdays ?? []).includes(d)} aria-label={full} title={full} onClick={() => toggleDay(w, d)}>{short}</button>)}
+          <small className="pp-muted">{(w.weekdays ?? []).length ? weekdaysLabel(w.weekdays) : "Sem dia fixo"}</small>
+        </div>
         <div className="pp-summary"><div><span>Exercícios</span><b>{wex.length}</b></div><div><span>Séries no total</span><b>{totalSets || "—"}</b></div></div>
         {byMuscle.length > 0 && <div className="pp-muscles">{byMuscle.map(([m, n]) => <span key={m}>{m} <b>{n}</b></span>)}</div>}
         <small className="pp-muted">Para somar as séries, escreva no formato 4x10, 3x12, 4/10 ou 12-10-8.</small>
@@ -201,6 +235,7 @@ export default function RoutineEditor({ student }: { student: PtStudent }) {
       <button type="button" className="pp-btn" onClick={() => setPicking(true)}><Plus size={18} />Adicionar exercício</button>
     </>}
     {picking && <ExercisePicker onPick={addExercises} onClose={() => setPicking(false)} />}
+    {history && <Sheet title="Histórico de alterações" onClose={() => setHistory(false)}><RoutineHistory routineId={routine.id} /></Sheet>}
     {preview && <Sheet title={`Como ${student.name.split(" ")[0]} vê no app`} onClose={() => setPreview(false)}>
       <StudentPreview routine={routine} workouts={workouts} exercises={exercises} videos={videos} />
     </Sheet>}
@@ -350,4 +385,34 @@ function StudentPreview({ routine, workouts, exercises, videos }: { routine: PtR
     </li>)}</ul>}
     <small className="pp-muted">No app, o aluno ainda tem “Iniciar treino”, marca cada exercício, usa o cronômetro de descanso e anota a carga usada.</small>
   </div>;
+}
+
+/** Texto da ficha para mandar ao aluno pelo WhatsApp. */
+function routineText(routine: PtRoutine, workouts: PtWorkout[], exercises: PtExercise[], studentName: string) {
+  const lines = [`Oi, ${studentName.split(" ")[0]}! Seu treino: *${routine.name}*`];
+  if (routine.starts_on) lines.push(`De ${fmtDate(routine.starts_on)}${routine.ends_on ? ` até ${fmtDate(routine.ends_on)}` : ""}`);
+  for (const w of workouts) {
+    lines.push("", `*${w.name}*${w.weekdays?.length ? ` (${weekdaysLabel(w.weekdays)})` : ""}`);
+    exercises.filter(e => e.workout_id === w.id).sort((a, b) => a.position - b.position).forEach((e, i) =>
+      lines.push(`${i + 1}. ${e.name}${e.sets_reps ? ` — ${e.sets_reps}` : ""}${e.load ? ` · ${e.load}` : ""}${e.rest_seconds ? ` · descanso ${e.rest_seconds}s` : ""}${e.notes ? ` (${e.notes})` : ""}`));
+  }
+  lines.push("", "Os vídeos e o cronômetro estão no app VIVA+, em Meu Personal.");
+  return lines.join("\n");
+}
+
+type HistoryRow = { id: number; happened_at: string; action: string; detail: string | null };
+/** Histórico de alterações da ficha (registrado automaticamente pelo banco). */
+function RoutineHistory({ routineId }: { routineId: string }) {
+  const sb = useMemo(() => createClient(), []);
+  const [rows, setRows] = useState<HistoryRow[] | null>(null);
+  useEffect(() => {
+    sb.from("viva_pt_routine_history").select("id,happened_at,action,detail").eq("routine_id", routineId).order("happened_at", { ascending: false }).limit(100)
+      .then(({ data }) => setRows((data ?? []) as HistoryRow[]));
+  }, [sb, routineId]);
+  if (!rows) return <p className="pp-muted">Carregando…</p>;
+  if (!rows.length) return <p className="pp-muted">Nenhuma alteração registrada ainda. A partir de agora, cada mudança nesta ficha aparece aqui.</p>;
+  return <ol className="pp-history">{rows.map(r => <li key={r.id}>
+    <time>{new Date(r.happened_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" })}</time>
+    <b>{r.action}</b>{r.detail && <span>{r.detail}</span>}
+  </li>)}</ol>;
 }
