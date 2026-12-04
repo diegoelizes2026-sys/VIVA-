@@ -7,7 +7,7 @@ import AccessRequests from "@/components/pt/access-requests";
 import StudentAvatar from "@/components/pt/student-avatar";
 import CheckoutActions from "@/app/(app)/planos/checkout-actions";
 import { createClient } from "@/lib/supabase/client";
-import { addDays, agoLabel, brlCents, engagement, inviteUrl, todayISO, weekStart, type PtCheckin, type PtFeedback, type PtPayment, type PtRoutine, type PtStudent } from "@/lib/personal-panel";
+import { addDays, agoLabel, brlCents, engagement, inviteUrl, studentSituation, todayISO, weekStart, type PtCheckin, type PtFeedback, type PtPayment, type PtRoutine, type PtStudent } from "@/lib/personal-panel";
 import { FeedbackItem } from "@/components/pt/feedback";
 import StudentForm from "@/components/pt/student-form";
 import { ShareLink, Sheet } from "@/components/pt/pt-ui";
@@ -16,7 +16,7 @@ import { MyPublicPage } from "@/components/pt/my-public-page";
 import type { PtTab } from "@/components/pt/pt-tabbar";
 import { PUBLIC_SITE } from "@/lib/site";
 
-type Filter = "active" | "inactive" | "risk" | "pending";
+type Filter = "active" | "inactive" | "risk" | "pending" | "late";
 type RoutineRow = Pick<PtRoutine, "id" | "student_link_id" | "name" | "ends_on">;
 const TABS: PtTab[] = ["inicio", "alunos", "treinos", "financeiro", "mais"];
 const dm = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
@@ -99,11 +99,14 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
   const openTotal = payments.reduce((t, p) => t + p.amount_cents, 0);
   const late = payments.filter(p => p.due_on < today);
   const lateTotal = late.reduce((t, p) => t + p.amount_cents, 0);
+  // Inadimplente: calculado pelas mensalidades vencidas e não pagas (Etapa 2).
+  const lateCount = (id: string) => late.filter(p => p.student_link_id === id).length;
+  const lateStudents = students.filter(s => s.status === "active" && lateCount(s.id) > 0);
   const routineOf = (id: string) => routines.filter(r => r.student_link_id === id && (!r.ends_on || r.ends_on >= today));
   const noWorkout = active.filter(s => !routineOf(s.id).length);
   const expiring = active.filter(s => routineOf(s.id).some(r => r.ends_on && r.ends_on <= addDays(today, 7)));
   const term = q.trim().toLowerCase();
-  const list = (filter === "active" ? active : filter === "inactive" ? students.filter(s => s.status === "inactive") : filter === "risk" ? risk : pending)
+  const list = (filter === "late" ? lateStudents : filter === "active" ? active : filter === "inactive" ? students.filter(s => s.status === "inactive") : filter === "risk" ? risk : pending)
     .filter(s => !term || [s.name, s.email ?? "", s.whatsapp ?? ""].some(v => v.toLowerCase().includes(term)));
   const first = trainerName.split(" ")[0];
   const full = cap != null && cap.used >= cap.limit;
@@ -126,7 +129,7 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
   const studentRow = (s: PtStudent, extra?: React.ReactNode, href = `/personal/aluno/${s.id}`) => { const e = eng(s); return <li key={s.id}>
     <Link href={href}>
       <StudentAvatar name={s.name} path={s.photo_path} />
-      <span className="pp-st-main"><b>{s.name}{s.is_demo && <em className="pp-badge none pp-demo">exemplo</em>}</b><small>{extra ?? (s.pending_student_id ? "Pediu acesso: autorize no Início" : !s.student_id ? "Ainda não entrou pelo link" : `Último treino: ${agoLabel(e.lastDaysAgo).toLowerCase()}`)}</small></span>
+      <span className="pp-st-main"><b>{s.name}{s.is_demo && <em className="pp-badge none pp-demo">exemplo</em>}</b><small>{!extra && (() => { const sit = studentSituation(s, lateCount(s.id)); return sit.id === "late" || sit.id.startsWith("experimental") ? <i className={"pp-sit " + (sit.id === "late" ? "bad" : "warn")}>{sit.id === "late" ? "Inadimplente" : "Experimental"}</i> : null; })()}{extra ?? (s.pending_student_id ? "Pediu acesso: autorize no Início" : !s.student_id ? "Ainda não entrou pelo link" : `Último treino: ${agoLabel(e.lastDaysAgo).toLowerCase()}`)}</small></span>
       {!extra && s.status === "active" && <em className={"pp-badge " + e.tone}>{e.label}</em>}
       <ChevronRight size={18} aria-hidden />
     </Link>
@@ -223,7 +226,7 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
       <div className="pp-page-head"><h1>Alunos</h1><button type="button" className="pp-btn sm" onClick={startAdd}><Plus size={18} />Novo</button></div>
       <label className="pp-search"><Search size={18} aria-hidden /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar por nome, e-mail ou telefone" aria-label="Buscar aluno" /></label>
       <div className="pp-chips" role="tablist">
-        {([["active", `Ativos ${active.length}`], ["risk", `Em risco ${risk.length}`], ["pending", `Sem acesso ${pending.length}`], ["inactive", `Inativos ${students.length - active.length}`]] as [Filter, string][]).map(([id, label]) =>
+        {([["active", `Ativos ${active.length}`], ["risk", `Em risco ${risk.length}`], ["pending", `Sem acesso ${pending.length}`], ["inactive", `Inativos ${students.length - active.length}`], ...(lateStudents.length ? [["late", `Inadimplentes ${lateStudents.length}`]] as [Filter, string][] : [])] as [Filter, string][]).map(([id, label]) =>
           <button key={id} type="button" role="tab" aria-selected={filter === id} className={filter === id ? "sel" : ""} onClick={() => setFilter(id)}>{label}</button>)}
       </div>
       {!students.length ? <div className="pp-empty"><Users size={30} aria-hidden /><b>Comece adicionando seu primeiro aluno</b><span>Você monta os treinos e manda o link: o aluno vê tudo no celular e marca cada treino feito.</span><button type="button" className="pp-btn" onClick={startAdd}><UserPlus size={18} />Adicionar aluno</button></div>

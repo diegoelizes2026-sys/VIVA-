@@ -35,6 +35,7 @@ export default function StudentForm({ student, onSaved }: { student?: PtStudent;
     health: student?.health_notes ?? "",
     fee: student?.monthly_fee_cents ? String(student.monthly_fee_cents / 100).replace(".", ",") : "", due: student?.due_day ? String(student.due_day) : "",
     start: student?.start_on ?? (student ? "" : today()),
+    exp: student?.experimental_until ?? "",
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => { setF(x => ({ ...x, [k]: v })); setErr(""); };
   const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
@@ -78,6 +79,7 @@ export default function StudentForm({ student, onSaved }: { student?: PtStudent;
         sex: f.sex || null, birth_date: f.birth || null, height_cm: f.height ? Number(f.height) : null,
         goal: f.goal.trim() || null, level: f.level || null, weekly_days: f.days || null, health_notes: f.health.trim() || null,
         monthly_fee_cents: f.fee.trim() ? parseBrl(f.fee) : null, due_day: f.due ? Number(f.due) : null, start_on: f.start || null,
+        experimental_until: f.exp || null,
         updated_at: new Date().toISOString(),
       };
       // Foto (privada): vai para a pasta do personal antes de salvar a ficha.
@@ -152,6 +154,8 @@ export default function StudentForm({ student, onSaved }: { student?: PtStudent;
         <div className="sf-field"><span>Vence todo dia</span>{chips(DUE.map(d => [String(d), `Dia ${d}`] as const), f.due, v => set("due", String(v)))}
           <input inputMode="numeric" maxLength={2} value={DUE.map(String).includes(f.due) ? "" : f.due} onChange={e => set("due", e.target.value.replace(/\D/g, ""))} placeholder="Outro dia (1 a 31)" /></div>
         <label className="sf-field">Início do acompanhamento<input type="date" value={f.start} onChange={e => set("start", e.target.value)} /></label>
+        <label className="sf-field"><span>Período experimental até <em>(opcional)</em></span><input type="date" value={f.exp} onChange={e => set("exp", e.target.value)} /><small>{f.exp ? "O aluno aparece como experimental até essa data. Ele vê os treinos normalmente." : "Deixe em branco se o aluno já é efetivo."}</small></label>
+        {f.exp && <button type="button" className="pp-link sf-clear" onClick={() => set("exp", "")}>Tirar período experimental</button>}
         {!editing && <div className="sf-intro"><Check size={20} aria-hidden /><p>Depois de salvar, você manda o <b>link de acesso</b> pelo WhatsApp. O aluno entra no app e já vê os treinos que você montar.</p></div>}
       </>}
     </div>
