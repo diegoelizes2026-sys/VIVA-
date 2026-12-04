@@ -15,6 +15,7 @@ import StudentAvatar from "@/components/pt/student-avatar";
 import { FeedbackItem } from "@/components/pt/feedback";
 import { TrainerWeeklyCheckins } from "@/components/pt/weekly-checkin";
 import { useAppPaid } from "@/components/pt/online-payments";
+import { StudentNextSessions } from "@/components/pt/agenda";
 import RoutineEditor from "@/components/pt/routine-editor";
 import StudentForm from "@/components/pt/student-form";
 import { MonthCalendar, ShareLink, Sheet, WeekStrip } from "@/components/pt/pt-ui";
@@ -161,6 +162,7 @@ function Overview({ student, checkins, setCheckins, onTab, onNotes, onEdit }: { 
       <h2><History size={18} aria-hidden /> Últimos treinos e feedbacks</h2>
       {checkins.length ? <ul className="pp-fbs">{checkins.slice(0, 10).map(c => <FeedbackItem key={c.id} item={c} canReply onChange={x => setCheckins(l => l.map(y => (y.id === x.id ? x : y)))} />)}</ul> : <p className="pp-muted">Nenhum treino registrado ainda.</p>}
     </section>
+    <StudentNextSessions linkId={student.id} />
     {student.student_id && <TrainerWeeklyCheckins linkId={student.id} enabled={student.weekly_checkin !== false} />}
     <section className="pp-card">
       <h2><StickyNote size={18} aria-hidden /> Anotações</h2>

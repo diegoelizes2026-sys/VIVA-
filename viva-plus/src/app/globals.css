@@ -3129,3 +3129,36 @@ html:has(.an-page),body:has(.an-page){background:#F7F5FB}
 .pp-app.lux .pp-tiles.three>*{grid-template-columns:minmax(0,1fr);padding:12px}
 .pp-app.lux .pp-tiles.three span{grid-row:auto;width:38px;height:38px;margin-bottom:6px;border-radius:13px}.pp-app.lux .pp-tiles.three span svg{width:20px;height:20px}
 .pp-app.lux .pp-tiles.three b{font-size:17px}
+/* Etapa 8 — agenda e lembretes. */
+.pp-row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pp-inline{display:flex!important;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--pp-ink)}.pp-inline select{width:auto!important;height:40px!important}
+.pp-repeat{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.pp-form-note{display:flex;gap:6px;align-items:center;margin:0;font-size:13px}
+.pp-link.danger{color:#b91c1c}
+.pp-agenda-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.pp-agenda-nav b{font-size:15px}
+.pp-agenda-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.pp-agenda-days button{display:grid;justify-items:center;gap:2px;padding:8px 0 6px;border:1.5px solid var(--pp-line);border-radius:16px;background:#fff;color:var(--pp-ink);cursor:pointer;min-width:0}
+.pp-agenda-days button small{font-size:11px;font-weight:800;color:var(--pp-muted);text-transform:uppercase}.pp-agenda-days button b{font-size:17px;font-weight:900}
+.pp-agenda-days button i{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--pp);color:#fff;font:800 11px/18px inherit;font-style:normal}.pp-agenda-days button i.none{background:transparent}
+.pp-agenda-days button.today{border-color:#c4b0ec}.pp-agenda-days button.sel{border-color:var(--pp);background:var(--pp);color:#fff}.pp-agenda-days button.sel small{color:#e9ddff}.pp-agenda-days button.sel i{background:#fff;color:var(--pp)}
+.pp-agenda-week .pp-link{display:block;margin-top:10px;text-align:center}
+.pp-agenda-empty{display:grid;justify-items:start;gap:8px}
+.pp-sessions{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pp-session{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;padding:12px;border:1px solid var(--pp-line);border-radius:18px;background:#fff}
+.pp-session.cancelled{opacity:.65}.pp-session.done{background:#f3fbf6}
+.pp-session-time{display:grid;align-content:start;justify-items:center;padding:8px 0;border-radius:14px;background:var(--pp-soft);color:var(--pp)}.pp-session-time b{font-size:16px;font-weight:900}.pp-session-time small{font-size:11.5px;font-weight:700;color:#7c5fb5}
+.pp-session-main{display:grid;gap:4px;justify-items:start;min-width:0}.pp-session-main>a{color:inherit;text-decoration:none}.pp-session-main b{font-size:15.5px}
+.pp-session-main small{display:flex;flex-wrap:wrap;align-items:center;gap:4px;color:var(--pp-muted);font-size:13px}.pp-session-reason{font-style:italic}
+.pp-session-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pp-today{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pp-today li{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#faf7fe}
+.pp-today li>b{font-size:15px;font-weight:900;color:var(--pp)}.pp-today li>span{display:grid;font-weight:800;min-width:0}.pp-today li>span small{font-weight:600;color:var(--pp-muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-prefs{display:grid;gap:4px}
+.pp-switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--pp-line);cursor:pointer}
+.pp-switch-row span{display:grid;gap:2px}.pp-switch-row b{font-size:15px}.pp-switch-row small{font-size:13px;color:var(--pp-muted)}
+.pp-switch-row input{appearance:none;flex:none;width:48px;height:28px;border-radius:99px;background:#d9cfe9;position:relative;cursor:pointer;transition:background .15s}
+.pp-switch-row input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .15s}
+.pp-switch-row input:checked{background:var(--pp)}.pp-switch-row input:checked::after{transform:translateX(20px)}
+.pp-switch-row input:focus-visible{outline:3px solid #c4b0ec;outline-offset:2px}
+.pp-pref-time{padding:8px 0 4px}
+@media(prefers-reduced-motion:reduce){.pp-switch-row input,.pp-switch-row input::after{transition:none}}
