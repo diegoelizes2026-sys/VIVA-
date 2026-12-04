@@ -5,19 +5,11 @@ import CopyLink from "@/components/copy-link";
 import PartnerLocation from "@/components/partner-location";
 import CredentialSeal from "@/components/credential-seal";
 import { PUBLIC_SITE } from "@/lib/site";
+import PartnerPhotoEditor from "@/components/partner-photo-editor";
+import { PHOTO_READ_ERROR, shrinkSquare } from "@/lib/image-shrink";
 
 type Profile = { display_name: string; cref: string | null; city: string; state: string; instagram: string | null; whatsapp: string | null; photo_url: string | null; bio: string | null; desired_code: string | null; status: "pending" | "approved" | "rejected"; reviewer: boolean; admin_note: string | null; gym_name: string | null; neighborhood: string | null; service_lat: number | null; modes: string[] | null; home_radius_km: number | null; approved_at?: string | null };
 const UFS = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
-
-async function shrink(file: File): Promise<File> {
-  const bitmap = await createImageBitmap(file);
-  const side = Math.min(bitmap.width, bitmap.height);
-  const canvas = document.createElement("canvas"); canvas.width = canvas.height = 512;
-  const ctx = canvas.getContext("2d"); if (!ctx) { bitmap.close(); return file; }
-  ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 512, 512); bitmap.close();
-  const blob = await new Promise<Blob>((res, rej) => canvas.toBlob(b => (b ? res(b) : rej(new Error("foto"))), "image/jpeg", 0.85));
-  return new File([blob], "foto.jpg", { type: "image/jpeg" });
-}
 
 /** Formulário da Rede de Personais (pessoa logada). */
 export default function PartnerApply() {
@@ -40,7 +32,8 @@ export default function PartnerApply() {
 
   async function pick(file: File | null) {
     if (!file) return;
-    try { const small = await shrink(file); setPhoto(small); setPreview(URL.createObjectURL(small)); } catch { setErr("Não consegui ler essa foto. Tente outra."); }
+    setErr("");
+    try { const small = await shrinkSquare(file); setPhoto(small); setPreview(URL.createObjectURL(small)); } catch { setErr(PHOTO_READ_ERROR); }
   }
   async function submit(e: FormEvent) {
     e.preventDefault(); setErr("");
@@ -50,8 +43,9 @@ export default function PartnerApply() {
     Object.entries(f).forEach(([k, v]) => body.append(k, v));
     body.append("consent", "true");
     if (photo) body.append("photo", photo);
-    const r = await fetch("/api/partners/apply", { method: "POST", body });
-    const j = await r.json().catch(() => ({})); setBusy(false);
+    const r = await fetch("/api/partners/apply", { method: "POST", body }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {}; setBusy(false);
+    if (!r) { setErr("Sem conexão. Confira sua internet e tente de novo."); return; }
     if (!r.ok) { setErr(j.error || "Não consegui enviar."); return; }
     setEditing(false); setPhoto(null); await load();
   }
@@ -60,6 +54,7 @@ export default function PartnerApply() {
   const link = code && typeof window !== "undefined" ? `${PUBLIC_SITE}/cadastro?convite=${code}` : "";
 
   if (profile && !editing) return <section className="pa-status">
+    <PartnerPhotoEditor photoUrl={profile.photo_url} name={profile.display_name} onChange={u => { setProfile(p => p && { ...p, photo_url: u }); setPreview(u); }} />
     {profile.status === "approved" ? <>
       <CheckCircle2 className="pa-ic ok" aria-hidden />
       <h2>Você é Personal Parceiro VIVA+</h2>
@@ -85,8 +80,9 @@ export default function PartnerApply() {
 
   return <form className="pa-form" onSubmit={submit}>
     <div className="pa-photo">
-      <label className="pa-avatar">{preview ? <img src={preview} alt="Sua foto" /> : <Camera aria-hidden />}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => pick(e.target.files?.[0] ?? null)} /></label>
-      <span>Foto de perfil<small>Rosto bem visível. Aparece no app para os alunos.</small></span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <label className="pa-avatar">{preview ? <img src={preview} alt="Sua foto" /> : <Camera aria-hidden />}<input type="file" accept="image/*" onChange={e => { pick(e.target.files?.[0] ?? null); e.target.value = ""; }} /></label>
+      <span>Foto de perfil<small>{photo ? "Foto pronta. Ela é enviada quando você salvar." : "Toque no círculo para escolher. Rosto bem visível, aparece no app para os alunos."}</small></span>
     </div>
     <label>Nome profissional<input required maxLength={80} value={f.display_name} onChange={e => setF({ ...f, display_name: e.target.value })} placeholder="Ex.: João Silva Personal" /></label>
     <label>CREF (opcional por enquanto)<input maxLength={30} value={f.cref} onChange={e => setF({ ...f, cref: e.target.value.toUpperCase() })} placeholder="Ex.: 012345-G/CE" /></label>
