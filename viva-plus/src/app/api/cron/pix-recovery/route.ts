@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { runFunnelRecovery } from "@/lib/funnel-recovery";
-import { sendWebPush } from "@/lib/web-push";
+import { isDeadSubscription, sendWebPush } from "@/lib/web-push";
 import { sendWhatsappText, SITE_URL, brl } from "@/lib/whatsapp";
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -49,7 +49,10 @@ export async function POST(req: Request) {
       const { data: subs } = await admin.from("viva_push_subscriptions").select("id,endpoint,p256dh,auth_key").eq("user_id", row.user_id);
       for (const s of subs || []) {
         try { await sendWebPush(s, { title, body, targetUrl: "/planos?pix=retomar", tag: "pix-recovery-" + row.id, notificationType: "billing" }); sent++; }
-        catch (e) { console.error("VIVA pix recovery push", e instanceof Error ? e.message : e); }
+        catch (e) {
+          if (isDeadSubscription(e)) await admin.from("viva_push_subscriptions").delete().eq("id", s.id);
+          else console.error("VIVA pix recovery push", e instanceof Error ? e.message : e);
+        }
       }
       const { data: wa } = await admin.from("viva_whatsapp_links").select("wa_id,last_inbound_at").eq("user_id", row.user_id).not("wa_id", "is", null).maybeSingle();
       if (wa?.wa_id && wa.last_inbound_at && now - new Date(wa.last_inbound_at).getTime() < 23.5 * 3600000) {

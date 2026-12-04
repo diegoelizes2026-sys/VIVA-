@@ -1,5 +1,5 @@
 import {createAdminClient} from "@/lib/supabase/admin";
-import {sendWebPush} from "@/lib/web-push";
+import {isDeadSubscription,sendWebPush} from "@/lib/web-push";
 type Delivery={id:string;user_id:string;event_id:string|null;notification_type:string;group_key:string|null;dedupe_key:string;scheduled_for:string;title:string;body:string;target_url:string;payload:Record<string,unknown>;attempt_index:number;attempts:number;status:string};
 async function log(admin:ReturnType<typeof createAdminClient>,row:{user_id:string;delivery_id:string|null;notification_type:string;status:"sent"|"failed"|"opened"|"acknowledged"|"snoozed";title?:string;detail?:string}){await admin.from("viva_notification_logs").insert(row)}
 export async function sendDelivery(input:Delivery){
@@ -13,7 +13,7 @@ export async function sendDelivery(input:Delivery){
  if(error)throw error;if(!subscriptions?.length)throw new Error("Nenhum aparelho ativado para receber notificações.");
  const pushPayload={...delivery.payload,title:delivery.title,body:delivery.body,targetUrl:delivery.target_url,deliveryId:delivery.id,groupKey:delivery.group_key,eventId:delivery.event_id,notificationType:delivery.notification_type,tag:delivery.group_key||delivery.dedupe_key,requireInteraction:delivery.notification_type==="agenda",renotify:delivery.notification_type==="agenda",vibrate:delivery.notification_type==="agenda"?[300,100,300,100,600]:[120,60,120],actions:delivery.notification_type==="agenda"?[{action:"ack",title:"Estou ciente"},{action:"snooze",title:"Adiar 10 min"}]:[{action:"open",title:"Abrir"}]};
  let sent=0;const failures:string[]=[];
- for(const subscription of subscriptions){try{await sendWebPush(subscription,pushPayload);sent++;await admin.from("viva_push_subscriptions").update({last_success_at:new Date().toISOString()}).eq("id",subscription.id)}catch(error){const detail=error instanceof Error?error.message:"Falha desconhecida";failures.push(detail);if(/Push HTTP (404|410)/.test(detail))await admin.from("viva_push_subscriptions").delete().eq("id",subscription.id)}}
+ for(const subscription of subscriptions){try{await sendWebPush(subscription,pushPayload);sent++;await admin.from("viva_push_subscriptions").update({last_success_at:new Date().toISOString()}).eq("id",subscription.id)}catch(error){const detail=error instanceof Error?error.message:"Falha desconhecida";failures.push(detail);if(isDeadSubscription(error))await admin.from("viva_push_subscriptions").delete().eq("id",subscription.id)}}
  if(!sent)throw new Error(failures[0]||"Nenhum aparelho recebeu o push.");
  await log(admin,{user_id:delivery.user_id,delivery_id:delivery.id,notification_type:delivery.notification_type,status:"sent",title:delivery.title,detail:sent+" aparelho(s) receberam o envio."});
  const now=new Date().toISOString();

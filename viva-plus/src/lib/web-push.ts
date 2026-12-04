@@ -34,3 +34,6 @@ export async function sendWebPush(subscription:Subscription,payload:Record<strin
  if(!response.ok){const detail=(await response.text().catch(()=>"")).slice(0,240);throw new Error("Push HTTP "+response.status+(detail?": "+detail:""))}
  return response.status;
 }
+
+/** Inscrição que nunca mais vai funcionar: aparelho saiu (404/410) ou foi inscrito com outra chave VAPID (o navegador recusa). */
+export function isDeadSubscription(error:unknown){const m=error instanceof Error?error.message:String(error);return /Push HTTP (404|410)/.test(m)||/VapidPkHashMismatch/i.test(m)}
