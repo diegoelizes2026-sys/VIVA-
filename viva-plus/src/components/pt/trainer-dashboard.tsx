@@ -8,6 +8,7 @@ import StudentAvatar from "@/components/pt/student-avatar";
 import CheckoutActions from "@/app/(app)/planos/checkout-actions";
 import { createClient } from "@/lib/supabase/client";
 import { MpConnectCard } from "@/components/pt/online-payments";
+import { TodayAgenda } from "@/components/pt/agenda";
 import { addDays, agoLabel, brlCents, engagement, inviteUrl, studentSituation, todayISO, weekStart, type PtCheckin, type PtFeedback, type PtPayment, type PtRoutine, type PtStudent } from "@/lib/personal-panel";
 import { FeedbackItem } from "@/components/pt/feedback";
 import StudentForm from "@/components/pt/student-form";
@@ -219,6 +220,7 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
         <small className="pp-muted">A aluna de exemplo é fictícia (sem conta) e você pode excluir quando quiser.</small>
       </section>}
 
+      <TodayAgenda />
       <span id="pp-avisos" className="pp-anchor" />
       {unread.length > 0 && <section className="pp-card">
         <div className="pp-card-head"><h2><MessageCircle size={18} aria-hidden /> Mensagens novas</h2><em className="pp-badge warn">{unread.reduce((t, x) => t + x.unread, 0)}</em></div>
@@ -299,6 +301,7 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
       <MyPublicPage />
       <section className="pp-more">
         <Link href="/personal/anamneses"><span className="pp-gi t-blue"><ClipboardList size={22} aria-hidden /></span><span><b>Anamnese pelo celular</b><small>Mande o link: o aluno responde e você vê PAR-Q, saúde e rotina</small></span><ChevronRight size={18} aria-hidden /></Link>
+        <Link href="/personal/agenda"><span className="pp-gi t-teal"><CalendarDays size={22} aria-hidden /></span><span><b>Agenda</b><small>Horários com os alunos, com aviso no celular</small></span><ChevronRight size={18} aria-hidden /></Link>
         <Link href="/personal/exercicios"><span className="pp-gi t-violet"><BookOpen size={22} aria-hidden /></span><span><b>Biblioteca de exercícios</b><small>Passo a passo e erros comuns para mandar ao aluno</small></span><ChevronRight size={18} aria-hidden /></Link>
         <Link href="/personal/videos"><span className="pp-gi t-red"><Video size={22} aria-hidden /></span><span><b>Meus vídeos de exercícios</b><small>Grave uma vez: aparece para todos os alunos com o exercício</small></span><ChevronRight size={18} aria-hidden /></Link>
         <button type="button" onClick={openDemo} disabled={demoBusy}><span className="pp-gi t-pink"><Sparkles size={22} aria-hidden /></span><span><b>{students.some(s => s.is_demo) ? "Abrir a aluna de exemplo" : "Ver com uma aluna de exemplo"}</b><small>Veja como o aluno recebe o treino</small></span><ChevronRight size={18} aria-hidden /></button>

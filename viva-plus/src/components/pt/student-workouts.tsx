@@ -11,6 +11,7 @@ import { VideoToggle } from "@/components/pt/pt-video";
 import { weekdaysLabel } from "@/lib/personal-panel";
 import { FeedbackForm, FeedbackItem } from "@/components/pt/feedback";
 import { StudentWeeklyCheckin } from "@/components/pt/weekly-checkin";
+import { ReminderPrefs, StudentSessions } from "@/components/pt/agenda";
 import Assessments from "@/components/pt/assessments";
 import LoadProgress from "@/components/pt/load-progress";
 import { Sheet } from "@/components/pt/pt-ui";
@@ -55,10 +56,12 @@ export default function StudentWorkouts({ embedded = false, section }: { embedde
         {t.instagram && <a href={`https://instagram.com/${t.instagram.replace(/^@/, "")}`} target="_blank" rel="noopener noreferrer"><span className="pp-gi t-pink"><Camera size={22} aria-hidden /></span><span><b>Instagram</b><small>@{t.instagram.replace(/^@/, "")}</small></span><ChevronRight size={18} aria-hidden /></a>}
         <Link href="/saude"><span className="pp-gi t-violet"><Bot size={22} aria-hidden /></span><span><b>Personal com IA da VIVA</b><small>Dúvidas a qualquer hora, água, sono e alimentação</small></span><ChevronRight size={18} aria-hidden /></Link>
       </section>
+      <StudentSessions linkId={t.link_id} trainerName={t.trainer_name} />
       <StudentProfileCard linkId={t.link_id} />
       <PtChat linkId={t.link_id} as="student" otherName={t.trainer_name} />
       <StudentPayments linkId={t.link_id} trainerName={t.trainer_name} whatsapp={t.whatsapp} />
       <StudentFiles linkId={t.link_id} trainer={false} />
+      <ReminderPrefs who="student" />
       <button type="button" className="pp-text-danger pp-leave" onClick={() => leave(t)}>Sair do acompanhamento com {t.trainer_name.split(" ")[0]}</button>
     </> : <LinkWorkouts key={t.link_id + section} linkId={t.link_id} section={section} trainerName={t.trainer_name} />}
   </div>;
