@@ -27,9 +27,10 @@ export const metadata: Metadata = {
   category: "finance",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/icons/viva-192.svg", type: "image/svg+xml" }],
+    icon: [{ url: "/icons/viva-192.png", sizes: "192x192", type: "image/png" }, { url: "/icons/viva-192.svg", type: "image/svg+xml" }],
     shortcut: "/favicon.svg",
-    apple: [{ url: "/icons/apple-touch-icon.svg", sizes: "180x180", type: "image/svg+xml" }],
+    // iPhone só usa PNG como ícone da Tela de Início (com SVG ele mostra um print da página).
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   appleWebApp: {
     capable: true,
@@ -41,7 +42,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Comportamento de app: sem zoom ao tocar num campo e sem pinça (no iPhone o sistema ainda permite pinça por acessibilidade).
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: "cover",
+  colorScheme: "only light",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#6410C9" },
     { media: "(prefers-color-scheme: dark)", color: "#6410C9" },

@@ -3,6 +3,14 @@ import { NextResponse, type NextRequest } from "next/server";
 import { PRIVACY_VERSION, TERMS_VERSION } from "@/lib/legal";
 
 export async function middleware(request: NextRequest) {
+  // Endereço antigo da Vercel: as telas vão para o domínio oficial (www.vivamaiss.app.br).
+  // APIs (pagamento, webhooks, cron) e o retorno do login continuam respondendo aqui.
+  const host = (request.headers.get("host") || "").toLowerCase();
+  const path0 = request.nextUrl.pathname;
+  if (host === "viva-plus-fundacao-mvp-1.vercel.app" && request.method === "GET" && !path0.startsWith("/api/") && !path0.startsWith("/auth/") && !path0.startsWith("/_next/")) {
+    const target = new URL(request.nextUrl.pathname + request.nextUrl.search, "https://www.vivamaiss.app.br");
+    return NextResponse.redirect(target, 308);
+  }
   let response = NextResponse.next({ request });
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -29,7 +37,7 @@ export async function middleware(request: NextRequest) {
         if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Sua conta está suspensa. Fale com o suporte." }, { status: 403 });
         return NextResponse.redirect(new URL("/conta-suspensa", request.url));
       }
-      const termsExempt = ["/aceite-termos", "/termos", "/privacidade", "/cookies", "/reembolso", "/api/auth/terms", "/auth/callback", "/api/email/unsubscribe", "/auth/confirm", "/alterar-senha", "/api/auth/reset-request", "/personal", "/anamnese", "/api/anamnese"];
+      const termsExempt = ["/aceite-termos", "/termos", "/privacidade", "/cookies", "/reembolso", "/api/auth/terms", "/auth/callback", "/api/email/unsubscribe", "/auth/confirm", "/alterar-senha", "/api/auth/reset-request"];
       // Versão atual dos documentos: quando eles mudam, todos aceitam de novo.
       const accepted = Boolean(profile?.terms_accepted_at && profile?.terms_of_use_version === TERMS_VERSION && profile?.privacy_policy_version === PRIVACY_VERSION);
       if (!accepted && !termsExempt.some(path => pathname === path || pathname.startsWith(path + "/"))) {
@@ -39,12 +47,14 @@ export async function middleware(request: NextRequest) {
     }
   } catch (error) { console.error("[VIVA+] Erro no middleware de autenticação:", error); }
 
-  const protectedPaths = ["/meu-dia", "/agenda", "/financas", "/economizar", "/assistente", "/perfil", "/admin"];
+  const protectedPaths = ["/meu-dia", "/agenda", "/financas", "/economizar", "/assistente", "/perfil", "/admin", "/personal", "/meus-treinos", "/meu-personal"];
   const isProtectedPath = protectedPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
   if (!user && isProtectedPath) {
     const target = request.nextUrl.clone(); target.pathname = "/login"; target.searchParams.set("next", pathname);
     return NextResponse.redirect(target);
   }
+  // Já tem conta e veio do Diagnóstico da Vida: pula o cadastro e vai direto para a oferta do Pro.
+  if (user && pathname === "/cadastro" && request.nextUrl.searchParams.get("origem") === "pro1990") return NextResponse.redirect(new URL("/oferta-pro", request.url));
   if (user && ["/login", "/cadastro"].includes(pathname)) return NextResponse.redirect(new URL("/meu-dia", request.url));
   return response;
 }

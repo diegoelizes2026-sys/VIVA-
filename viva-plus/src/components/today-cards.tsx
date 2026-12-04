@@ -7,6 +7,7 @@ import type { QuickPick } from "@/lib/quick-picks";
 import { trackAction } from "@/lib/track";
 import type { TodayBudget } from "@/lib/daily-budget";
 import { useHiddenValues, brl } from "@/components/money-hero";
+import { PUBLIC_SITE } from "@/lib/site";
 
 const todayIso = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
 const dm = (iso: string) => { const [, m, d] = iso.split("-"); return `${d}/${m}`; };
@@ -82,7 +83,7 @@ export function VictoryCard({ today, streak }: { today: TodayBudget; streak: num
         fetch(`/api/share/vitoria?valores=${hidden ? 0 : 1}${victory ? "" : "&tipo=dia"}`).then(r => { if (!r.ok) throw new Error(); return r.blob(); }),
         fetch("/api/referral").then(r => (r.ok ? r.json() : null)).catch(() => null) as Promise<{ code?: string } | null>,
       ]);
-      const link = ref?.code ? `${location.origin}/cadastro?convite=${ref.code}` : location.origin;
+      const link = ref?.code ? `${PUBLIC_SITE}/cadastro?convite=${ref.code}` : PUBLIC_SITE;
       const text = `A VIVA+ me diz quanto posso gastar por dia 💜 Testa aí: ${link}`;
       const file = new File([img], victory ? "minha-vitoria-viva.png" : "meu-numero-do-dia-viva.png", { type: "image/png" });
       if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {

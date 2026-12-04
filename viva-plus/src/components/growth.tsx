@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Gift, Copy, Share2, Check, Sparkles, Banknote, Clock3, Wallet } from "lucide-react";
+import { PUBLIC_SITE } from "@/lib/site";
 
 // ---------------------------------------------------------------- Teste grátis do Pro
 type Trial = { eligible: boolean; active: boolean; ends_at: string | null; minutes?: number; days?: number; credits: number };
@@ -107,7 +108,7 @@ export function ReferralPage() {
     fetch("/api/referral").then(async x => { const j = await x.json().catch(() => ({})); if (!x.ok) throw new Error(j.error); return j; })
       .then(setR).catch(e => setErr(e instanceof Error && e.message ? e.message : "Não foi possível carregar seu convite."));
   }, []);
-  const link = r && typeof window !== "undefined" ? `${window.location.origin}/cadastro?convite=${r.code}` : "";
+  const link = r && typeof window !== "undefined" ? `${PUBLIC_SITE}/cadastro?convite=${r.code}` : "";
   const text = r ? `Tô usando a VIVA+ pra organizar meu dinheiro: ela lembra do pagamento, das contas e diz quanto dá pra gastar. Cria sua conta grátis com meu convite e ganha ${r.reward_friend} créditos: ${link}` : "";
   const copy = async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* */ } };
   const share = async () => {

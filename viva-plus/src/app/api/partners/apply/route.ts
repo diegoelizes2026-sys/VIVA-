@@ -1,7 +1,8 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { uploadPartnerPhoto } from "@/lib/partner-photo";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 
@@ -10,22 +11,20 @@ export async function GET() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
-  const base = "display_name,cref,city,state,instagram,whatsapp,photo_url,bio,desired_code,status,reviewer,admin_note";
-  let { data, error } = await supabase.from("viva_partner_profiles").select(`${base},page_headline,page_about,page_specialties,page_modes,page_published,page_views`).eq("user_id", user.id).maybeSingle();
-  // Antes da migração 0034 as colunas da página ainda não existem: carrega só o cadastro.
-  if (error) ({ data, error } = await supabase.from("viva_partner_profiles").select(base).eq("user_id", user.id).maybeSingle());
+  const { data } = await supabase.from("viva_partner_profiles").select("display_name,cref,city,state,instagram,whatsapp,photo_url,bio,desired_code,status,reviewer,admin_note,approved_at,gym_name,neighborhood,service_lat,modes,home_radius_km").eq("user_id", user.id).maybeSingle();
   const { data: code } = await supabase.from("viva_referral_codes").select("code").eq("user_id", user.id).maybeSingle();
   return NextResponse.json({ profile: data ?? null, code: data?.status === "approved" ? code?.code ?? null : null });
 }
 
 const Fields = z.object({
   display_name: z.string().trim().min(2, "Digite seu nome profissional.").max(80),
-  cref: z.string().trim().min(4, "Digite seu CREF completo (ex.: 012345-G/CE).").max(30),
+  // CREF opcional por enquanto (testes). Se informado, precisa estar completo.
+  cref: z.string().trim().max(30).optional().default("").refine(v => v === "" || v.length >= 4, "Digite seu CREF completo (ex.: 012345-G/CE) ou deixe em branco."),
   city: z.string().trim().min(2, "Digite sua cidade.").max(80),
   state: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, "Escolha o estado."),
   instagram: z.string().trim().max(31).optional().default(""),
   whatsapp: z.string().trim().max(20).optional().default(""),
-  bio: z.string().trim().max(160).optional().default(""),
+  bio: z.string().trim().max(600).optional().default(""),
   desired_code: z.string().trim().max(12).optional().default(""),
   consent: z.literal("true", { errorMap: () => ({ message: "Marque a autorização para mostrar seus dados no app." }) }),
 });
@@ -50,9 +49,13 @@ export async function POST(request: Request) {
   let photoUrl: string | null = null;
   const photo = form.get("photo");
   if (photo instanceof File && photo.size > 0) {
-    const up = await uploadPartnerPhoto(user.id, photo);
-    if ("error" in up) return NextResponse.json({ error: up.error }, { status: up.status });
-    photoUrl = up.url;
+    if (photo.size > 2 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(photo.type)) return NextResponse.json({ error: "A foto precisa ser JPG, PNG ou WebP, até 2 MB." }, { status: 400 });
+    const admin = createAdminClient();
+    const ext = photo.type === "image/png" ? "png" : photo.type === "image/webp" ? "webp" : "jpg";
+    const path = `${user.id}/${randomUUID()}.${ext}`;
+    const { error } = await admin.storage.from("viva-partner-photos").upload(path, Buffer.from(await photo.arrayBuffer()), { contentType: photo.type, cacheControl: "31536000", upsert: false });
+    if (error) { console.error("VIVA partner photo", error); return NextResponse.json({ error: "Não consegui enviar a foto agora." }, { status: 500 }); }
+    photoUrl = admin.storage.from("viva-partner-photos").getPublicUrl(path).data.publicUrl;
   }
   const { data, error } = await supabase.rpc("viva_partner_apply", { p_display_name: v.display_name, p_cref: v.cref, p_city: v.city, p_state: v.state, p_instagram: ig, p_whatsapp: wa, p_bio: v.bio, p_desired_code: code, p_photo_url: photoUrl });
   if (error) { console.error("VIVA partner apply", error); return NextResponse.json({ error: "Não consegui salvar seu cadastro. Confira os dados e tente de novo." }, { status: 400 }); }

@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { BadgeCheck, MapPin, Banknote, Gift, Users, Sparkles } from "lucide-react";
+import { BadgeCheck, MapPin, Banknote, Gift, Users, Sparkles, Dumbbell } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import PartnerApply from "@/components/partner-apply";
 
 export const metadata = {
   title: "Seja Personal Parceiro",
-  description: "Personal trainer: apareça para os usuários da VIVA+ da sua cidade, ganhe R$ 10 por assinante (mais bônus) e use o Pro de graça.",
+  description: "Personal trainer: venda suas aulas e seu acompanhamento online pela VIVA+. Seus alunos te encontram na área Saúde, com seus treinos, vídeos e avaliações.",
   alternates: { canonical: "/parceiros" },
 };
 export const dynamic = "force-dynamic";
@@ -14,21 +14,16 @@ export const dynamic = "force-dynamic";
 export default async function ParceirosPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  // Quem já tem cadastro vê direto a Área do Personal (dados, foto e página de divulgação).
-  const { data: mine } = user ? await supabase.from("viva_partner_profiles").select("status").eq("user_id", user.id).maybeSingle() : { data: null };
-  if (user && mine) return <main id="conteudo" className="pa-page">
-    <header className="pa-top"><Link href="/meu-dia" className="pa-logo">VIVA<span>+</span></Link><Link href="/meu-dia" className="pa-top-link">Voltar ao app</Link></header>
-    <section className="pa-area-head"><span className="pa-eyebrow">ÁREA DO PERSONAL</span><h1>Seu perfil e sua página de divulgação</h1></section>
-    <PartnerApply />
-    <p className="pa-foot">Os treinos da VIVA são sugestões gerais e não substituem o acompanhamento individual de um profissional. <Link href="/termos">Termos de Uso</Link></p>
-  </main>;
+  const { data: plan } = await supabase.from("viva_plans").select("monthly_price_brl").eq("id", "personal").maybeSingle();
+  const price = Number(plan?.monthly_price_brl ?? 28.9).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const perks = [
+    { icon: Dumbbell, t: "Painel do Personal", d: `Venda suas aulas e seu acompanhamento online: alunos, treinos com seus vídeos, avaliações, feedback e mensalidades. ${price}/mês.` },
     { icon: MapPin, t: "Alunos da sua cidade", d: "Seu perfil aparece na área de Saúde da VIVA para quem mora perto de você, com WhatsApp e Instagram." },
     { icon: Banknote, t: "R$ 10 por assinante", d: "Cada aluno ou seguidor que assinar o Pro pelo seu link rende R$ 10 no Pix, sem limite por mês." },
     { icon: Gift, t: "R$ 50 de bônus", d: "A cada 10 assinantes pelo seu link, mais R$ 50 caem para você." },
-    { icon: Sparkles, t: "VIVA+ Pro grátis", d: "Use a VIVA para organizar o seu próprio dinheiro, de graça." },
+    { icon: Sparkles, t: "VIVA+ Pro incluso", d: "No plano do painel você também usa a VIVA completa para organizar o seu dinheiro." },
     { icon: BadgeCheck, t: "Selo de profissional", d: "Seu CREF aparece junto do seu nome. Mais confiança para quem te procura." },
-    { icon: Users, t: "Sem custo e sem contrato longo", d: "Você não paga nada. Pode sair quando quiser." },
+    { icon: Users, t: "Seu aluno vê você na VIVA", d: "Pelo seu link, o aluno entra na VIVA e encontra você, com foto e treinos, na área Saúde. Sem contrato longo: cancele quando quiser." },
   ];
   return <main id="conteudo" className="pa-page">
     <header className="pa-top"><Link href="/" className="pa-logo">VIVA<span>+</span></Link>{!user && <Link href="/login?next=%2Fparceiros" className="pa-top-link">Entrar</Link>}</header>
@@ -41,7 +36,7 @@ export default async function ParceirosPage() {
     <section className="pa-card" id="cadastro">
       <h2>{user ? "Seu cadastro de parceiro" : "Como entrar na rede"}</h2>
       {user ? <PartnerApply /> : <>
-        <ol className="pa-steps"><li>Crie sua conta grátis na VIVA+ (1 minuto).</li><li>Preencha seus dados: nome, CREF, cidade, foto e contatos.</li><li>A gente confere seu CREF e aprova em até 2 dias úteis.</li></ol>
+        <ol className="pa-steps"><li>Crie sua conta grátis na VIVA+ (1 minuto).</li><li>Preencha seus dados: nome, CREF, cidade, foto e contatos.</li><li>A gente confere seu CREF e aprova em até 2 dias úteis.</li><li>Assine o Painel do Personal ({price}/mês) e mande o link para os seus alunos.</li></ol>
         <div className="pa-cta"><Link className="pa-btn" href="/cadastro?next=%2Fparceiros">Criar conta e me cadastrar</Link><Link className="pa-ghost" href="/login?next=%2Fparceiros">Já tenho conta</Link></div>
       </>}
     </section>

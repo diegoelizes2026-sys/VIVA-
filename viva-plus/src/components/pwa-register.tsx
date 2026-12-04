@@ -1,30 +1,30 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import {usePathname} from "next/navigation";
+import {detectPlatform,inAppBrowser,isStandalone} from "@/lib/pwa";
 type InstallPromptEvent=Event&{prompt:()=>Promise<void>;userChoice:Promise<{outcome:"accepted"|"dismissed"}>};
-type Platform="ios"|"android"|"other";
 
 const SESSION_KEY="viva-install-guide-dismissed";
 const DONE_KEY="viva-install-done";
+// Telas onde o convite de instalar cobria o formulário e parecia que o site tinha travado
+// (cadastro/login, cadastro de personal e academia, funil de venda, termos): nelas ele não aparece.
+const NO_GUIDE=["/personal","/meu-personal","/cadastro","/login","/recuperar-senha","/alterar-senha","/auth","/parceiros","/academias","/assinar","/aceite-termos","/boas-vindas","/diagnostico","/oferta-pro","/meu-diagnostico","/termos","/privacidade","/cookies","/reembolso","/conta-suspensa","/convite-personal"];
+const guideBlocked=(path:string)=>NO_GUIDE.some(p=>path===p||path.startsWith(p+"/")||path.startsWith(p+"-"));
 
 function safeGet(store:"local"|"session",key:string){try{return (store==="local"?localStorage:sessionStorage).getItem(key);}catch{return null;}}
 function safeSet(store:"local"|"session",key:string,value:string){try{(store==="local"?localStorage:sessionStorage).setItem(key,value);}catch{/* storage indisponível */}}
 
-function detectPlatform():Platform{
- const ua=navigator.userAgent;
- const iPadOS=navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;
- if(/iphone|ipad|ipod/i.test(ua)||iPadOS)return "ios";
- if(/android/i.test(ua))return "android";
- return "other";
-}
-function isStandalone(){
- return window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: minimal-ui)").matches||("standalone" in navigator&&(navigator as Navigator&{standalone?:boolean}).standalone===true);
-}
 
 export default function PwaRegister(){
  const [installEvent,setInstallEvent]=useState<InstallPromptEvent|null>(null);
- const [guide,setGuide]=useState<Platform|null>(null);
+ const [guide,setGuide]=useState<"ios"|"android"|"inapp"|null>(null);
  const [updateReady,setUpdateReady]=useState(false);
  const reloading=useRef(false);
+ const pathname=usePathname()||"/";
+ const blocked=guideBlocked(pathname);
+
+ // App instalado: marca o <html> (esconde links de "site", como "Voltar ao início") e guarda para as telas do app.
+ useEffect(()=>{try{if(isStandalone())document.documentElement.classList.add("is-app");}catch{/* navegador antigo */}},[]);
 
  // Service worker
  useEffect(()=>{
@@ -46,16 +46,18 @@ export default function PwaRegister(){
 
  // Instruções para adicionar à tela de início: aparecem ao entrar no site (celular/tablet)
  useEffect(()=>{
+  if(blocked){setGuide(null);return;}
   if(isStandalone()||safeGet("local",DONE_KEY)||safeGet("session",SESSION_KEY))return;
   const platform=detectPlatform();
   const mobile=platform!=="other"||window.matchMedia("(pointer: coarse) and (max-width: 1024px)").matches;
   if(!mobile)return;
-  const timer=window.setTimeout(()=>setGuide(platform==="ios"?"ios":"android"),1200);
+  // Dentro do Instagram/Facebook não dá para instalar: o convite ensina a abrir no navegador.
+  const timer=window.setTimeout(()=>setGuide(inAppBrowser()?"inapp":platform==="ios"?"ios":"android"),1200);
   const onPrompt=(event:Event)=>{event.preventDefault();setInstallEvent(event as InstallPromptEvent);};
   const onInstalled=()=>{safeSet("local",DONE_KEY,"1");setGuide(null);setInstallEvent(null);};
   window.addEventListener("beforeinstallprompt",onPrompt);window.addEventListener("appinstalled",onInstalled);
   return()=>{window.clearTimeout(timer);window.removeEventListener("beforeinstallprompt",onPrompt);window.removeEventListener("appinstalled",onInstalled);};
- },[]);
+ },[blocked]);
 
  function closeGuide(){setGuide(null);safeSet("session",SESSION_KEY,"1");}
  function markDone(){setGuide(null);safeSet("local",DONE_KEY,"1");}
@@ -64,13 +66,22 @@ export default function PwaRegister(){
 
  return <>
   {updateReady&&<div role="status" className="fixed left-3 right-3 z-[10000] mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl bg-[#24103f] px-4 py-3 text-sm font-semibold text-white shadow-xl" style={{bottom:"calc(env(safe-area-inset-bottom, 0px) + 12px)"}}><span>✨ Nova versão do VIVA+ disponível</span><button className="rounded-xl bg-white px-3 py-2 font-bold text-[#6410C9]" onClick={update}>Atualizar</button></div>}
-  {guide&&<div className="viva-install-layer" role="dialog" aria-modal="true" aria-labelledby="viva-install-title">
+  {guide&&!blocked&&<div className="viva-install-layer" role="dialog" aria-modal="true" aria-labelledby="viva-install-title">
    <button className="viva-install-backdrop" onClick={closeGuide} aria-label="Fechar"/>
    <section className="viva-install-sheet">
     <div className="viva-install-handle"/>
     <button className="viva-install-close" onClick={closeGuide} aria-label="Fechar">×</button>
     <div className="viva-install-brand">V<span>+</span></div>
-    {guide==="ios"?<>
+    {guide==="inapp"?<>
+     <span className="viva-install-kicker">ABRA NO NAVEGADOR</span>
+     <h2 id="viva-install-title">Para instalar a VIVA+, abra no navegador</h2>
+     <p>O navegador do Instagram e do Facebook não instala aplicativos.</p>
+     <ol className="viva-ios-steps">
+      <li><em>1</em><span>Toque em <b>⋯</b> no canto da tela</span><i aria-hidden>⋯</i></li>
+      <li><em>2</em><span>Toque em <b>Abrir no navegador</b> ({detectPlatform()==="ios"?"Safari":"Chrome"})</span><i aria-hidden>↗</i></li>
+      <li><em>3</em><span>Lá, adicione a VIVA+ à tela inicial</span><i aria-hidden>＋</i></li>
+     </ol>
+    </>:guide==="ios"?<>
      <span className="viva-install-kicker">ATALHO NO SEU IPHONE</span>
      <h2 id="viva-install-title">Coloque a VIVA+ na sua Tela de Início</h2>
      <p>Abra a VIVA+ com um toque, como um aplicativo. Siga os passos no <b>Safari</b>:</p>
