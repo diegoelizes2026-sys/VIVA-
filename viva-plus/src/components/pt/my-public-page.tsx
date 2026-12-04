@@ -1,19 +1,20 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BadgeCheck, Camera, ChevronRight, Globe, Pencil, Share2 } from "lucide-react";
+import { Award, BadgeCheck, Camera, ChevronRight, Globe, Images, Pencil, Share2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ShareLink } from "@/components/pt/pt-ui";
 import { PUBLIC_SITE } from "@/lib/site";
 
-type Page = { slug: string | null; status: string; photo_url: string | null; bio: string | null; display_name: string };
+type Page = { slug: string | null; status: string; photo_url: string | null; bio: string | null; display_name: string; experience_years?: number | null };
 
 /** "Minha página": o mini site do personal para divulgar (link, compartilhar, ver, trocar foto/texto e o endereço). */
 export function MyPublicPage({ compact = false }: { compact?: boolean }) {
   const [page, setPage] = useState<Page | null>(null);
   const [editing, setEditing] = useState(false);
   const [slug, setSlug] = useState(""); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
-  useEffect(() => { createClient().rpc("viva_partner_my_page").then(({ data }) => { if (data) { setPage(data as Page); setSlug((data as Page).slug ?? ""); } }); }, []);
+  const [exp, setExp] = useState(""); const [expEditing, setExpEditing] = useState(false);
+  useEffect(() => { createClient().rpc("viva_partner_my_page").then(({ data }) => { if (data) { const d = data as Page; setPage(d); setSlug(d.slug ?? ""); setExp(d.experience_years != null ? String(d.experience_years) : ""); } }); }, []);
   if (!page?.slug || page.status !== "approved") return null;
   const url = `${PUBLIC_SITE}/p/${page.slug}`;
   if (compact) return <Link href="/personal?aba=mais" className="pp-card pp-page-row"><span className="pp-gi t-violet"><Globe size={22} aria-hidden /></span><span><b>Minha página de divulgação</b><small>vivamaiss.app.br/p/{page.slug}</small></span><ChevronRight size={18} aria-hidden /></Link>;
@@ -25,6 +26,16 @@ export function MyPublicPage({ compact = false }: { compact?: boolean }) {
     const r = data as { ok?: boolean; slug?: string; error?: string } | null;
     if (error || !r?.ok) { setMsg(r?.error === "taken" ? "Esse endereço já está em uso. Tente outro." : r?.error === "too_short" ? "Use pelo menos 3 letras." : "Não consegui salvar. Tente de novo."); return; }
     setPage(p => p && { ...p, slug: r.slug! }); setSlug(r.slug!); setEditing(false); setMsg("Endereço atualizado!");
+  }
+
+  async function saveExp() {
+    const n = exp.trim() === "" ? null : Number(exp);
+    if (n != null && (!Number.isInteger(n) || n < 0 || n > 60)) { setMsg("Informe os anos de experiência (0 a 60)."); return; }
+    setBusy(true); setMsg("");
+    const { data, error } = await createClient().rpc("viva_partner_set_experience", { p_years: n });
+    setBusy(false);
+    if (error || !(data as { ok?: boolean } | null)?.ok) { setMsg("Não consegui salvar. Tente de novo."); return; }
+    setPage(p => p && { ...p, experience_years: n }); setExpEditing(false); setMsg("Experiência atualizada!");
   }
 
   return <section className="pp-mypage" aria-labelledby="pp-mypage-title">
@@ -54,6 +65,11 @@ export function MyPublicPage({ compact = false }: { compact?: boolean }) {
         <label className="pp-search"><span className="pp-slug-pre">vivamaiss.app.br/p/</span><input value={slug} maxLength={40} onChange={e => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} aria-label="Endereço da sua página" /></label>
         <div className="pp-row-btns"><button type="button" className="pp-btn ghost sm" onClick={() => { setEditing(false); setSlug(page.slug!); setMsg(""); }}>Cancelar</button><button type="button" className="pp-btn sm" onClick={save} disabled={busy}>{busy ? "Salvando…" : "Salvar endereço"}</button></div>
       </div> : <button type="button" className="pp-mypage-slugbtn" onClick={() => setEditing(true)}><span className="pp-gi t-violet"><Pencil size={17} aria-hidden /></span><span><b>Mudar o endereço da página</b><small>vivamaiss.app.br/p/{page.slug}</small></span><ChevronRight size={18} aria-hidden /></button>}
+      {expEditing ? <div className="pp-mypage-slug">
+        <label className="pp-search"><span className="pp-slug-pre">Anos de experiência</span><input inputMode="numeric" maxLength={2} value={exp} onChange={e => setExp(e.target.value.replace(/\D/g, ""))} aria-label="Anos de experiência" placeholder="Ex.: 5" /></label>
+        <div className="pp-row-btns"><button type="button" className="pp-btn ghost sm" onClick={() => { setExpEditing(false); setExp(page.experience_years != null ? String(page.experience_years) : ""); setMsg(""); }}>Cancelar</button><button type="button" className="pp-btn sm" onClick={saveExp} disabled={busy}>{busy ? "Salvando…" : "Salvar"}</button></div>
+      </div> : <button type="button" className="pp-mypage-slugbtn" onClick={() => setExpEditing(true)}><span className="pp-gi t-violet"><Award size={17} aria-hidden /></span><span><b>Anos de experiência</b><small>{page.experience_years != null ? `${page.experience_years} ${page.experience_years === 1 ? "ano" : "anos"} · aparece na sua página` : "Informe para aparecer na sua página"}</small></span><ChevronRight size={18} aria-hidden /></button>}
+      <Link href="/personal/resultados" className="pp-mypage-slugbtn"><span className="pp-gi t-violet"><Images size={17} aria-hidden /></span><span><b>Resultados de alunos</b><small>Antes e depois na sua página</small></span><ChevronRight size={18} aria-hidden /></Link>
       {msg && <p className={msg.endsWith("!") ? "pp-ok" : "pp-error"} role="status">{msg}</p>}
     </div>
   </section>;

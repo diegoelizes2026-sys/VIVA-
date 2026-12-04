@@ -1,15 +1,16 @@
 "use client";
 import { useState } from "react";
-import { Dumbbell, Home, LocateFixed, Lock, MapPin, Monitor, Trees } from "lucide-react";
+import { Building2, Dumbbell, Home, LocateFixed, Lock, MapPin, Monitor, Trees } from "lucide-react";
 
 export type PartnerLocationData = { gym_name: string | null; neighborhood: string | null; service_lat: number | null; modes: string[] | null; home_radius_km: number | null };
 type Gym = { id: string; name: string; lat: number; lon: number; distance: number; address: string | null };
 
-export const MODES: { id: "academia" | "domicilio" | "online" | "ar_livre"; label: string; icon: typeof Home }[] = [
+export const MODES: { id: "academia" | "domicilio" | "online" | "ar_livre" | "outros"; label: string; icon: typeof Home }[] = [
   { id: "academia", label: "Na academia", icon: Dumbbell },
   { id: "domicilio", label: "A domicílio", icon: Home },
   { id: "online", label: "Online", icon: Monitor },
   { id: "ar_livre", label: "Ao ar livre", icon: Trees },
+  { id: "outros", label: "Outros locais", icon: Building2 },
 ];
 const RADII = [3, 5, 10, 15, 20, 30];
 const km = (m: number) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km`);
