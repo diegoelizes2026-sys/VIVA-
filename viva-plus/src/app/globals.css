@@ -3174,3 +3174,47 @@ html:has(.an-page),body:has(.an-page){background:#F7F5FB}
 .pp-ai-adjust{display:flex;gap:8px;align-items:center}.pp-ai-adjust input{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid var(--pp-line);border-radius:13px;background:#faf7fe;font-size:16px;color:var(--pp-ink)}.pp-ai-adjust .pp-btn{flex:none}
 .pp-draft-bar{display:grid;gap:10px;margin-top:10px;padding:12px;border-radius:14px;background:#fffbeb;border:1px solid #fde68a}.pp-draft-bar p{margin:0;font-size:13px;line-height:1.45;color:#713f12}.pp-draft-bar p b{margin-right:4px}
 .pp-routine .pp-badge{justify-self:start;width:max-content;max-width:100%}
+/* Etapa 10 — planos à venda (painel e página pública) e relatórios */
+.pp-offer-templates{display:grid;gap:8px}.pp-offer-templates button{display:grid;gap:2px;text-align:left;padding:12px 14px;border:1px dashed #c9b3f0;border-radius:14px;background:#faf7fe;font:inherit;cursor:pointer}.pp-offer-templates b{font-size:14.5px}.pp-offer-templates small{color:var(--pp-muted);font-size:12.5px}
+.pp-offers{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pp-offer{display:grid;gap:6px;padding:16px;border:1px solid var(--pp-line);border-radius:18px;background:#fff}.pp-offer.off{opacity:.7;background:#faf8fc}
+.pp-offer-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pp-offer-mode{padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:850;background:#f3eefe;color:#6410C9}.pp-offer-mode.m-online{background:#e0f2fe;color:#0369a1}.pp-offer-mode.m-hibrido{background:#fef3c7;color:#a16207}
+.pp-offer-name{font-size:16.5px;overflow-wrap:anywhere}.pp-offer-price{font-size:15px;font-weight:900;color:#6410C9}
+.pp-offer-benefits{list-style:none;margin:2px 0;padding:0;display:grid;gap:4px}.pp-offer-benefits li{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:#3b2d4b}.pp-offer-benefits svg{flex:none;margin-top:2px;color:#16a34a}
+.pp-offer-actions{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}.pp-offer-actions button{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:11px;background:var(--pp-soft);color:var(--pp);cursor:pointer}.pp-offer-actions button:disabled{opacity:.35}.pp-offer-actions button.danger{background:#fee2e2;color:#b91c1c}
+.pp-offer .pp-badge{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.pp-quick-links{display:flex;flex-wrap:wrap;gap:8px}.pp-quick-links a{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:99px;background:#fff;border:1px solid var(--pp-line);color:#6410C9;font-size:13.5px;font-weight:800;text-decoration:none}
+.pp-period{padding:2px 0}.pp-period-note{margin:-6px 0 0;font-size:12.5px}
+.pp-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.pp-kpi{display:grid;gap:2px;align-content:start;padding:12px;border-radius:14px;background:#faf7fe;min-width:0}.pp-kpi>span{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;margin-bottom:4px}
+.pp-kpi b{font-size:18px;font-weight:900;line-height:1.15;overflow-wrap:anywhere}.pp-kpi small{font-size:11.5px;line-height:1.35;color:var(--pp-muted)}
+.t-amber{background:#fef3c7;color:#a16207}
+.pp-chart{margin:14px 0 0;display:grid;gap:6px}.pp-chart figcaption{font-size:13px;font-weight:800;color:#4a3b5a}
+.pp-chart-plot{position:relative;height:150px;padding-top:16px}
+.pp-chart-grid{position:absolute;left:0;right:0;border-top:1px dashed #e6def3;pointer-events:none}.pp-chart-grid.top{top:16px}.pp-chart-grid.mid{top:calc(16px + (100% - 16px)/2)}
+.pp-chart-grid i{position:absolute;right:0;top:-15px;font-style:normal;font-size:10.5px;color:#8a7d99;background:#fff;padding-left:4px}
+.pp-chart-bars{position:relative;display:flex;align-items:flex-end;gap:2px;height:100%;border-bottom:1px solid #d9cfe8}
+.pp-chart-col{position:relative;flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;padding:0;border:0;background:none;cursor:pointer}
+.pp-chart-col i{position:relative;display:block;width:100%;max-width:28px;border-radius:4px 4px 0 0;background:#7028D8;transition:background .15s}
+.pp-chart-col.on i,.pp-chart-col:hover i{background:#4c0d9c}.pp-chart-col:focus-visible{outline:2px solid #6410C9;outline-offset:2px}
+.pp-chart-peak{font-style:normal;position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:800;color:#3b2d4b;white-space:nowrap;pointer-events:none}
+.pp-chart-tip{position:absolute;top:0;transform:translateX(-50%);display:grid;gap:1px;padding:7px 10px;border-radius:10px;background:#21172c;color:#fff;font-size:11.5px;line-height:1.35;white-space:nowrap;pointer-events:none;z-index:2;box-shadow:0 6px 18px rgba(20,5,50,.25)}.pp-chart-tip b{font-size:12px}
+.pp-chart-x{display:flex;gap:2px}.pp-chart-x span{flex:1;min-width:0;text-align:center;font-size:10.5px;color:#8a7d99;white-space:nowrap;overflow:visible}
+.pp-chart-table summary{cursor:pointer;font-size:12.5px;font-weight:800;color:#6410C9}.pp-chart-table table{width:100%;margin-top:6px;border-collapse:collapse;font-size:12.5px}.pp-chart-table th,.pp-chart-table td{padding:5px 4px;border-bottom:1px solid var(--pp-line);text-align:left}.pp-chart-table th{color:var(--pp-muted);font-weight:800}
+.pp-result{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;padding:10px;border-radius:14px;background:#faf7fe}.pp-result span{display:grid;gap:2px;font-size:11.5px;color:var(--pp-muted);min-width:0}.pp-result b{font-size:14px;color:var(--pp-ink);overflow-wrap:anywhere}.pp-result .neg b{color:#b91c1c}
+.pp-pending{display:grid;gap:6px;margin-top:8px}.pp-pending h3{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0;font-size:13.5px;font-weight:800}
+.pp-pending ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.pp-pending a{display:flex;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:11px;background:#faf7fe;color:var(--pp-ink);font-size:13.5px;font-weight:700;text-decoration:none}.pp-pending a small{color:#6410C9;font-weight:800;flex:none}
+.pp-evo{list-style:none;margin:10px 0 6px;padding:0;display:grid;gap:6px}.pp-evo a{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--pp-line);border-radius:13px;color:var(--pp-ink);text-decoration:none}
+.pp-evo a>span:first-child{display:grid;min-width:0}.pp-evo b{font-size:14px;overflow-wrap:anywhere}.pp-evo small{font-size:11.5px;color:var(--pp-muted)}
+.pp-evo-v{display:grid;justify-items:end;gap:2px;flex:none}.pp-evo-v em{font-style:normal;font-size:12px;font-weight:800;color:#4a3b5a}.pp-evo-v em.good{color:#15803d}.pp-evo-v em.bad{color:#b45309}
+.pp-expenses{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.pp-expenses li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:#faf7fe}.pp-expenses li>span{display:grid;flex:1;min-width:0}.pp-expenses li>span b{font-size:13.5px;overflow-wrap:anywhere}.pp-expenses small{font-size:11.5px;color:var(--pp-muted)}.pp-expenses li>b{font-size:13.5px;white-space:nowrap}
+.ms-offers{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ms-offers>li{display:grid;gap:8px;padding:18px;border:1.5px solid #ece4f8;border-radius:20px;background:#fff}.ms-offers>li.hi{border-color:#6410C9;box-shadow:0 10px 26px rgba(100,16,201,.14)}
+.ms-offer-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.ms-offer-top em{padding:4px 10px;border-radius:99px;background:#FFD43B;color:#2a1050;font-style:normal;font-size:11.5px;font-weight:900}
+.ms-offer-mode{padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:850;background:#f3eefe;color:#6410C9}.ms-offer-mode.m-online{background:#e0f2fe;color:#0369a1}.ms-offer-mode.m-hibrido{background:#fef3c7;color:#a16207}
+.ms-offers h3{margin:0;font-size:18px;font-weight:900;overflow-wrap:anywhere}.ms-offer-price{margin:0;font-size:20px;font-weight:900;color:#6410C9}.ms-offer-meta{margin:0;font-size:13.5px;font-weight:700;color:#5b4d6b}
+.ms-offer-desc{margin:0;font-size:14.5px;line-height:1.55;color:#3b2d4b}
+.ms-offer-benefits{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ms-offer-benefits li{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#3b2d4b}.ms-offer-benefits svg{flex:none;width:17px;height:17px;margin-top:2px;color:#16a34a}
+.ms-offers .ms-btn.block.hi-cta{background:#FFD43B;color:#2a1050}
+.ms-offer-note{font-size:12.5px;color:#6b5d7b}
