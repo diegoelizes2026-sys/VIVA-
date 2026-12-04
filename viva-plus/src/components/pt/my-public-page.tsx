@@ -5,6 +5,7 @@ import { Award, BadgeCheck, Camera, ChevronRight, Globe, Images, Pencil, Share2 
 import { createClient } from "@/lib/supabase/client";
 import { ShareLink } from "@/components/pt/pt-ui";
 import { PUBLIC_SITE } from "@/lib/site";
+import PartnerPhotoEditor from "@/components/partner-photo-editor";
 
 type Page = { slug: string | null; status: string; photo_url: string | null; bio: string | null; display_name: string; experience_years?: number | null };
 
@@ -55,10 +56,11 @@ export function MyPublicPage({ compact = false }: { compact?: boolean }) {
       <ShareLink url={url} text={`Conheça meu trabalho como personal trainer. Treinos, acompanhamento e frequência pelo app VIVA+:`} />
       <div className="pp-mypage-actions">
         <a className="pp-btn" href={`/p/${page.slug}`} target="_blank" rel="noopener noreferrer"><Globe size={18} />Ver minha página</a>
-        <Link className="pp-btn" href="/parceiros#cadastro"><Camera size={18} />{page.photo_url ? "Trocar foto e texto" : "Colocar minha foto"}</Link>
+        <Link className="pp-btn" href="/parceiros#cadastro"><Pencil size={18} />Editar meus dados</Link>
       </div>
     </div>
     <div className="pp-mypage-body">
+      <PartnerPhotoEditor photoUrl={page.photo_url} name={page.display_name} onChange={u => setPage(p => p && { ...p, photo_url: u })} />
       {!page.photo_url && <p className="pp-note"><Camera size={15} aria-hidden /> Sua página ainda está sem foto. Perfis com foto passam mais confiança e recebem mais contatos.</p>}
       {!page.bio && <p className="pp-note">Escreva um texto “Sobre mim” (experiência, especialidades e resultados). Ele aparece na sua página.</p>}
       {editing ? <div className="pp-mypage-slug">

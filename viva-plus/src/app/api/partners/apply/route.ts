@@ -1,9 +1,7 @@
-import { sniffImage } from "@/lib/image-sniff";
-import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { storePartnerPhoto } from "@/lib/partner-photo";
 
 export const runtime = "nodejs";
 
@@ -50,16 +48,9 @@ export async function POST(request: Request) {
   let photoUrl: string | null = null;
   const photo = form.get("photo");
   if (photo instanceof File && photo.size > 0) {
-    if (photo.size > 2 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(photo.type)) return NextResponse.json({ error: "A foto precisa ser JPG, PNG ou WebP, até 2 MB." }, { status: 400 });
-    const bytes = Buffer.from(await photo.arrayBuffer());
-    const kind = sniffImage(bytes);
-    if (!kind) return NextResponse.json({ error: "A foto precisa ser JPG, PNG ou WebP, até 2 MB." }, { status: 400 });
-    const admin = createAdminClient();
-    const ext = kind === "image/png" ? "png" : kind === "image/webp" ? "webp" : "jpg";
-    const path = `${user.id}/${randomUUID()}.${ext}`;
-    const { error } = await admin.storage.from("viva-partner-photos").upload(path, bytes, { contentType: kind, cacheControl: "31536000", upsert: false });
-    if (error) { console.error("VIVA partner photo", error); return NextResponse.json({ error: "Não consegui enviar a foto agora." }, { status: 500 }); }
-    photoUrl = admin.storage.from("viva-partner-photos").getPublicUrl(path).data.publicUrl;
+    const stored = await storePartnerPhoto(user.id, photo);
+    if ("error" in stored) return NextResponse.json({ error: stored.error }, { status: stored.status });
+    photoUrl = stored.url;
   }
   const { data, error } = await supabase.rpc("viva_partner_apply", { p_display_name: v.display_name, p_cref: v.cref, p_city: v.city, p_state: v.state, p_instagram: ig, p_whatsapp: wa, p_bio: v.bio, p_desired_code: code, p_photo_url: photoUrl });
   if (error) { console.error("VIVA partner apply", error); return NextResponse.json({ error: "Não consegui salvar seu cadastro. Confira os dados e tente de novo." }, { status: 400 }); }

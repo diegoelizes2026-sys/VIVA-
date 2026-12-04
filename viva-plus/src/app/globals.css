@@ -3458,3 +3458,20 @@ html:has(.an-page),body:has(.an-page){background:#F7F5FB}
 .pp-result-pick.has::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,rgba(30,10,60,.75))}
 .pp-result-pick:focus-visible{outline:3px solid #902EFF;outline-offset:2px}
 .pp-consent{padding:12px;border-radius:14px;background:#F3ECFF;align-items:flex-start!important;line-height:1.4}
+
+/* Foto do personal: trocar ou remover na hora (Área do Personal e painel) */
+.ppe{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border-radius:18px;background:#F7F3FE;text-align:left}
+.ppe-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ppe-avatar{position:relative;flex:none;display:grid;place-items:center;width:84px;height:84px;padding:0;border:3px solid #902EFF;border-radius:50%;background:#efe4fd;overflow:visible;cursor:pointer}
+.ppe-avatar img,.ppe-avatar>span{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.ppe-avatar>span{display:grid;place-items:center;font-size:34px;font-weight:950;color:#6410C9}
+.ppe-avatar i{position:absolute;right:-4px;bottom:-2px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#6410C9;border:2px solid #fff;color:#fff}.ppe-avatar i svg{width:16px;height:16px}
+.ppe-avatar:focus-visible,.ppe-btn:focus-visible{outline:3px solid #902EFF;outline-offset:2px}
+.ppe-side{display:grid;gap:3px;min-width:0;flex:1}.ppe-side b{font-size:15px;color:#1E1430}.ppe-side small{font-size:12.5px;color:#6B6080}
+.ppe-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ppe-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:12px;background:#6410C9;color:#fff;font:inherit;font-size:14px;font-weight:850;cursor:pointer}.ppe-btn svg{width:16px;height:16px}
+.ppe-btn.ghost{background:#fff;color:#b42318;border:1.5px solid #f1d4d1}
+.ppe-btn:disabled{opacity:.6;cursor:default}
+.ppe-ok,.ppe-err{margin:4px 0 0;font-size:13px;font-weight:700;line-height:1.35}.ppe-ok{color:#13803d}.ppe-err{color:#b42318}
+.ppe-spin{animation:ppe-spin 1s linear infinite}@keyframes ppe-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ppe-spin{animation:none}}
