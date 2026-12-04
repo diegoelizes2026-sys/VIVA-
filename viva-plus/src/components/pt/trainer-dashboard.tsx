@@ -7,6 +7,7 @@ import AccessRequests from "@/components/pt/access-requests";
 import StudentAvatar from "@/components/pt/student-avatar";
 import CheckoutActions from "@/app/(app)/planos/checkout-actions";
 import { createClient } from "@/lib/supabase/client";
+import { MpConnectCard } from "@/components/pt/online-payments";
 import { addDays, agoLabel, brlCents, engagement, inviteUrl, studentSituation, todayISO, weekStart, type PtCheckin, type PtFeedback, type PtPayment, type PtRoutine, type PtStudent } from "@/lib/personal-panel";
 import { FeedbackItem } from "@/components/pt/feedback";
 import StudentForm from "@/components/pt/student-form";
@@ -280,9 +281,10 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
       <div className="pp-page-head"><h1>Financeiro</h1></div>
       <section className="pp-tiles three">
         <div><span className="t-teal"><Wallet size={18} aria-hidden /></span><b>{brlCents(openTotal).replace(/\u00a0/g, " ")}</b><small>a receber</small></div>
-        <div><span className="t-red"><AlertTriangle size={18} aria-hidden /></span><b>{brlCents(lateTotal)}</b><small>atrasado</small></div>
-        <div><span className="t-green"><TrendingUp size={18} aria-hidden /></span><b>{brlCents(paidMonth)}</b><small>recebido no mês</small></div>
+        <div><span className="t-red"><AlertTriangle size={18} aria-hidden /></span><b>{brlCents(lateTotal).replace(/\u00a0/g, " ")}</b><small>atrasado</small></div>
+        <div><span className="t-green"><TrendingUp size={18} aria-hidden /></span><b>{brlCents(paidMonth).replace(/\u00a0/g, " ")}</b><small>recebido no mês</small></div>
       </section>
+      <MpConnectCard />
       <section className="pp-card"><div className="pp-card-head"><h2>Mensalidades em aberto</h2>{late.length > 0 && <em className="pp-badge bad">{late.length} atrasada{late.length > 1 ? "s" : ""}</em>}</div>
         {!payments.length ? <div className="pp-empty sm"><Wallet size={26} aria-hidden /><b>Nada em aberto</b><span>Lance as mensalidades na ficha de cada aluno, na aba Financeiro. Dá para mandar o lembrete pelo WhatsApp.</span></div>
           : <ul className="pp-pays">{payments.map(p => <li key={p.id}><Link href={`/personal/aluno/${p.student_link_id}?aba=financeiro`}>

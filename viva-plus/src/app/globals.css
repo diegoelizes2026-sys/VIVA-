@@ -3110,3 +3110,22 @@ html:has(.an-page),body:has(.an-page){background:#F7F5FB}
 .pp-scale [role=radiogroup] button.sel{border-color:var(--pp);background:var(--pp);color:#fff}
 .pp-scale-ends{display:flex;justify-content:space-between}.pp-scale-ends small{color:var(--pp-muted,#6b7280);font-size:12px;font-weight:700}
 .pp-wk-actions .pp-btn{white-space:nowrap}
+/* Etapa 7 — pagamento pelo app (Mercado Pago). */
+.pp-mp-list{margin:4px 0 14px;padding-left:20px;display:grid;gap:4px;font-size:14px;color:var(--pp-ink)}
+.pp-mp-meta{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--pp-muted);margin:8px 0 10px}.pp-mp-meta svg{flex:none;margin-top:2px;color:#16a34a}
+.pp-pay-val .pp-btn.sm{margin-left:8px;padding:7px 14px}
+.pp-pay-opt{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:1.5px solid var(--pp-line);border-radius:18px;background:#fff;color:var(--pp-ink);text-align:left;cursor:pointer}
+.pp-pay-opt svg{flex:none;color:var(--pp)}.pp-pay-opt span{display:grid;gap:2px}.pp-pay-opt b{font-size:16px}.pp-pay-opt small{color:var(--pp-muted);font-size:13px}
+.pp-pay-opt:disabled{opacity:.6;cursor:wait}.pp-pay-opt:not(:disabled):active{border-color:var(--pp);background:var(--pp-soft)}
+.pp-pix-qr{display:block;width:min(240px,70vw);aspect-ratio:1;margin:0 auto;border-radius:16px;border:1px solid var(--pp-line);background:#fff;padding:8px;image-rendering:pixelated}
+.pp-pix-code{display:grid;gap:6px;font-size:13px;font-weight:800;color:var(--pp-muted)}.pp-pix-code textarea{width:100%;min-width:0;border:1.5px solid var(--pp-line);border-radius:14px;padding:10px;font:500 12px/1.4 ui-monospace,monospace;color:var(--pp-ink);background:#faf7fe;resize:none;word-break:break-all}
+.pp-pay-wait{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--pp-ink);margin:0}
+.pp-spin{width:16px;height:16px;flex:none;border-radius:50%;border:2.5px solid var(--pp-soft);border-top-color:var(--pp);animation:pp-spin 0.9s linear infinite}
+@keyframes pp-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.pp-spin{animation:none}}
+.pp-pay-safe{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--pp-muted);margin:4px 0 0}.pp-pay-safe svg{color:#16a34a;flex:none}
+.pp-pay-done{display:grid;justify-items:center;gap:6px;text-align:center;padding:10px 0}.pp-pay-done svg{color:#16a34a}.pp-pay-done b{font-size:18px}.pp-pay-done span{color:var(--pp-muted);margin-bottom:8px}
+/* Números logo abaixo de um título de página (Financeiro): não sobem sobre o título; em 3 colunas, ícone em cima para o valor caber. */
+.pp-app.lux .pp-page-head+.pp-tiles{margin-top:0}
+.pp-app.lux .pp-tiles.three>*{grid-template-columns:minmax(0,1fr);padding:12px}
+.pp-app.lux .pp-tiles.three span{grid-row:auto;width:38px;height:38px;margin-bottom:6px;border-radius:13px}.pp-app.lux .pp-tiles.three span svg{width:20px;height:20px}
+.pp-app.lux .pp-tiles.three b{font-size:17px}

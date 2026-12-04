@@ -14,6 +14,7 @@ import AccessRequests from "@/components/pt/access-requests";
 import StudentAvatar from "@/components/pt/student-avatar";
 import { FeedbackItem } from "@/components/pt/feedback";
 import { TrainerWeeklyCheckins } from "@/components/pt/weekly-checkin";
+import { useAppPaid } from "@/components/pt/online-payments";
 import RoutineEditor from "@/components/pt/routine-editor";
 import StudentForm from "@/components/pt/student-form";
 import { MonthCalendar, ShareLink, Sheet, WeekStrip } from "@/components/pt/pt-ui";
@@ -174,6 +175,7 @@ function Finance({ student }: { student: PtStudent }) {
   const [list, setList] = useState<PtPayment[] | null>(null);
   const [adding, setAdding] = useState(false);
   const today = todayISO();
+  const appPaid = useAppPaid(student.id);
   useEffect(() => { sb.from("viva_pt_payments").select("*").eq("student_link_id", student.id).order("due_on", { ascending: false }).then(({ data }) => setList((data ?? []) as PtPayment[])); }, [sb, student.id]);
   if (!list) return <p className="pp-muted">Carregando…</p>;
   const month = today.slice(0, 7); const year = today.slice(0, 4);
@@ -203,7 +205,7 @@ function Finance({ student }: { student: PtStudent }) {
     <section className="pp-card">
       <h2>Cobranças</h2>
       {list.length ? <ul className="pp-payments">{list.map(p => { const late = !p.paid_on && p.due_on < today; return <li key={p.id} className={p.paid_on ? "paid" : late ? "late" : ""}>
-        <div><b>{brlCents(p.amount_cents)}</b><span>{p.description || "Mensalidade"} · vence {fmtDate(p.due_on)}</span><em>{p.paid_on ? `Pago em ${fmtDate(p.paid_on)}` : late ? "Atrasado" : "Em aberto"}</em></div>
+        <div><b>{brlCents(p.amount_cents)}</b><span>{p.description || "Mensalidade"} · vence {fmtDate(p.due_on)}</span><em>{p.paid_on ? `Pago em ${fmtDate(p.paid_on)}${appPaid.has(p.id) ? " · pelo app" : ""}` : late ? "Atrasado" : "Em aberto"}</em></div>
         <div className="pp-pay-actions">
           {!p.paid_on && student.whatsapp && <a href={waLink(student.whatsapp, `Oi, ${student.name.split(" ")[0]}! Passando para lembrar da mensalidade de ${brlCents(p.amount_cents)} com vencimento em ${fmtDate(p.due_on)}. Obrigado!`)} target="_blank" rel="noopener noreferrer" aria-label="Lembrar no WhatsApp" className="pp-wa"><WhatsAppIcon size={18} /></a>}
           <button type="button" className={"pp-btn sm " + (p.paid_on ? "ghost" : "")} onClick={() => togglePaid(p)}>{p.paid_on ? "Desfazer" : "Recebi"}</button>
