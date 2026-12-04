@@ -300,9 +300,12 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
     {tab === "mais" && <>
       <div className="pp-page-head"><h1>Mais</h1></div>
       <MyPublicPage />
+      <div className="pp-feats">
+        <Link href="/personal/anamneses" className="pp-feat"><span className="pp-gi t-blue"><ClipboardList size={22} aria-hidden /></span><b>Anamnese pelo celular</b><small>Mande o link: o aluno responde e você vê PAR-Q, saúde e rotina</small><em>Abrir <ChevronRight size={15} aria-hidden /></em></Link>
+        <Link href="/personal/relatorios" className="pp-feat"><span className="pp-gi t-green"><BarChart3 size={22} aria-hidden /></span><b>Relatórios</b><small>Alunos, frequência, receita, inadimplência e evolução, com gráficos</small><em>Ver relatórios <ChevronRight size={15} aria-hidden /></em></Link>
+      </div>
+      <h2 className="pp-sec-title">Ferramentas</h2>
       <section className="pp-more">
-        <Link href="/personal/anamneses"><span className="pp-gi t-blue"><ClipboardList size={22} aria-hidden /></span><span><b>Anamnese pelo celular</b><small>Mande o link: o aluno responde e você vê PAR-Q, saúde e rotina</small></span><ChevronRight size={18} aria-hidden /></Link>
-        <Link href="/personal/relatorios"><span className="pp-gi t-green"><BarChart3 size={22} aria-hidden /></span><span><b>Relatórios</b><small>Alunos, frequência, receita, inadimplência e evolução, com gráficos</small></span><ChevronRight size={18} aria-hidden /></Link>
         <Link href="/personal/planos"><span className="pp-gi t-pink"><Tag size={22} aria-hidden /></span><span><b>Planos e preços</b><small>O que você vende, na sua página com botão de contratar</small></span><ChevronRight size={18} aria-hidden /></Link>
         <Link href="/personal/agenda"><span className="pp-gi t-teal"><CalendarDays size={22} aria-hidden /></span><span><b>Agenda</b><small>Horários com os alunos, com aviso no celular</small></span><ChevronRight size={18} aria-hidden /></Link>
         <Link href="/personal/exercicios"><span className="pp-gi t-violet"><BookOpen size={22} aria-hidden /></span><span><b>Biblioteca de exercícios</b><small>Passo a passo e erros comuns para mandar ao aluno</small></span><ChevronRight size={18} aria-hidden /></Link>
