@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
-import { Camera, CheckCircle2, Clock3, Copy, Check } from "lucide-react";
+import { Camera, CheckCircle2, Clock3 } from "lucide-react";
+import CopyLink from "@/components/copy-link";
 import PartnerLocation from "@/components/partner-location";
 import CredentialSeal from "@/components/credential-seal";
 import { PUBLIC_SITE } from "@/lib/site";
@@ -28,7 +29,7 @@ export default function PartnerApply() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
-  const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
 
   const load = () => fetch("/api/partners/apply", { cache: "no-store" }).then(r => r.json()).then(d => {
     const p = d.profile as Profile | null; setProfile(p); setCode(d.code ?? null);
@@ -67,7 +68,7 @@ export default function PartnerApply() {
       <CredentialSeal size="lg" credentialedAt={profile.approved_at} cref={profile.cref ?? undefined} />
       <p className="pa-muted">O selo aparece no seu perfil no Radar de Personais e mostra aos alunos que seu CREF foi conferido pela VIVA+.</p>
       <p>Seu perfil já aparece no <b>Radar de Personais</b> para os usuários de <b>{profile.city}/{profile.state}</b> e região{profile.reviewer ? " e você é o responsável pela revisão dos treinos do app" : ""}.</p>
-      {link && <div className="pa-link"><span>{link}</span><button type="button" onClick={async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* */ } }}>{copied ? <Check size={16} /> : <Copy size={16} />} {copied ? "Copiado" : "Copiar"}</button></div>}
+      {link && <CopyLink link={link} />}
       <p className="pa-muted">Você ganha <b>R$ 10 por assinante do Pro</b> pelo seu link, sem limite, e <b>R$ 50 de bônus a cada 10 assinantes</b>. Acompanhe e saque em <a href="/indique">Indique e ganhe</a>.</p>
     </> : profile.status === "pending" ? <>
       <Clock3 className="pa-ic" aria-hidden />
