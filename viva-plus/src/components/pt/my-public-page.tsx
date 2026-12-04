@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Camera, ChevronRight, Globe, Pencil } from "lucide-react";
+import { BadgeCheck, Camera, ChevronRight, Globe, Pencil, Share2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ShareLink } from "@/components/pt/pt-ui";
 import { PUBLIC_SITE } from "@/lib/site";
@@ -27,25 +27,34 @@ export function MyPublicPage({ compact = false }: { compact?: boolean }) {
     setPage(p => p && { ...p, slug: r.slug! }); setSlug(r.slug!); setEditing(false); setMsg("Endereço atualizado!");
   }
 
-  return <section className="pp-card pp-mypage">
-    <div className="pp-mypage-head">
-      <span className="pp-mypage-photo">{page.photo_url
-        // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={page.photo_url} alt="" />
-        : <Camera size={22} aria-hidden />}</span>
-      <div><h2>Minha página de divulgação</h2><p className="pp-muted">Seu mini site com foto, CREF, onde você atende, WhatsApp, Instagram e o botão “Treinar comigo”. Coloque na bio do Instagram e mande para quem quer treinar.</p></div>
+  return <section className="pp-mypage" aria-labelledby="pp-mypage-title">
+    <div className="pp-mypage-hero">
+      <div className="pp-mypage-top">
+        <span className="pp-mypage-ic"><Share2 size={20} aria-hidden /></span>
+        <div><h2 id="pp-mypage-title">Minha página de divulgação</h2><p>Seu mini site para divulgar e receber alunos</p></div>
+      </div>
+      <div className="pp-mypage-preview">
+        <span className="pp-mypage-photo">{page.photo_url
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src={page.photo_url} alt="" />
+          : <Camera size={22} aria-hidden />}</span>
+        <span className="pp-mypage-who"><b>{page.display_name}</b><small><BadgeCheck size={14} aria-hidden />Personal Trainer · VIVA+</small></span>
+      </div>
+      <p className="pp-mypage-desc">Foto, CREF, onde você atende, WhatsApp, Instagram e o botão “Treinar comigo”. Coloque na bio do Instagram e mande para quem quer treinar.</p>
+      <ShareLink url={url} text={`Conheça meu trabalho como personal trainer. Treinos, acompanhamento e frequência pelo app VIVA+:`} />
+      <div className="pp-mypage-actions">
+        <a className="pp-btn" href={`/p/${page.slug}`} target="_blank" rel="noopener noreferrer"><Globe size={18} />Ver minha página</a>
+        <Link className="pp-btn" href="/parceiros#cadastro"><Camera size={18} />{page.photo_url ? "Trocar foto e texto" : "Colocar minha foto"}</Link>
+      </div>
     </div>
-    <ShareLink url={url} text={`Conheça meu trabalho como personal trainer. Treinos, acompanhamento e frequência pelo app VIVA+:`} />
-    <div className="pp-mypage-actions">
-      <a className="pp-btn" href={`/p/${page.slug}`} target="_blank" rel="noopener noreferrer"><Globe size={18} />Ver minha página</a>
-      <Link className="pp-btn ghost" href="/parceiros#cadastro"><Camera size={18} />{page.photo_url ? "Trocar foto e texto" : "Colocar minha foto"}</Link>
+    <div className="pp-mypage-body">
+      {!page.photo_url && <p className="pp-note"><Camera size={15} aria-hidden /> Sua página ainda está sem foto. Perfis com foto passam mais confiança e recebem mais contatos.</p>}
+      {!page.bio && <p className="pp-note">Escreva um texto “Sobre mim” (experiência, especialidades e resultados). Ele aparece na sua página.</p>}
+      {editing ? <div className="pp-mypage-slug">
+        <label className="pp-search"><span className="pp-slug-pre">vivamaiss.app.br/p/</span><input value={slug} maxLength={40} onChange={e => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} aria-label="Endereço da sua página" /></label>
+        <div className="pp-row-btns"><button type="button" className="pp-btn ghost sm" onClick={() => { setEditing(false); setSlug(page.slug!); setMsg(""); }}>Cancelar</button><button type="button" className="pp-btn sm" onClick={save} disabled={busy}>{busy ? "Salvando…" : "Salvar endereço"}</button></div>
+      </div> : <button type="button" className="pp-mypage-slugbtn" onClick={() => setEditing(true)}><span className="pp-gi t-violet"><Pencil size={17} aria-hidden /></span><span><b>Mudar o endereço da página</b><small>vivamaiss.app.br/p/{page.slug}</small></span><ChevronRight size={18} aria-hidden /></button>}
+      {msg && <p className={msg.endsWith("!") ? "pp-ok" : "pp-error"} role="status">{msg}</p>}
     </div>
-    {!page.photo_url && <p className="pp-note">Sua página ainda está sem foto. Perfis com foto passam mais confiança e recebem mais contatos.</p>}
-    {!page.bio && <p className="pp-note">Escreva um texto “Sobre mim” (experiência, especialidades e resultados). Ele aparece na sua página.</p>}
-    {editing ? <div className="pp-mypage-slug">
-      <label className="pp-search"><span className="pp-slug-pre">vivamaiss.app.br/p/</span><input value={slug} maxLength={40} onChange={e => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} aria-label="Endereço da sua página" /></label>
-      <div className="pp-row-btns"><button type="button" className="pp-btn ghost sm" onClick={() => { setEditing(false); setSlug(page.slug!); setMsg(""); }}>Cancelar</button><button type="button" className="pp-btn sm" onClick={save} disabled={busy}>{busy ? "Salvando…" : "Salvar endereço"}</button></div>
-    </div> : <button type="button" className="pp-link" onClick={() => setEditing(true)}><Pencil size={15} />Mudar o endereço da página</button>}
-    {msg && <p className={msg.endsWith("!") ? "pp-ok" : "pp-error"} role="status">{msg}</p>}
   </section>;
 }
