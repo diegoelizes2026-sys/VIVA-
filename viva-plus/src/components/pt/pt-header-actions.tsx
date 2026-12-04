@@ -20,7 +20,7 @@ export function PtMenu({ back }: { back: string }) {
   </>;
 }
 
-/** Sino: mostra um ponto quando há feedback de aluno sem resposta e leva até os feedbacks no Início. */
+/** Sino: mostra um ponto quando há feedback, check-in semanal ou mensagem de aluno sem resposta e leva até os feedbacks no Início. */
 export function PtBell() {
   const sb = useMemo(() => createClient(), []);
   const [count, setCount] = useState(0);
@@ -28,9 +28,10 @@ export function PtBell() {
     Promise.all([
       sb.from("viva_pt_checkins").select("id", { count: "exact", head: true }).not("feedback_at", "is", null).is("replied_at", null),
       sb.rpc("viva_pt_unread"),
-    ]).then(([f, u]) => setCount((f.count ?? 0) + (Array.isArray(u.data) ? (u.data as { unread: number }[]).reduce((t, x) => t + Number(x.unread), 0) : 0)));
+      sb.from("viva_pt_weekly_checkins").select("id", { count: "exact", head: true }).is("replied_at", null).gte("week_start", new Date(Date.now() - 28 * 864e5).toISOString().slice(0, 10)),
+    ]).then(([f, u, w]) => setCount((f.count ?? 0) + (w.count ?? 0) + (Array.isArray(u.data) ? (u.data as { unread: number }[]).reduce((t, x) => t + Number(x.unread), 0) : 0)));
   }, [sb]);
-  return <Link href="/personal#pp-avisos" className="pp-top-icon" aria-label={count ? `${count} ${count > 1 ? "avisos novos" : "aviso novo"}: feedbacks e mensagens` : "Avisos"}>
+  return <Link href="/personal#pp-avisos" className="pp-top-icon" aria-label={count ? `${count} ${count > 1 ? "avisos novos" : "aviso novo"}: feedbacks, check-ins e mensagens` : "Avisos"}>
     <Bell size={21} />{count > 0 && <i className="pp-dot" aria-hidden />}
   </Link>;
 }

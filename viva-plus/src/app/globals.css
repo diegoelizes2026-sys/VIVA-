@@ -3102,3 +3102,11 @@ html:has(.an-page),body:has(.an-page){background:#F7F5FB}
 .pp-report-photos h3{grid-column:1/-1;margin:0;font-size:14px}
 .pp-report-photos figure{margin:0}.pp-report-photos img{width:100%;max-height:300px;object-fit:contain;border-radius:8px}
 .pp-report-photos figcaption{font-size:12px;text-align:center}
+/* Etapa 6 — check-in semanal: notas de 1 a 5 com alvo de toque grande. */
+.pp-scale{border:0;margin:0;padding:0;min-width:0;display:grid;gap:8px}
+.pp-scale legend{display:grid;gap:2px;padding:0;margin-bottom:8px}.pp-scale legend b{font-size:15px}.pp-scale legend small{color:var(--pp-muted,#6b7280);font-size:13px}
+.pp-scale [role=radiogroup]{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pp-scale [role=radiogroup] button{min-height:46px;border:1.5px solid var(--pp-line);border-radius:14px;background:#fff;color:var(--pp-ink);font-size:17px;font-weight:900;cursor:pointer}
+.pp-scale [role=radiogroup] button.sel{border-color:var(--pp);background:var(--pp);color:#fff}
+.pp-scale-ends{display:flex;justify-content:space-between}.pp-scale-ends small{color:var(--pp-muted,#6b7280);font-size:12px;font-weight:700}
+.pp-wk-actions .pp-btn{white-space:nowrap}
