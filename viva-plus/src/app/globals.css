@@ -3219,3 +3219,19 @@ html:has(.an-page),body:has(.an-page){background:#F7F5FB}
 .ms-offers .ms-btn.block.hi-cta{background:#FFD43B;color:#2a1050}
 .ms-offer-note{font-size:12.5px;color:#6b5d7b}
 .pp-fee-note{margin:6px 2px 0;font-size:12px}
+/* Ilustrações de exercícios (wger / Everkinetic) */
+.pp-figs{margin:4px 0 10px;display:grid;gap:6px}
+.pp-figs-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pp-figs-row.many{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.pp-fig{position:relative;display:grid;place-items:center;aspect-ratio:1/1;border-radius:14px;background:#fff;border:1px solid #ece6f6;overflow:hidden}
+.pp-fig img{width:100%;height:100%;object-fit:contain;padding:6px}
+.pp-fig span{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:999px;background:#f3ecfd;color:#5a14b8;font-size:11px;font-weight:800}
+.pp-figs figcaption{font-size:11px;color:var(--pp-muted);line-height:1.4}
+.pp-figs figcaption a{color:inherit;text-decoration:underline}
+.pp-thumb{flex:none;width:44px;height:44px;border-radius:12px;background:#fff;border:1px solid #ece6f6;object-fit:contain;padding:3px}
+.pp-lib li button .pp-thumb{width:40px;height:40px;margin-right:2px}
+.pp-howto{margin-top:8px;padding:10px 12px;border-radius:14px;background:#faf7fe;display:grid;gap:6px}
+.pp-howto h4{margin:4px 0 0;font-size:13px}
+.pp-howto ol,.pp-howto ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:13.5px;line-height:1.45}
+.pp-howto ol{list-style:decimal}.pp-howto ul{list-style:disc}.pp-howto li{display:list-item}
+.pp-howto h4{color:var(--pp);font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}

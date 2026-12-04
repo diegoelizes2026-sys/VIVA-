@@ -1,4 +1,5 @@
 "use client";
+import { ExerciseHowTo } from "@/components/pt/exercise-howto";
 import StudentFiles from "@/components/pt/student-files";
 import PtChat from "@/components/pt/pt-chat";
 import { StudentPayments, StudentProfileCard } from "@/components/pt/student-account";
@@ -202,6 +203,7 @@ function LinkWorkouts({ linkId, section: fixed, trainerName = "Seu personal" }: 
         <dl className="pp-ex-info">{x.sets_reps && <div><dt>Séries</dt><dd>{x.sets_reps}</dd></div>}{x.load && <div><dt>Carga</dt><dd>{x.load}</dd></div>}{x.rest_seconds != null && x.rest_seconds > 0 && <div><dt>Intervalo</dt><dd>{restLabel(x.rest_seconds)}</dd></div>}</dl>
         {x.notes && <p className="pp-ex-obs">{x.notes}</p>}
         {videos.get(videoKey(x.name)) && <VideoToggle video={videos.get(videoKey(x.name))!} />}
+        <ExerciseHowTo name={x.name} />
         {session && <ExerciseLoad exercise={x} logs={loads.filter(l => l.exercise_key === videoKey(x.name))} today={today} onSaved={l => setLoads(all => [...all.filter(y => !(y.exercise_key === l.exercise_key && y.done_on === l.done_on)), ...(l.load_kg >= 0 && !l.deleted ? [l] : [])])} />}
         {session && x.rest_seconds ? <button type="button" className={"pp-btn ghost sm" + (timing ? " timing" : "")} onClick={() => setRest(timing ? null : { id: x.id, ends: Date.now() + x.rest_seconds! * 1000 })}><Timer size={16} />{timing ? `Descanso: ${Math.max(0, Math.ceil((rest!.ends - now) / 1000))}s (parar)` : `Descansar ${restLabel(x.rest_seconds)}`}</button> : null}
       </li>; })}</ul>
