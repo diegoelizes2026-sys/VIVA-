@@ -3059,3 +3059,46 @@ html:has(.an-page),body:has(.an-page){background:#F7F5FB}
 .pp-pay-list li.paid{opacity:.8}
 .pp-pay-val{display:inline-flex;align-items:center;gap:5px;flex:none;font-weight:900;font-variant-numeric:tabular-nums}.pp-pay-val svg{color:#16a34a}
 @media(max-width:420px){.pp-promo{grid-template-columns:minmax(0,1fr) 96px;gap:6px}.pp-promo-art{width:96px}.pp-promo-list{font-size:13.5px}}
+
+/* Etapa 5 — Avaliação física: consentimento, gráfico, comparação, postura e fotos */
+.pp-consent{display:flex;align-items:flex-start;gap:8px;margin:0;padding:10px 12px;border-radius:14px;background:#e9fbf1;color:#0b6b37;font-size:13px;line-height:1.45}
+.pp-consent svg{flex:none;margin-top:1px}.pp-consent .pp-link{padding:0;border:0;background:none;cursor:pointer;font-size:13px}
+.pp-consent-card{border-color:#c9b3ea!important;background:linear-gradient(135deg,#faf6ff,#fff)!important}
+.pp-chart{position:relative}
+.pp-chart svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}
+.pp-chart .grid{stroke:#eee6f8;stroke-width:1}
+.pp-chart .tick{fill:#6f6680;font-size:10px;font-weight:600;font-variant-numeric:tabular-nums}
+.pp-chart .line{fill:none;stroke:#6410C9;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.pp-chart .dot{fill:#6410C9;stroke:#fff;stroke-width:2}
+.pp-chart .cross{stroke:#c9b3ea;stroke-width:1;stroke-dasharray:3 3}
+.pp-chart-tip{position:absolute;top:0;transform:translateX(-50%);display:grid;padding:5px 9px;border-radius:10px;background:#21172c;color:#fff;font-size:12px;pointer-events:none;white-space:nowrap}
+.pp-chart-tip small{opacity:.75;font-size:11px}
+.pp-chart-table summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--pp)}
+.pp-chart-table table,.pp-cmp{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.pp-chart-table th,.pp-chart-table td,.pp-cmp th,.pp-cmp td{padding:7px 6px;border-bottom:1px solid var(--pp-line);text-align:right}
+.pp-chart-table th:first-child,.pp-chart-table td:first-child,.pp-cmp th:first-child,.pp-cmp td:first-child{text-align:left}
+.pp-cmp th{font-size:12px;color:var(--pp-muted)}.pp-cmp td small{color:var(--pp-muted)}
+.pp-cmp td.good{color:#15803d;font-weight:850}.pp-cmp td.bad{color:#b91c1c;font-weight:850}
+.pp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pp-cmp-sel select{height:42px}
+.pp-posture{display:grid;gap:4px;padding:10px 12px;border-radius:14px;background:#faf7fe;font-size:13.5px}
+.pp-posture ul{margin:0;padding-left:18px;list-style:disc}.pp-posture p{margin:0;color:#3d3449}
+.pp-posture-fs{display:grid;gap:10px;margin:0;padding:12px;border:1px solid var(--pp-line);border-radius:16px;min-width:0}
+.pp-posture-fs legend{padding:0 6px;font-size:13px;font-weight:800;color:#4a3b5a}.pp-posture-fs legend small{font-weight:600;color:var(--pp-muted)}
+.pp-posture-fs>div{display:grid;gap:6px}.pp-posture-fs>div>span{font-size:12px;font-weight:800;color:var(--pp-muted)}
+.pp-photo-up{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.pp-photo-compare{display:grid;gap:12px}
+.pp-photo-compare figure{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.pp-photo-compare figcaption{grid-column:1/-1;font-size:13px;font-weight:850}
+.pp-photo-compare div{display:grid;gap:4px}.pp-photo-compare img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;background:#f1eaf9}
+.pp-photo-compare small{font-size:11.5px;color:var(--pp-muted);text-align:center}
+.pp-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.pp-photo-grid li{position:relative;display:grid;gap:3px}
+.pp-photo-grid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#f1eaf9}
+.pp-photo-grid small{font-size:11px;color:var(--pp-muted)}
+.pp-photo-grid .pp-icon-btn{position:absolute;top:6px;right:6px;width:30px;height:30px}
+.pp-report section{break-inside:avoid}
+.pp-report-photos>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.pp-report-photos h3{grid-column:1/-1;margin:0;font-size:14px}
+.pp-report-photos figure{margin:0}.pp-report-photos img{width:100%;max-height:300px;object-fit:contain;border-radius:8px}
+.pp-report-photos figcaption{font-size:12px;text-align:center}
