@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, BookOpen, MessageCircle, CalendarDays, Hand, CalendarClock, Check, MapPin, ChevronRight, ClipboardList, Dumbbell, LineChart, Link2, MessageSquareText, Plus, Search, Send, Sparkles, TrendingUp, UserPlus, Users, Video, Wallet, Gift } from "lucide-react";
+import { AlertTriangle, BookOpen, CalendarCheck, MessageCircle, CalendarDays, Hand, CalendarClock, Check, MapPin, ChevronRight, ClipboardList, Dumbbell, LineChart, Link2, MessageSquareText, Plus, Search, Send, Sparkles, TrendingUp, UserPlus, Users, Video, Wallet, Gift } from "lucide-react";
 import { useRouter } from "next/navigation";
 import AccessRequests from "@/components/pt/access-requests";
 import StudentAvatar from "@/components/pt/student-avatar";
@@ -17,6 +17,7 @@ import type { PtTab } from "@/components/pt/pt-tabbar";
 import { PUBLIC_SITE } from "@/lib/site";
 
 type Filter = "active" | "inactive" | "risk" | "pending" | "late";
+type WeeklyPending = { id: string; student_link_id: string; week_start: string; satisfaction: number; energy: number; difficulty: number; struggles: string[] };
 type RoutineRow = Pick<PtRoutine, "id" | "student_link_id" | "name" | "ends_on">;
 const TABS: PtTab[] = ["inicio", "alunos", "treinos", "financeiro", "mais"];
 const dm = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
@@ -33,6 +34,7 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
   const [adding, setAdding] = useState(false); const [created, setCreated] = useState<PtStudent | null>(null);
   const [err, setErr] = useState("");
   const [feedbacks, setFeedbacks] = useState<PtFeedback[]>([]);
+  const [weekly, setWeekly] = useState<WeeklyPending[]>([]);
   const [unread, setUnread] = useState<{ link_id: string; unread: number; name: string }[]>([]);
   const [joinCode, setJoinCode] = useState<string | null>(null);
   const [refCode, setRefCode] = useState<string | null>(null);
@@ -50,6 +52,9 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
     // Personal sem endereço no mapa não aparece no Radar por distância: avisa no Início.
     supabase.auth.getUser().then(({ data: { user } }) => user && supabase.from("viva_partner_profiles").select("service_lat").eq("user_id", user.id).maybeSingle().then(({ data }) => setOnMap(data ? data.service_lat != null : null)));
     supabase.from("viva_plans").select("monthly_price_brl").eq("id", "personal_extra").maybeSingle().then(({ data }) => data && setExtraPrice(Number(data.monthly_price_brl)));
+    // Check-ins semanais que o personal ainda não respondeu (últimas 4 semanas).
+    supabase.from("viva_pt_weekly_checkins").select("id,student_link_id,week_start,satisfaction,energy,difficulty,struggles").is("replied_at", null).gte("week_start", addDays(todayISO(), -28)).order("week_start", { ascending: false }).limit(30)
+      .then(({ data, error }) => { if (error) console.error("VIVA pt weekly pending", error); setWeekly((data ?? []) as WeeklyPending[]); });
     supabase.rpc("viva_pt_unread").then(({ data }) => setUnread(Array.isArray(data) ? (data as { link_id: string; unread: number; name: string }[]).map(x => ({ ...x, unread: Number(x.unread) })) : []));
     supabase.rpc("viva_pt_my_join_code").then(({ data }) => setJoinCode(typeof data === "string" ? data : null));
     fetch("/api/referral").then(r => (r.ok ? r.json() : null)).then(d => setRefCode(typeof d?.code === "string" ? d.code : null)).catch(() => null);
@@ -220,6 +225,15 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
           <StudentAvatar name={u.name} path={students.find(s => s.id === u.link_id)?.photo_path ?? null} />
           <span className="pp-st-main"><b>{u.name}</b><small>{u.unread === 1 ? "1 mensagem nova" : `${u.unread} mensagens novas`}</small></span>
           <ChevronRight size={18} aria-hidden /></Link></li>)}</ul>
+      </section>}
+
+      {weekly.length > 0 && <section className="pp-card">
+        <div className="pp-card-head"><h2><CalendarCheck size={18} aria-hidden /> Check-ins da semana</h2><em className="pp-badge warn">{weekly.length}</em></div>
+        <ul className="pp-students">{weekly.map(w => { const st = students.find(x => x.id === w.student_link_id); const alert = w.satisfaction <= 2 || w.energy <= 2 || w.struggles.includes("dor");
+          return <li key={w.id}><Link href={`/personal/aluno/${w.student_link_id}`}>
+            <StudentAvatar name={st?.name ?? "Aluno"} path={st?.photo_path ?? null} />
+            <span className="pp-st-main"><b>{st?.name ?? "Aluno"}</b><small>{alert && <i className="pp-sit bad">{w.struggles.includes("dor") ? "Relatou dor" : "Semana difícil"}</i>}Satisfação {w.satisfaction}/5 · disposição {w.energy}/5 · responder</small></span>
+            <ChevronRight size={18} aria-hidden /></Link></li>; })}</ul>
       </section>}
 
       {feedbacks.length > 0 && <section className="pp-card" id="pp-feedbacks">

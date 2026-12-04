@@ -13,6 +13,7 @@ import LoadProgress from "@/components/pt/load-progress";
 import AccessRequests from "@/components/pt/access-requests";
 import StudentAvatar from "@/components/pt/student-avatar";
 import { FeedbackItem } from "@/components/pt/feedback";
+import { TrainerWeeklyCheckins } from "@/components/pt/weekly-checkin";
 import RoutineEditor from "@/components/pt/routine-editor";
 import StudentForm from "@/components/pt/student-form";
 import { MonthCalendar, ShareLink, Sheet, WeekStrip } from "@/components/pt/pt-ui";
@@ -91,6 +92,11 @@ export default function TrainerStudent({ id, initialTab }: { id: string; initial
         <p className="pp-muted">{student.experimental_until >= todayISO() ? `Experimental até ${fmtDate(student.experimental_until)}.` : `O período experimental acabou em ${fmtDate(student.experimental_until)}.`} Quando o aluno fechar o plano, efetive para tirar o selo.</p>
         <button type="button" className="pp-btn" onClick={() => update({ experimental_until: null })}>Efetivar aluno</button>
       </section>}
+      {student.student_id && <section className="pp-card">
+        <h2>Check-in semanal</h2>
+        <p className="pp-muted">Toda sexta à noite o aluno recebe um lembrete para contar como foi a semana (satisfação, disposição, dificuldade e o que atrapalhou).</p>
+        <label className="pp-check"><input type="checkbox" checked={student.weekly_checkin !== false} onChange={e => update({ weekly_checkin: e.target.checked })} /> Pedir check-in semanal para {student.name.split(" ")[0]}</label>
+      </section>}
       <section className="pp-card pp-danger-zone">
         <button type="button" className="pp-btn" onClick={() => update({ status: student.status === "active" ? "inactive" : "active" })}>{student.status === "active" ? "Inativar aluno" : "Reativar aluno"}</button>
         <small className="pp-muted">{student.status === "active" ? "Aluno inativo deixa de ver os treinos e sai das suas contas de retenção." : "O aluno volta a ver os treinos."}</small>
@@ -154,6 +160,7 @@ function Overview({ student, checkins, setCheckins, onTab, onNotes, onEdit }: { 
       <h2><History size={18} aria-hidden /> Últimos treinos e feedbacks</h2>
       {checkins.length ? <ul className="pp-fbs">{checkins.slice(0, 10).map(c => <FeedbackItem key={c.id} item={c} canReply onChange={x => setCheckins(l => l.map(y => (y.id === x.id ? x : y)))} />)}</ul> : <p className="pp-muted">Nenhum treino registrado ainda.</p>}
     </section>
+    {student.student_id && <TrainerWeeklyCheckins linkId={student.id} enabled={student.weekly_checkin !== false} />}
     <section className="pp-card">
       <h2><StickyNote size={18} aria-hidden /> Anotações</h2>
       <textarea className="pp-notes" maxLength={5000} value={notes} onChange={ev => setNotes(ev.target.value)} onBlur={saveNotes} placeholder="Digite suas anotações aqui… (lesões, preferências, evolução). Só você vê." />

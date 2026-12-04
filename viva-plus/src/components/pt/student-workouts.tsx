@@ -10,6 +10,7 @@ import { addDays, engagement, fmtDate, num, restLabel, todayISO, videoKey, waLin
 import { VideoToggle } from "@/components/pt/pt-video";
 import { weekdaysLabel } from "@/lib/personal-panel";
 import { FeedbackForm, FeedbackItem } from "@/components/pt/feedback";
+import { StudentWeeklyCheckin } from "@/components/pt/weekly-checkin";
 import Assessments from "@/components/pt/assessments";
 import LoadProgress from "@/components/pt/load-progress";
 import { Sheet } from "@/components/pt/pt-ui";
@@ -59,7 +60,7 @@ export default function StudentWorkouts({ embedded = false, section }: { embedde
       <StudentPayments linkId={t.link_id} trainerName={t.trainer_name} whatsapp={t.whatsapp} />
       <StudentFiles linkId={t.link_id} trainer={false} />
       <button type="button" className="pp-text-danger pp-leave" onClick={() => leave(t)}>Sair do acompanhamento com {t.trainer_name.split(" ")[0]}</button>
-    </> : <LinkWorkouts key={t.link_id + section} linkId={t.link_id} section={section} />}
+    </> : <LinkWorkouts key={t.link_id + section} linkId={t.link_id} section={section} trainerName={t.trainer_name} />}
   </div>;
   return <div className="pp-stack">
     {trainers.length > 1 && <div className="pp-chips">{trainers.map(x => <button key={x.link_id} type="button" className={x.link_id === t.link_id ? "sel" : ""} onClick={() => setLink(x.link_id)}>{x.trainer_name}</button>)}</div>}
@@ -74,7 +75,7 @@ export default function StudentWorkouts({ embedded = false, section }: { embedde
   </div>;
 }
 
-function LinkWorkouts({ linkId, section: fixed }: { linkId: string; section?: StudentSection }) {
+function LinkWorkouts({ linkId, section: fixed, trainerName = "Seu personal" }: { linkId: string; section?: StudentSection; trainerName?: string }) {
   const sb = useMemo(() => createClient(), []);
   const [routines, setRoutines] = useState<PtRoutine[] | null>(null);
   const [workouts, setWorkouts] = useState<PtWorkout[]>([]);
@@ -151,6 +152,7 @@ function LinkWorkouts({ linkId, section: fixed }: { linkId: string; section?: St
   </>;
   if (section === "avaliacoes") return <>{nav}<Assessments linkId={linkId} editable={false} /><LoadProgress key={loads.length} linkId={linkId} forStudent /></>;
   if (section === "feedbacks") return <>{nav}
+    <StudentWeeklyCheckin linkId={linkId} trainerName={trainerName} />
     <section className="pp-card"><h2><MessageSquareText size={18} aria-hidden /> Seus feedbacks e respostas</h2>
       <p className="pp-muted">Depois de cada treino, conte como foi. Seu personal responde por aqui.</p>
       {withFeedback.length ? <ul className="pp-fbs">{withFeedback.map(c => <FeedbackItem key={c.id} item={c} canReply={false} />)}</ul> : <p className="pp-muted">Nenhum feedback ainda. Conclua um treino para mandar o primeiro.</p>}
