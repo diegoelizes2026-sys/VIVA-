@@ -16,7 +16,7 @@ export type PtTab = (typeof PT_TABS)[number]["id"];
 export default function PtTabBar() {
   const path = usePathname() || "/personal";
   const aba = useSearchParams().get("aba");
-  const active: PtTab = path.startsWith("/personal/aluno") ? "alunos" : path.startsWith("/personal/videos") ? "mais"
+  const active: PtTab = path.startsWith("/personal/aluno") ? "alunos" : /^\/personal\/(videos|anamneses|exercicios)/.test(path) ? "mais"
     : (PT_TABS.some(t => t.id === aba) ? aba : "inicio") as PtTab;
   return <nav className="pp-tabbar" aria-label="Painel do Personal">
     {PT_TABS.map(({ id, label, icon: Icon }) => <Link key={id} href={id === "inicio" ? "/personal" : `/personal?aba=${id}`} className={active === id ? "on" : ""} aria-current={active === id ? "page" : undefined} replace={path === "/personal"} scroll={false}>
