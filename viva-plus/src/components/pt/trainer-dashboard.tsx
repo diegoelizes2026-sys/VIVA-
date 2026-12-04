@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, BookOpen, CalendarCheck, MessageCircle, CalendarDays, Hand, CalendarClock, Check, MapPin, ChevronRight, ClipboardList, Dumbbell, LineChart, Link2, MessageSquareText, Plus, Search, Send, Sparkles, TrendingUp, UserPlus, Users, Video, Wallet, Gift, BarChart3, Tag } from "lucide-react";
+import { AlertTriangle, BookOpen, CalendarCheck, MessageCircle, CalendarDays, Hand, CalendarClock, Check, MapPin, ChevronRight, ClipboardList, Dumbbell, LineChart, Link2, MessageSquareText, Plus, Search, Send, Sparkles, TrendingUp, UserPlus, Users, Video, Wallet, Gift, BarChart3, Tag, Images } from "lucide-react";
 import { useRouter } from "next/navigation";
 import AccessRequests from "@/components/pt/access-requests";
 import StudentAvatar from "@/components/pt/student-avatar";
@@ -302,6 +302,7 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
       <MyPublicPage />
       <div className="pp-feats">
         <Link href="/personal/anamneses" className="pp-feat"><span className="pp-gi t-blue"><ClipboardList size={22} aria-hidden /></span><b>Anamnese pelo celular</b><small>Mande o link: o aluno responde e você vê PAR-Q, saúde e rotina</small><em>Abrir <ChevronRight size={15} aria-hidden /></em></Link>
+        <Link href="/personal/resultados" className="pp-feat"><span className="pp-gi t-pink"><Images size={22} aria-hidden /></span><b>Resultados de alunos</b><small>Antes e depois na sua página, com autorização do aluno</small><em>Cadastrar <ChevronRight size={15} aria-hidden /></em></Link>
         <Link href="/personal/relatorios" className="pp-feat"><span className="pp-gi t-green"><BarChart3 size={22} aria-hidden /></span><b>Relatórios</b><small>Alunos, frequência, receita, inadimplência e evolução, com gráficos</small><em>Ver relatórios <ChevronRight size={15} aria-hidden /></em></Link>
       </div>
       <h2 className="pp-sec-title">Ferramentas</h2>
