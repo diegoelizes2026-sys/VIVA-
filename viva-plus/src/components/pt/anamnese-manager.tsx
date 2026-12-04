@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { PUBLIC_SITE } from "@/lib/site";
 import { QUESTIONS, SECTIONS, bmi, parqAlerts, type Answers } from "@/lib/anamnese";
 
+export type AnamneseItem = Item;
 type Item = { id: string; token: string; student_name: string; student_whatsapp: string | null; extra_questions: string[] | null; status: "sent" | "answered"; answers: Answers | null; created_at: string; answered_at: string | null; student_link_id: string | null };
 type Student = { id: string; name: string; whatsapp: string | null; status: string; is_demo?: boolean };
 const date = (s: string) => new Date(s).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
@@ -117,7 +118,7 @@ function CopyLink({ text }: { text: string }) {
   return <button type="button" className="pp-btn ghost sm" onClick={async () => { try { await navigator.clipboard.writeText(text); setOk(true); setTimeout(() => setOk(false), 2000); } catch { /* sem permissão */ } }}>{ok ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}{ok ? "Copiado" : "Copiar link"}</button>;
 }
 
-function AnswersView({ item }: { item: Item }) {
+export function AnswersView({ item }: { item: Item }) {
   const a = item.answers || {};
   const alerts = parqAlerts(a);
   const imc = bmi(a);

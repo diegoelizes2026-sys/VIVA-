@@ -1,4 +1,5 @@
 "use client";
+import StudentFiles from "@/components/pt/student-files";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Bot, Camera, Check, ChevronRight, ClipboardList, Dumbbell, MessageSquareText, Play, Ruler, Timer, Trophy, X } from "lucide-react";
@@ -50,6 +51,7 @@ export default function StudentWorkouts({ embedded = false, section }: { embedde
         {t.instagram && <a href={`https://instagram.com/${t.instagram.replace(/^@/, "")}`} target="_blank" rel="noopener noreferrer"><span className="pp-gi t-pink"><Camera size={22} aria-hidden /></span><span><b>Instagram</b><small>@{t.instagram.replace(/^@/, "")}</small></span><ChevronRight size={18} aria-hidden /></a>}
         <Link href="/saude"><span className="pp-gi t-violet"><Bot size={22} aria-hidden /></span><span><b>Personal com IA da VIVA</b><small>Dúvidas a qualquer hora, água, sono e alimentação</small></span><ChevronRight size={18} aria-hidden /></Link>
       </section>
+      <StudentFiles linkId={t.link_id} trainer={false} />
       <button type="button" className="pp-text-danger pp-leave" onClick={() => leave(t)}>Sair do acompanhamento com {t.trainer_name.split(" ")[0]}</button>
     </> : <LinkWorkouts key={t.link_id + section} linkId={t.link_id} section={section} />}
   </div>;

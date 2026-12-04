@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, ChevronLeft, Dumbbell, History, Link2, Pencil, Plus, Ruler, StickyNote, Trash2, UserRound, Wallet } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { addDays, agoLabel, brlCents, engagement, fmtDate, inviteUrl, levelLabel, parseBrl, todayISO, waLink, type PtFeedback, type PtPayment, type PtStudent } from "@/lib/personal-panel";
+import { addDays, agoLabel, brlCents, engagement, fmtDate, followTime, inviteUrl, levelLabel, studentSituation, parseBrl, todayISO, waLink, type PtFeedback, type PtPayment, type PtStudent } from "@/lib/personal-panel";
 import Assessments from "@/components/pt/assessments";
+import StudentAnamnese from "@/components/pt/student-anamnese";
+import StudentFiles from "@/components/pt/student-files";
 import LoadProgress from "@/components/pt/load-progress";
 import AccessRequests from "@/components/pt/access-requests";
 import StudentAvatar from "@/components/pt/student-avatar";
@@ -15,21 +17,28 @@ import StudentForm from "@/components/pt/student-form";
 import { MonthCalendar, ShareLink, Sheet, WeekStrip } from "@/components/pt/pt-ui";
 import WhatsAppIcon from "@/components/whatsapp-icon";
 
-type Tab = "inicio" | "treinos" | "avaliacoes" | "financeiro" | "opcoes";
+type Tab = "inicio" | "treinos" | "avaliacoes" | "anamnese" | "financeiro" | "documentos" | "opcoes";
+const TABS: [Tab, string][] = [["inicio", "Início"], ["treinos", "Treinos"], ["avaliacoes", "Avaliações"], ["anamnese", "Anamnese"], ["financeiro", "Financeiro"], ["documentos", "Documentos"], ["opcoes", "Opções"]];
 
 /** Ficha do aluno no Painel do Personal. */
 export default function TrainerStudent({ id, initialTab }: { id: string; initialTab?: string }) {
   const sb = useMemo(() => createClient(), []);
   const router = useRouter();
   const [s, setS] = useState<PtStudent | null | undefined>(undefined);
-  const [tab, setTab] = useState<Tab>((["inicio", "treinos", "avaliacoes", "financeiro", "opcoes"].includes(initialTab ?? "") ? initialTab : "inicio") as Tab);
+  const [tab, setTab] = useState<Tab>((TABS.some(([t]) => t === initialTab) ? initialTab : "inicio") as Tab);
+  const [lateCount, setLateCount] = useState(0);
   const [checkins, setCheckins] = useState<PtFeedback[]>([]);
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
     sb.from("viva_pt_students").select("*").eq("id", id).maybeSingle().then(({ data }) => setS((data as PtStudent) ?? null));
+    // Inadimplência é automática: mensalidades vencidas e não pagas.
+    sb.from("viva_pt_payments").select("id", { count: "exact", head: true }).eq("student_link_id", id).is("paid_on", null).lt("due_on", todayISO()).then(({ count }) => setLateCount(count ?? 0));
     sb.from("viva_pt_checkins").select("*").eq("student_link_id", id).gte("done_on", addDays(todayISO(), -400)).order("done_on", { ascending: false }).then(({ data }) => setCheckins((data ?? []) as PtFeedback[]));
   }, [sb, id]);
+
+  // Faixa de abas com rolagem no celular: mantém a aba aberta visível.
+  useEffect(() => { document.querySelector(".pp-tabs.many .sel")?.scrollIntoView({ inline: "center", block: "nearest" }); }, [tab, s]);
 
   if (s === undefined) return <p className="pp-muted pp-loading">Carregando aluno…</p>;
   if (s === null) return <div className="pp-empty"><b>Aluno não encontrado</b><Link className="pp-btn" href="/personal">Voltar aos alunos</Link></div>;
@@ -51,17 +60,20 @@ export default function TrainerStudent({ id, initialTab }: { id: string; initial
     <Link href="/personal" className="pp-back"><ChevronLeft size={18} />Seus alunos</Link>
     <header className="pp-student-head">
       <StudentAvatar name={student.name} path={student.photo_path} size="lg" />
-      <div><h1>{student.name}</h1><p>{student.is_demo ? "Aluna de exemplo (fictícia) · " : ""}{student.status === "inactive" ? "Inativo" : student.student_id ? "Acesso autorizado" : student.pending_student_id ? "Pediu acesso" : "Ainda não entrou pelo link"}{student.goal ? ` · ${student.goal}` : ""}{student.level ? ` · ${levelLabel(student.level)}` : ""}</p></div>
+      <div><h1>{student.name}</h1><p>{student.is_demo ? "Aluna de exemplo (fictícia) · " : ""}{student.status === "inactive" ? "Inativo" : student.student_id ? "Acesso autorizado" : student.pending_student_id ? "Pediu acesso" : "Ainda não entrou pelo link"}{student.goal ? ` · ${student.goal}` : ""}{student.level ? ` · ${levelLabel(student.level)}` : ""}</p>
+        <div className="pp-student-tags">{(() => { const sit = studentSituation(student, lateCount); return <em className={"pp-badge " + sit.tone}>{sit.label}</em>; })()}{followTime(student) && <small>{followTime(student)}</small>}</div></div>
       {student.whatsapp && <a className="pp-wa lg" href={waLink(student.whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="Conversar no WhatsApp"><WhatsAppIcon size={22} /></a>}
     </header>
     <AccessRequests students={[student]} only={student.id} onChange={c => (c.deleted ? router.replace("/personal") : setS(c.row))} />
-    <nav className="pp-tabs" role="tablist">
-      {([["inicio", "Início"], ["treinos", "Treinos"], ["avaliacoes", "Avaliações"], ["financeiro", "Financeiro"], ["opcoes", "Opções"]] as [Tab, string][]).map(([t, l]) => <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? "sel" : ""} onClick={() => setTab(t)}>{l}</button>)}
+    <nav className="pp-tabs many" role="tablist">
+      {TABS.map(([t, l]) => <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? "sel" : ""} onClick={() => setTab(t)}>{l}</button>)}
     </nav>
     {tab === "inicio" && <Overview student={student} checkins={checkins} setCheckins={setCheckins} onTab={setTab} onNotes={notes => update({ notes })} onEdit={() => setEditing(true)} />}
     {tab === "treinos" && <RoutineEditor student={student} />}
     {tab === "avaliacoes" && <><Assessments linkId={student.id} editable /><LoadProgress linkId={student.id} forStudent={false} /></>}
+    {tab === "anamnese" && <StudentAnamnese student={student} />}
     {tab === "financeiro" && <Finance student={student} />}
+    {tab === "documentos" && <StudentFiles linkId={student.id} trainer />}
     {tab === "opcoes" && <div className="pp-stack">
       <section className="pp-card pp-menu">
         {student.whatsapp && <a href={waLink(student.whatsapp)} target="_blank" rel="noopener noreferrer"><span className="wa"><WhatsAppIcon /></span>Conversar no WhatsApp</a>}
@@ -72,6 +84,11 @@ export default function TrainerStudent({ id, initialTab }: { id: string; initial
         <p className="pp-muted">{student.student_id ? "Acesso autorizado: o aluno vê você e os treinos na área Saúde da VIVA." : "Mande este link para o aluno. Ele cria a conta grátis e pede acesso; você autoriza e ele passa a ver os treinos."}</p>
         <ShareLink url={inviteUrl(student.invite_code)} text={`Oi, ${student.name.split(" ")[0]}! Seus treinos ficam na VIVA+. Entre por este link:`} whatsapp={student.whatsapp} />
       </section>
+      {student.experimental_until && <section className="pp-card">
+        <h2>Período experimental</h2>
+        <p className="pp-muted">{student.experimental_until >= todayISO() ? `Experimental até ${fmtDate(student.experimental_until)}.` : `O período experimental acabou em ${fmtDate(student.experimental_until)}.`} Quando o aluno fechar o plano, efetive para tirar o selo.</p>
+        <button type="button" className="pp-btn" onClick={() => update({ experimental_until: null })}>Efetivar aluno</button>
+      </section>}
       <section className="pp-card pp-danger-zone">
         <button type="button" className="pp-btn" onClick={() => update({ status: student.status === "active" ? "inactive" : "active" })}>{student.status === "active" ? "Inativar aluno" : "Reativar aluno"}</button>
         <small className="pp-muted">{student.status === "active" ? "Aluno inativo deixa de ver os treinos e sai das suas contas de retenção." : "O aluno volta a ver os treinos."}</small>

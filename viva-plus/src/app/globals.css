@@ -3000,3 +3000,23 @@ html:has(.an-page),body:has(.an-page){background:#F7F5FB}
 .pp-promo .pp-brand{color:#6410C9!important}.pp-promo .pp-brand span{color:#8b3de8!important}.pp-promo .pp-brand em{background:#efe5ff!important;color:#6410C9!important}
 @media(min-width:769px){.pp-app.lux .pp-tiles>*{grid-template-columns:minmax(0,1fr)}.pp-app.lux .pp-tiles span{grid-row:auto;margin-bottom:8px}.pp-app.lux .pp-tiles b{font-size:24px}}
 .pp-lib-body ol{list-style:decimal}.pp-lib-body ul{list-style:disc}.pp-an-extra ol{list-style:decimal}.pp-an-alert ul{list-style:disc}
+
+/* Etapa 2 — Gestão de alunos: abas da ficha, situação, documentos */
+.pp-tabs.many{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pp-tabs.many::-webkit-scrollbar{display:none}
+.pp-tabs.many button{flex:1 0 auto;padding:0 13px;font-size:12.5px}
+.pp-student-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
+.pp-student-tags small{font-size:12.5px;font-weight:700;color:var(--pp-muted)}
+.pp-files-up{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.pp-files{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.pp-files li{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--pp-line);border-radius:16px;background:#fcfaff;min-width:0}
+.pp-files .pp-gi{width:40px;height:40px;border-radius:13px}
+.pp-files-name{display:grid;gap:2px;flex:1;min-width:0}
+.pp-files-name b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-files-name small{font-size:12px;color:var(--pp-muted)}
+.pp-files-btns{display:flex;gap:4px;flex:none}
+.pp-icon-btn{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:12px;background:var(--pp-soft);color:var(--pp);cursor:pointer}
+.pp-icon-btn.danger{background:#fff1f1;color:#b91c1c}
+.sf-clear{justify-self:start;border:0;background:none;padding:0;cursor:pointer}
+.pp-sit{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:99px;font-style:normal;font-size:11px;font-weight:850;vertical-align:1px}.pp-sit.bad{background:#fee2e2;color:#b91c1c}.pp-sit.warn{background:#fef3c7;color:#a16207}
+@media(max-width:480px){.pp-files li{flex-wrap:wrap}.pp-files-name{flex-basis:calc(100% - 56px)}.pp-files-name b{white-space:normal;overflow-wrap:anywhere}.pp-files-btns{width:100%;justify-content:flex-end}}

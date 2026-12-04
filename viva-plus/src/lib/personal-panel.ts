@@ -2,7 +2,7 @@ import { PUBLIC_SITE } from "@/lib/site";
 // Painel do Personal: tipos, datas, frequência e engajamento (usado pelo personal e pelo aluno).
 
 export type PtStudent = { id: string; trainer_id: string; student_id: string | null; name: string; whatsapp: string | null; email: string | null; goal: string | null; level: Level | null; monthly_fee_cents: number | null; due_day: number | null; notes: string | null; status: "active" | "inactive"; invite_code: string; linked_at: string | null; created_at: string; pending_student_id: string | null; requested_at: string | null; request_name: string | null; request_email: string | null; origin: "invite" | "link"; photo_path: string | null; is_demo?: boolean;
-  sex?: "feminino" | "masculino" | "outro" | null; birth_date?: string | null; height_cm?: number | null; weekly_days?: number | null; health_notes?: string | null; start_on?: string | null };
+  sex?: "feminino" | "masculino" | "outro" | null; birth_date?: string | null; height_cm?: number | null; weekly_days?: number | null; health_notes?: string | null; start_on?: string | null; experimental_until?: string | null };
 export type Level = "iniciante" | "intermediario" | "avancado";
 export type PtRoutine = { id: string; student_link_id: string; name: string; goal: string | null; level: Level | null; starts_on: string | null; ends_on: string | null; archived: boolean; position: number; created_at: string };
 export type PtWorkout = { id: string; routine_id: string; name: string; notes: string | null; position: number };
@@ -134,3 +134,26 @@ export const num = (v: number | null) => (v == null ? "" : Number(v).toLocaleStr
 
 // ---- Evolução de cargas ----
 export type PtLoadLog = { id: string; student_link_id: string; exercise_id: string | null; exercise_key: string; exercise_name: string; load_kg: number; reps: number | null; done_on: string; source: "aluno" | "personal" };
+
+// Etapa 2 — situação do aluno. "Inadimplente" é calculado (mensalidade vencida e não paga), nunca guardado.
+export type StudentSituation = { id: "inactive" | "late" | "experimental" | "experimental_over" | "active"; label: string; tone: "ok" | "warn" | "bad" | "none" };
+export function studentSituation(s: Pick<PtStudent, "status" | "experimental_until">, lateCount: number, today = todayISO()): StudentSituation {
+  if (s.status === "inactive") return { id: "inactive", label: "Inativo", tone: "none" };
+  if (lateCount > 0) return { id: "late", label: "Inadimplente", tone: "bad" };
+  if (s.experimental_until) return s.experimental_until >= today
+    ? { id: "experimental", label: `Experimental até ${fmtDate(s.experimental_until).slice(0, 5)}`, tone: "warn" }
+    : { id: "experimental_over", label: "Experimental encerrado", tone: "warn" };
+  return { id: "active", label: "Ativo", tone: "ok" };
+}
+/** Tempo de acompanhamento desde o início (ou desde o cadastro). */
+export function followTime(s: Pick<PtStudent, "start_on" | "created_at">, today = todayISO()): string {
+  const start = s.start_on || s.created_at?.slice(0, 10);
+  if (!start || start > today) return "";
+  const days = daysBetween(start, today);
+  if (days < 1) return "Começou hoje";
+  if (days < 31) return `${days} ${days === 1 ? "dia" : "dias"} de acompanhamento`;
+  const months = Math.floor(days / 30.44);
+  if (months < 12) return `${months} ${months === 1 ? "mês" : "meses"} de acompanhamento`;
+  const y = Math.floor(months / 12), m = months % 12;
+  return `${y} ${y === 1 ? "ano" : "anos"}${m ? ` e ${m} ${m === 1 ? "mês" : "meses"}` : ""} de acompanhamento`;
+}
