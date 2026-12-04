@@ -3218,3 +3218,4 @@ html:has(.an-page),body:has(.an-page){background:#F7F5FB}
 .ms-offer-benefits{list-style:none;margin:0;padding:0;display:grid;gap:6px}.ms-offer-benefits li{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#3b2d4b}.ms-offer-benefits svg{flex:none;width:17px;height:17px;margin-top:2px;color:#16a34a}
 .ms-offers .ms-btn.block.hi-cta{background:#FFD43B;color:#2a1050}
 .ms-offer-note{font-size:12.5px;color:#6b5d7b}
+.pp-fee-note{margin:6px 2px 0;font-size:12px}

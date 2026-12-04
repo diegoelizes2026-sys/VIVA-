@@ -8,6 +8,6 @@ export async function GET() {
   const db = await createClient();
   const { data: { user } } = await db.auth.getUser();
   if (!user) return NextResponse.json({ error: "Faça login." }, { status: 401 });
-  const { data } = await db.rpc("viva_pt_mp_my_status");
-  return NextResponse.json({ configured: mpConnectConfigured(), ...(data as object ?? { connected: false }) });
+  const [{ data }, { data: fee }] = await Promise.all([db.rpc("viva_pt_mp_my_status"), db.rpc("viva_pt_fee_info")]);
+  return NextResponse.json({ configured: mpConnectConfigured(), fee: fee ?? null, ...(data as object ?? { connected: false }) });
 }

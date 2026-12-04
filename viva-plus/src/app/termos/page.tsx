@@ -48,6 +48,7 @@ export default function TermsPage() {
     <Section id="personal" title="7.1 Personal de verdade e Painel do Personal">
       <p><b>Para o aluno:</b> a VIVA+ conecta você a personais com CREF conferido, mas <b>não presta o serviço de educação física</b>. Valores, horários e condições das aulas são combinados direto com o personal. O acesso ao personal depende da sua autorização e da aprovação dele, e você pode sair quando quiser.</p>
       <p><b>Para o personal:</b> o Painel do Personal é um plano mensal com até 10 alunos ativos; mais alunos podem ser liberados com pacotes adicionais. Sem o plano em dia, o painel fica bloqueado para edição e novos alunos, e os dados ficam guardados. O personal se compromete a usar os dados dos alunos só para o acompanhamento, a manter o CREF ativo e a não gravar vídeos com terceiros sem autorização. A VIVA+ pode remover quem descumprir estas regras.</p>
+      <p><b>Pagamento das mensalidades pelo app:</b> o personal pode conectar a própria conta Mercado Pago para receber dos alunos por Pix ou cartão; o dinheiro cai direto na conta dele. A partir de 04/01/2027, a VIVA+ fica com <b>3% de cada mensalidade paga pelo app</b>, descontados automaticamente pelo Mercado Pago no momento do pagamento, além das tarifas do próprio Mercado Pago. Mensalidades recebidas por fora e marcadas como “Recebi” não têm taxa. Mudanças nessa taxa serão avisadas no painel com pelo menos 30 dias de antecedência.</p>
     </Section>
 
     <Section title="8. Conteúdo que você publica e avaliações">
