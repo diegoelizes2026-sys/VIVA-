@@ -231,5 +231,6 @@ function StudentProfile({ student: s, onEdit }: { student: PtStudent; onEdit: ()
     <dl className="pp-profile-grid">{items.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     {s.health_notes ? <div className="pp-health"><b>Atenção: restrições e saúde</b><p>{s.health_notes}</p></div>
       : <p className="pp-muted">{empty ? "Complete a ficha (idade, altura, frequência e restrições) para montar treinos mais seguros." : "Nenhuma restrição de saúde informada."}</p>}
+    {!s.is_demo && <Link className="pp-link" href={`/personal/anamneses?aluno=${s.id}`}>Mandar anamnese completa (PAR-Q) para o aluno responder no celular →</Link>}
   </section>;
 }

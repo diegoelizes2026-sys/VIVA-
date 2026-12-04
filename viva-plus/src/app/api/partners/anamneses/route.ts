@@ -13,7 +13,7 @@ export async function GET() {
   const { supabase, user } = await auth();
   if (!user) return NextResponse.json({ error: "Entre na sua conta." }, { status: 401 });
   const { data, error } = await supabase.from("viva_partner_anamneses")
-    .select("id,token,student_name,student_whatsapp,extra_questions,status,answers,created_at,answered_at")
+    .select("id,token,student_name,student_whatsapp,extra_questions,status,answers,created_at,answered_at,student_link_id")
     .eq("partner_id", user.id).order("created_at", { ascending: false }).limit(100);
   if (error) { console.error("VIVA anamneses list", error); return NextResponse.json({ list: [], unavailable: true }); }
   return NextResponse.json({ list: data ?? [] });
@@ -23,6 +23,7 @@ const Create = z.object({
   student_name: z.string().trim().min(2, "Digite o nome do aluno.").max(80),
   whatsapp: z.string().trim().max(20).optional().default(""),
   extra: z.array(z.string().trim().max(200, "Cada pergunta extra pode ter até 200 letras.")).max(5, "Até 5 perguntas extras.").optional().default([]),
+  student_link_id: z.string().uuid().nullable().optional().default(null),
 });
 
 export async function POST(request: Request) {
@@ -33,10 +34,11 @@ export async function POST(request: Request) {
   const v = parsed.data;
   const wa = v.whatsapp.replace(/\D/g, "");
   if (wa && (wa.length < 10 || wa.length > 13)) return NextResponse.json({ error: "WhatsApp do aluno inválido. Use DDD + número." }, { status: 400 });
-  const { data, error } = await supabase.rpc("viva_anamnese_create", { p_student_name: v.student_name, p_whatsapp: wa, p_extra: v.extra.filter(Boolean) });
+  const { data, error } = await supabase.rpc("viva_anamnese_create", { p_student_name: v.student_name, p_whatsapp: wa, p_extra: v.extra.filter(Boolean), p_student_link: v.student_link_id });
   if (error) {
     console.error("VIVA anamnese create", error);
     const msg = /not_approved/.test(error.message) ? "A anamnese fica liberada quando seu cadastro de personal for aprovado."
+      : /not_your_student/.test(error.message) ? "Esse aluno não está na sua lista."
       : /daily_limit/.test(error.message) ? "Você chegou ao limite de 40 anamneses por dia. Tente amanhã." : "Não consegui criar a anamnese. Tente de novo.";
     return NextResponse.json({ error: msg }, { status: 400 });
   }

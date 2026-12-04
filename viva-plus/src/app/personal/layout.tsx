@@ -11,7 +11,7 @@ export default async function PersonalLayout({ children }: { children: React.Rea
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=%2Fpersonal");
-  const { data: profile } = await supabase.from("viva_partner_profiles").select("status,display_name").eq("user_id", user.id).maybeSingle();
+  const { data: profile } = await supabase.from("viva_partner_profiles").select("status,display_name,photo_url").eq("user_id", user.id).maybeSingle();
   if (profile?.status !== "approved") redirect("/parceiros#cadastro");
   const [{ data: active }, { data: plan }, { data: lastSub }] = await Promise.all([
     supabase.rpc("viva_is_trainer"),
@@ -23,5 +23,5 @@ export default async function PersonalLayout({ children }: { children: React.Rea
   const end = lastSub?.current_period_end ? new Date(lastSub.current_period_end).getTime() : 0;
   const daysLeft = Math.ceil((end - Date.now()) / 86400000);
   const renew = end > Date.now() && daysLeft <= 5 && !(lastSub?.payment_method === "card" && lastSub?.gateway !== "gift");
-  return <PtShell tag="Personal" nav>{renew && <RenewBanner days={daysLeft} price={Number(plan?.monthly_price_brl ?? 28.9)} />}{children}</PtShell>;
+  return <PtShell tag="Personal" nav photo={profile.photo_url} name={profile.display_name}>{renew && <RenewBanner days={daysLeft} price={Number(plan?.monthly_price_brl ?? 28.9)} />}{children}</PtShell>;
 }

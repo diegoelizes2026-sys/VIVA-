@@ -23,7 +23,7 @@ export default async function AnamnesePage({ params }: { params: Promise<{ token
   const initials = info.partner_name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
 
   return <main id="conteudo" className="an-page">
-    <header className="an-top"><Link href="/" className="pp-logo">VIVA<span>+</span></Link><span className="pp-tag">Anamnese</span></header>
+    <header className="an-top"><Link href="/" className="an-logo">VIVA<span>+</span></Link><span className="an-tag">Anamnese</span></header>
     <section className="an-hero">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {info.partner_photo ? <img src={info.partner_photo} alt={`Foto de ${info.partner_name}`} width={72} height={72} /> : <span className="an-ini" aria-hidden>{initials}</span>}
@@ -36,6 +36,6 @@ export default async function AnamnesePage({ params }: { params: Promise<{ token
     {info.status === "answered"
       ? <section className="an-done"><CheckCircle2 size={44} aria-hidden /><h2>Anamnese já respondida</h2><p>Suas respostas já estão com {info.partner_name}. Se precisar mudar algo, fale direto com seu personal.</p></section>
       : <AnamneseForm token={token} firstName={first} personalName={info.partner_name} extra={info.extra_questions || []} />}
-    <p className="pp-foot">Este questionário não substitui avaliação médica. Em caso de dor no peito, tontura ou falta de ar, procure um médico.</p>
+    <p className="an-foot">Este questionário não substitui avaliação médica. Em caso de dor no peito, tontura ou falta de ar, procure um médico.</p>
   </main>;
 }

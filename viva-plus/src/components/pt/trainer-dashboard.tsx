@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, CalendarClock, Check, MapPin, ChevronRight, ClipboardList, Dumbbell, LineChart, Link2, MessageSquareText, Plus, Search, Send, Sparkles, TrendingUp, UserPlus, Users, Video, Wallet, Gift } from "lucide-react";
+import { AlertTriangle, BookOpen, CalendarDays, Hand, CalendarClock, Check, MapPin, ChevronRight, ClipboardList, Dumbbell, LineChart, Link2, MessageSquareText, Plus, Search, Send, Sparkles, TrendingUp, UserPlus, Users, Video, Wallet, Gift } from "lucide-react";
 import { useRouter } from "next/navigation";
 import AccessRequests from "@/components/pt/access-requests";
 import StudentAvatar from "@/components/pt/student-avatar";
@@ -136,7 +136,34 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
   return <div className="pp-stack">
     {tab === "inicio" && <>
       <section className="pp-hello">
-        <div><span className="pp-eyebrow">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</span><h1>Olá, {first}!</h1></div>
+        <div className="pp-hello-text">
+          <span className="pp-eyebrow"><CalendarDays size={17} aria-hidden />{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</span>
+          <h1>Olá, {first}! <Hand size={30} className="pp-wave" aria-hidden /></h1>
+          <p>Gerencie seus alunos, treinos e resultados em um só lugar.</p>
+        </div>
+        <svg className="pp-hello-art" viewBox="0 0 200 160" aria-hidden="true">
+          <defs>
+            <linearGradient id="ppPlate" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#c9a6ff" /><stop offset=".45" stopColor="#7a2ee0" /><stop offset="1" stopColor="#2c0670" /></linearGradient>
+            <linearGradient id="ppBarM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f4ecff" /><stop offset=".5" stopColor="#b9a3d9" /><stop offset="1" stopColor="#6f5a93" /></linearGradient>
+            <linearGradient id="ppBottle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3a0889" /><stop offset=".35" stopColor="#8b3de8" /><stop offset=".7" stopColor="#6410C9" /><stop offset="1" stopColor="#2c0670" /></linearGradient>
+          </defs>
+          <g transform="translate(146 8)">
+            <rect x="0" y="22" width="44" height="120" rx="12" fill="url(#ppBottle)" />
+            <rect x="4" y="8" width="36" height="20" rx="6" fill="#2c0670" />
+            <rect x="12" y="0" width="20" height="10" rx="4" fill="#4c0aa3" />
+            <rect x="6" y="32" width="6" height="96" rx="3" fill="#fff" opacity=".22" />
+            <text x="22" y="72" textAnchor="middle" fontSize="15" fontWeight="900" fill="#fff" opacity=".9" fontFamily="inherit">V+</text>
+          </g>
+          <g transform="rotate(-18 90 104)">
+            <rect x="22" y="97" width="140" height="14" rx="7" fill="url(#ppBarM)" />
+            <rect x="8" y="64" width="34" height="80" rx="13" fill="url(#ppPlate)" />
+            <rect x="36" y="74" width="20" height="60" rx="9" fill="url(#ppPlate)" />
+            <rect x="128" y="74" width="20" height="60" rx="9" fill="url(#ppPlate)" />
+            <rect x="142" y="64" width="34" height="80" rx="13" fill="url(#ppPlate)" />
+            <rect x="13" y="70" width="6" height="66" rx="3" fill="#fff" opacity=".25" />
+            <rect x="147" y="70" width="6" height="66" rx="3" fill="#fff" opacity=".25" />
+          </g>
+        </svg>
         <button type="button" className="pp-fab-inline" onClick={startAdd} aria-label="Adicionar aluno"><UserPlus size={20} /></button>
       </section>
 
@@ -144,13 +171,24 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
         <button type="button" onClick={() => go("alunos")}><span className="t-violet"><Users size={18} aria-hidden /></span><b>{active.length}</b><small>alunos ativos</small></button>
         <button type="button" onClick={() => go("alunos")}><span className="t-orange"><Dumbbell size={18} aria-hidden /></span><b>{trainedWeek}</b><small>treinaram na semana</small></button>
         <button type="button" onClick={() => { setFilter("risk"); go("alunos"); }}><span className="t-green"><TrendingUp size={18} aria-hidden /></span><b>{retention}%</b><small>retenção em 7 dias</small></button>
-        <button type="button" onClick={() => go("financeiro")}><span className="t-teal"><Wallet size={18} aria-hidden /></span><b>{brlCents(openTotal)}</b><small>a receber</small></button>
+        <button type="button" onClick={() => go("financeiro")}><span className="t-teal"><Wallet size={18} aria-hidden /></span><b>{brlCents(openTotal).replace(/\u00a0/g, " ")}</b><small>a receber</small></button>
       </section>
 
       <section className="pp-grid-icons" aria-label="Atalhos">
         {shortcuts.map(({ label, icon: Icon, tone, badge, onClick, href }) => { const inner = <><span className={"pp-gi t-" + tone}><Icon size={24} aria-hidden />{badge ? <em>{badge > 99 ? "99+" : badge}</em> : null}</span><b>{label}</b></>;
           return href ? <Link key={label} href={href}>{inner}</Link> : <button key={label} type="button" onClick={onClick}>{inner}</button>; })}
       </section>
+
+      <button type="button" className="pp-promo" onClick={() => go("treinos")}>
+        <span className="pp-promo-text">
+          <span className="pp-brand">VIVA<span>+</span> <em>Personal</em></span>
+          <b>Evolução dos seus alunos com mais inteligência!</b>
+          <span className="pp-promo-list"><i><Check size={13} strokeWidth={3} aria-hidden /></i>Treinos personalizados</span>
+          <span className="pp-promo-list"><i><Check size={13} strokeWidth={3} aria-hidden /></i>Acompanhamento em tempo real</span>
+          <span className="pp-promo-list"><i><Check size={13} strokeWidth={3} aria-hidden /></i>Mais retenção e <strong>resultados</strong></span>
+        </span>
+        <svg className="pp-promo-art" viewBox="0 0 150 110" aria-hidden="true"><defs><linearGradient id="ppBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8b3de8" /><stop offset="1" stopColor="#6410C9" /></linearGradient></defs><rect x="6" y="84" width="24" height="20" rx="4" fill="#c9a8f5" /><rect x="38" y="68" width="24" height="36" rx="4" fill="#b48af0" /><rect x="70" y="50" width="24" height="54" rx="4" fill="#9b62ea" /><rect x="102" y="28" width="26" height="76" rx="4" fill="url(#ppBar)" /><path d="M8 70 C40 62 72 50 112 16" fill="none" stroke="#6410C9" strokeWidth="6" strokeLinecap="round" /><path d="M100 10 L122 8 L116 30 Z" fill="#6410C9" /></svg>
+      </button>
 
       <MyPublicPage compact />
 
@@ -213,7 +251,7 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
     {tab === "financeiro" && <>
       <div className="pp-page-head"><h1>Financeiro</h1></div>
       <section className="pp-tiles three">
-        <div><span className="t-teal"><Wallet size={18} aria-hidden /></span><b>{brlCents(openTotal)}</b><small>a receber</small></div>
+        <div><span className="t-teal"><Wallet size={18} aria-hidden /></span><b>{brlCents(openTotal).replace(/\u00a0/g, " ")}</b><small>a receber</small></div>
         <div><span className="t-red"><AlertTriangle size={18} aria-hidden /></span><b>{brlCents(lateTotal)}</b><small>atrasado</small></div>
         <div><span className="t-green"><TrendingUp size={18} aria-hidden /></span><b>{brlCents(paidMonth)}</b><small>recebido no mês</small></div>
       </section>
@@ -230,6 +268,8 @@ export default function TrainerDashboard({ trainerName, tab: tabParam }: { train
       <div className="pp-page-head"><h1>Mais</h1></div>
       <MyPublicPage />
       <section className="pp-more">
+        <Link href="/personal/anamneses"><span className="pp-gi t-blue"><ClipboardList size={22} aria-hidden /></span><span><b>Anamnese pelo celular</b><small>Mande o link: o aluno responde e você vê PAR-Q, saúde e rotina</small></span><ChevronRight size={18} aria-hidden /></Link>
+        <Link href="/personal/exercicios"><span className="pp-gi t-violet"><BookOpen size={22} aria-hidden /></span><span><b>Biblioteca de exercícios</b><small>Passo a passo e erros comuns para mandar ao aluno</small></span><ChevronRight size={18} aria-hidden /></Link>
         <Link href="/personal/videos"><span className="pp-gi t-red"><Video size={22} aria-hidden /></span><span><b>Meus vídeos de exercícios</b><small>Grave uma vez: aparece para todos os alunos com o exercício</small></span><ChevronRight size={18} aria-hidden /></Link>
         <button type="button" onClick={openDemo} disabled={demoBusy}><span className="pp-gi t-pink"><Sparkles size={22} aria-hidden /></span><span><b>{students.some(s => s.is_demo) ? "Abrir a aluna de exemplo" : "Ver com uma aluna de exemplo"}</b><small>Veja como o aluno recebe o treino</small></span><ChevronRight size={18} aria-hidden /></button>
         <Link href="/saude"><span className="pp-gi t-green"><Dumbbell size={22} aria-hidden /></span><span><b>VIVA Saúde</b><small>Seu diário de alimentação e treinos</small></span><ChevronRight size={18} aria-hidden /></Link>
