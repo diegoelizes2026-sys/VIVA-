@@ -4,6 +4,8 @@ import Link from "next/link";
 import { BookOpen, Check, ChevronDown, ChevronLeft, ChevronUp, Copy, MessageCircle, Plus, Search, Trash2, Video } from "lucide-react";
 import { CATEGORIES, EXERCISES, MUSCLES, type LibCategory } from "@/lib/exercise-library";
 import { GUIDES, exerciseText, type Guide } from "@/lib/exercise-guide";
+import { mediaFor } from "@/lib/exercise-media";
+import { ExerciseFigures, ExerciseThumb } from "@/components/pt/exercise-figures";
 
 type Mine = { id: string; name: string; muscle_group: string; category: LibCategory; instructions: string | null; video_url: string | null };
 type Row = { key: string; name: string; muscle: string; category: LibCategory; sets?: string; rest?: number; guide?: Guide | null; instructions?: string | null; video_url?: string | null; mineId?: string };
@@ -15,6 +17,7 @@ export default function ExerciseGuideLibrary() {
   const [unavailable, setUnavailable] = useState(false);
   const [q, setQ] = useState(""); const [cat, setCat] = useState<LibCategory | "">(""); const [muscle, setMuscle] = useState("");
   const [onlyGuide, setOnlyGuide] = useState(false);
+  const [onlyFig, setOnlyFig] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
 
@@ -25,8 +28,9 @@ export default function ExerciseGuideLibrary() {
     ...mine.map(m => ({ key: `m-${m.id}`, name: m.name, muscle: m.muscle_group, category: m.category, instructions: m.instructions, video_url: m.video_url, mineId: m.id })),
     ...EXERCISES.map(x => ({ key: x.name, name: x.name, muscle: x.muscle, category: x.category, sets: x.sets, rest: x.rest, guide: GUIDES[x.name] ?? null })),
   ], [mine]);
-  const shown = rows.filter(r => (!cat || r.category === cat) && (!muscle || r.muscle === muscle) && (!onlyGuide || r.guide || r.mineId) && (!q || norm(`${r.name} ${r.muscle} ${r.guide?.muscles ?? ""}`).includes(norm(q))));
+  const shown = rows.filter(r => (!cat || r.category === cat) && (!muscle || r.muscle === muscle) && (!onlyGuide || r.guide || r.mineId) && (!onlyFig || mediaFor(r.name)) && (!q || norm(`${r.name} ${r.muscle} ${r.guide?.muscles ?? ""}`).includes(norm(q))));
   const guideCount = EXERCISES.filter(x => GUIDES[x.name]).length;
+  const figCount = EXERCISES.filter(x => mediaFor(x.name)).length;
 
   async function remove(id: string) {
     if (!confirm("Apagar este exercício?")) return;
@@ -35,7 +39,7 @@ export default function ExerciseGuideLibrary() {
 
   return <div className="pp-stack">
     <Link href="/personal?aba=mais" className="pp-back"><ChevronLeft size={18} />Painel</Link>
-    <section className="pp-hero"><span className="pp-eyebrow">BIBLIOTECA</span><h1>Exercícios</h1><p>{EXERCISES.length} exercícios, {guideCount} com passo a passo e erros comuns. Consulte e mande para o aluno pelo WhatsApp com um toque.</p></section>
+    <section className="pp-hero"><span className="pp-eyebrow">BIBLIOTECA</span><h1>Exercícios</h1><p>{EXERCISES.length} exercícios, {guideCount} com passo a passo e erros comuns e {figCount} com ilustração. Consulte e mande para o aluno pelo WhatsApp com um toque.</p></section>
 
     <section className="pp-card">
       <label className="pp-search"><Search size={18} aria-hidden /><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar exercício ou músculo" aria-label="Buscar exercício" /></label>
@@ -46,6 +50,7 @@ export default function ExerciseGuideLibrary() {
       <div className="pp-lib-tools">
         <select value={muscle} onChange={e => setMuscle(e.target.value)} aria-label="Músculo"><option value="">Todos os músculos</option>{MUSCLES.map(m => <option key={m}>{m}</option>)}</select>
         <label className="pp-lib-check"><input type="checkbox" checked={onlyGuide} onChange={e => setOnlyGuide(e.target.checked)} /> Só com passo a passo</label>
+        <label className="pp-lib-check"><input type="checkbox" checked={onlyFig} onChange={e => setOnlyFig(e.target.checked)} /> Só com ilustração</label>
         {!unavailable && <button type="button" className="pp-btn sm" onClick={() => setAdding(!adding)}><Plus size={16} aria-hidden />{adding ? "Fechar" : "Criar exercício"}</button>}
       </div>
       {adding && <NewExercise onSaved={() => { setAdding(false); load(); }} />}
@@ -53,15 +58,17 @@ export default function ExerciseGuideLibrary() {
 
     {shown.length === 0 ? <p className="pp-muted">Nenhum exercício com esses filtros.</p> : <ul className="pp-lib-list">{shown.map(r => {
       const isOpen = open === r.key;
+      const media = r.mineId ? null : mediaFor(r.name);
       const text = exerciseText({ name: r.name, sets: r.sets, rest: r.rest, guide: r.guide, instructions: r.instructions, video_url: r.video_url });
       return <li key={r.key} className={isOpen ? "open" : ""}>
         <button type="button" className="pp-lib-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : r.key)}>
-          <span className="pp-gi t-violet"><BookOpen size={20} aria-hidden /></span>
+          {media ? <ExerciseThumb media={media} /> : <span className="pp-gi t-violet"><BookOpen size={20} aria-hidden /></span>}
           <span className="pp-lib-name"><b>{r.name}</b><small>{r.muscle} · {r.category}{r.sets ? ` · ${r.sets}` : ""}</small></span>
           {r.mineId ? <em className="pp-badge ok">Meu</em> : r.guide ? <em className="pp-badge none">Passo a passo</em> : null}
           {isOpen ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
         </button>
         {isOpen && <div className="pp-lib-body">
+          {media && <ExerciseFigures media={media} name={r.name} />}
           {r.sets && <p className="pp-muted">Sugestão: <b>{r.sets}</b>{r.rest ? <> · descanso de <b>{r.rest}s</b></> : null}</p>}
           {r.guide && <><p className="pp-lib-muscles"><b>Músculos:</b> {r.guide.muscles}</p>
             <h3>Como fazer</h3><ol>{r.guide.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>

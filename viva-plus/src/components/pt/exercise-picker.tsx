@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Check, Plus, Search } from "lucide-react";
 import { CATEGORIES, EXERCISES, MUSCLES, type LibCategory, type LibExercise } from "@/lib/exercise-library";
 import { Sheet } from "@/components/pt/pt-ui";
+import { mediaFor } from "@/lib/exercise-media";
+import { ExerciseThumb } from "@/components/pt/exercise-figures";
 
 /** Biblioteca de exercícios: busca, grupo muscular, categoria e exercício próprio. Permite escolher vários de uma vez. */
 export default function ExercisePicker({ onPick, onClose }: { onPick: (list: LibExercise[]) => void; onClose: () => void }) {
@@ -45,7 +47,7 @@ export default function ExercisePicker({ onPick, onClose }: { onPick: (list: Lib
         <select value={cat} onChange={e => setCat(e.target.value as LibCategory | "")} aria-label="Categoria"><option value="">Todas as categorias</option>{CATEGORIES.map(x => <option key={x}>{x}</option>)}</select>
       </div>
       <ul className="pp-lib">{list.map(e => <li key={e.name}><button type="button" className={has(e) ? "sel" : ""} onClick={() => toggle(e)} aria-pressed={has(e)}>
-        <span><b>{e.name}{isMine(e) && <em className="pp-badge ok pp-mine">Meu</em>}</b><small>{e.muscle} · {e.category} · {e.sets}</small></span><i>{has(e) ? <Check size={16} /> : <Plus size={16} />}</i></button></li>)}
+        {!isMine(e) && mediaFor(e.name) && <ExerciseThumb media={mediaFor(e.name)!} />}<span><b>{e.name}{isMine(e) && <em className="pp-badge ok pp-mine">Meu</em>}</b><small>{e.muscle} · {e.category} · {e.sets}</small></span><i>{has(e) ? <Check size={16} /> : <Plus size={16} />}</i></button></li>)}
         {!list.length && <li className="pp-muted">Nenhum exercício encontrado. Use “Criar exercício”.</li>}
       </ul>
       <div className="pp-picker-foot"><span>{picked.length ? `${picked.length} selecionado${picked.length > 1 ? "s" : ""}` : "Toque para selecionar"}</span>

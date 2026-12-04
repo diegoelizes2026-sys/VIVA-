@@ -39,6 +39,13 @@ export const EXERCISES: LibExercise[] = [
   M("Abdominal supra", "Abdômen", "3x20", 30), M("Abdominal infra", "Abdômen", "3x15", 30), M("Abdominal canivete", "Abdômen", "3x15", 30), M("Abdominal na máquina", "Abdômen", "3x15", 45),
   M("Prancha", "Abdômen", "3x40s", 30), M("Prancha lateral", "Abdômen", "3x30s", 30), M("Abdominal bicicleta", "Abdômen", "3x20", 30), M("Elevação de pernas na barra", "Abdômen", "3x12", 45),
   M("Extensão lombar no banco", "Lombar", "3x15", 45), M("Superman", "Lombar", "3x15", 30),
+  // Com ilustração (wger.de / Everkinetic)
+  M("Supino com pegada fechada", "Tríceps", "3x10", 75), M("Supino inclinado no Smith", "Peito", "4x10", 90), M("Crucifixo na polia (banco)", "Peito"),
+  M("Remada curvada supinada", "Costas", "4x10", 90), M("Barra fixa supinada", "Costas", "4x8", 90), M("Levantamento terra no rack", "Costas", "4x6", 120),
+  M("Encolhimento com barra", "Ombros", "3x15", 45), M("Rosca direta com halteres", "Bíceps"), M("Rosca martelo na polia", "Bíceps"),
+  M("Agachamento frontal com barra", "Quadríceps", "4x8", 120), M("Bom dia com barra (good morning)", "Posterior", "3x10", 90),
+  M("Abdominal no banco inclinado", "Abdômen", "3x15", 45), M("Abdominal declinado", "Abdômen", "3x15", 45), M("Elevação de pernas deitado", "Abdômen", "3x15", 30),
+  M("Abdominal oblíquo", "Abdômen", "3x20", 30),
   // Aeróbico
   C("Aeróbico", "Esteira caminhada", "Cardio", "1x20 min", 0), C("Aeróbico", "Esteira corrida", "Cardio", "1x20 min", 0), C("Aeróbico", "Esteira trote", "Cardio", "1x15 min", 0),
   C("Aeróbico", "Esteira intervalado (HIIT)", "Cardio", "10x30s", 60), C("Aeróbico", "Bicicleta ergométrica", "Cardio", "1x20 min", 0), C("Aeróbico", "Elíptico (transport)", "Cardio", "1x20 min", 0),
