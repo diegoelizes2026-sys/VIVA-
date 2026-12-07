@@ -30,7 +30,7 @@ export async function runFunnelRecovery(admin: Admin) {
     const area = (r.worst_area && r.worst_area in AREA_LABEL ? r.worst_area : null) as Area | null;
     const areaName = area ? AREA_LABEL[area].toLowerCase() : null;
     const title = areaName ? `Seu plano para ${areaName} continua guardado` : "Seu Pro do VIVA+ está te esperando";
-    const pushBody = `Assine o VIVA Pro por ${brl(FUNNEL_PRICE_BRL)}/mês e libere seu diagnóstico completo. Garantia de 7 dias.`;
+    const pushBody = `Assine o VIVA Pro por ${brl(FUNNEL_PRICE_BRL)} o ano inteiro e libere seu diagnóstico completo. Garantia de 7 dias.`;
     const { data: u } = await admin.auth.admin.getUserById(r.user_id);
     const email = u?.user?.email as string | undefined;
     const first = String(u?.user?.user_metadata?.full_name || "").trim().split(/\s+/)[0] || "";
@@ -45,7 +45,7 @@ export async function runFunnelRecovery(admin: Admin) {
           "Com o Pro você libera as notas das 5 áreas, o plano passo a passo de cada uma e a VIVA no seu WhatsApp para te lembrar todos os dias.",
           "Garantia de 7 dias: se não gostar, devolvemos 100% do valor, sem perguntas.",
         ],
-        highlight: { label: "VIVA Pro · preço do diagnóstico", value: `${brl(FUNNEL_PRICE_BRL)}/mês` },
+        highlight: { label: "VIVA Pro · preço do diagnóstico", value: `${brl(FUNNEL_PRICE_BRL)}/ano` },
         cta: { label: "Assinar o VIVA Pro", url: `${SITE}/oferta-pro` },
       }, r.user_id);
       if (ok) sent++;

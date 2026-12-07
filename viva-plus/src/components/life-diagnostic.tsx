@@ -22,7 +22,7 @@ export function useDiagnosticsCount() {
   return n >= 30 ? n : 0;
 }
 
-/** Diagnóstico da Vida: perguntas sobre a rotina, resultado parcial e a oferta do Pro por R$19,90. */
+/** Diagnóstico da Vida: perguntas sobre a rotina, resultado parcial e a oferta do Pro anual por R$48,90. */
 export default function LifeDiagnostic() {
   const [stage, setStage] = useState<Stage>("intro");
   const [answers, setAnswers] = useState<LifeAnswers>({});
@@ -77,7 +77,7 @@ export default function LifeDiagnostic() {
   }
 
   const closeSignup = useCallback(() => setSignup(false), []);
-  // Funil: quem fez o diagnóstico assina o Pro por R$19,90, sem prazo.
+  // Funil: quem fez o diagnóstico assina o Pro anual por R$48,90.
   const promo = true;
   const price = FUNNEL_PRICE_BRL;
   function cta() { event("vida_cta"); if (logged) window.location.assign("/oferta-pro"); else setSignup(true); }
@@ -136,13 +136,13 @@ export default function LifeDiagnostic() {
         <ProFeatures dark />
         <FunnelPrice />
         <button type="button" className="dq-btn light" onClick={cta}>Assinar o VIVA Pro <ArrowRight aria-hidden /></button>
-        <p className="lv-price">{promo ? <><s>{brl(FUNNEL_REGULAR_BRL)}</s> <b>{brl(FUNNEL_PRICE_BRL)}</b>/mês</> : <><b>{brl(FUNNEL_REGULAR_BRL)}</b>/mês</>}<br /><small>menos de {pricePerDay(price)} por dia · cancele quando quiser</small></p>
+        <p className="lv-price">{promo ? <><s>{brl(FUNNEL_REGULAR_BRL)}</s> <b>{brl(FUNNEL_PRICE_BRL)}</b>/ano</> : <><b>{brl(FUNNEL_REGULAR_BRL)}</b>/ano</>}<br /><small>só {brl(price / 12)} por mês, menos de {pricePerDay(price, 365)} por dia</small></p>
         <p className="lv-guarantee"><ShieldCheck aria-hidden /><span><b>Garantia de 7 dias.</b> Não gostou? Devolvemos 100% do valor, sem perguntas.</span></p>
       </section>
       {proof ? <p className="lv-proof"><Flame aria-hidden /><span><b>{proof.toLocaleString("pt-BR")} pessoas</b> fizeram o diagnóstico nos últimos 7 dias</span></p> : null}
       <p className="dq-disclaimer"><ShieldCheck aria-hidden />Resultado educativo, calculado a partir das suas respostas. Não substitui orientação médica ou financeira profissional.</p>
 
-      {!offerVisible && !signup && <div className="lv-sticky"><div><b>VIVA Pro · {promo ? brl(FUNNEL_PRICE_BRL) : brl(FUNNEL_REGULAR_BRL)}/mês</b><span>Preço exclusivo do diagnóstico</span></div><button type="button" onClick={cta}>Assinar o Pro <ArrowRight aria-hidden /></button></div>}
+      {!offerVisible && !signup && <div className="lv-sticky"><div><b>VIVA Pro · {promo ? brl(FUNNEL_PRICE_BRL) : brl(FUNNEL_REGULAR_BRL)}/ano</b><span>Preço exclusivo do diagnóstico</span></div><button type="button" onClick={cta}>Assinar o Pro <ArrowRight aria-hidden /></button></div>}
       <FunnelSignup open={signup} onClose={closeSignup} lifeAnswers={answers} headline="Crie sua conta para assinar o VIVA Pro" />
     </>}
   </main>;

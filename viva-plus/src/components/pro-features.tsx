@@ -18,11 +18,11 @@ export default function ProFeatures({ dark = false }: { dark?: boolean }) {
   </div>;
 }
 
-/** Selo de preço do funil: o Pro custa R$29,90 no site; quem faz o diagnóstico assina por R$19,90, sem prazo. */
+/** Selo de preço do funil: 12 meses de Pro (R$358,80) por R$48,90 no plano anual. */
 export function FunnelPrice() {
   return <div className="pf-price">
     <Tag aria-hidden />
     <div><b>Preço exclusivo de quem fez o diagnóstico</b>
-      <span>VIVA Pro de <s>{brl(FUNNEL_REGULAR_BRL)}</s> por <strong>{brl(FUNNEL_PRICE_BRL)}/mês</strong></span></div>
+      <span>VIVA Pro de <s>{brl(FUNNEL_REGULAR_BRL)}</s> por <strong>{brl(FUNNEL_PRICE_BRL)}/ano</strong></span></div>
   </div>;
 }

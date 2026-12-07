@@ -32,7 +32,7 @@ export async function notifySale(db: Db, sale: { key: string; userId?: string | 
     const title = (sale.test ? "[Teste] " : "") + (sale.renewal ? "Assinatura renovada!" : "Venda aprovada!");
     const body = [
       `Valor: ${brl(sale.amount)}`,
-      `${plan?.name ? "Plano " + plan.name : "VIVA+"}${sale.offer ? " (oferta R$19,90)" : ""} · ${sale.method === "pix" ? "Pix" : "Cartão"}${first ? " · " + first : ""}`,
+      `${plan?.name ? "Plano " + plan.name : "VIVA+"}${sale.offer ? " (oferta do diagnóstico)" : ""} · ${sale.method === "pix" ? "Pix" : "Cartão"}${first ? " · " + first : ""}`,
       sale.test ? "Assim chega cada venda no seu celular." : `Hoje: ${rows.length} ${rows.length === 1 ? "venda" : "vendas"} · ${brl(dayTotal)}`,
     ].join("\n");
     let sent = 0;

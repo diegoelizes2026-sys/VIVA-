@@ -53,7 +53,7 @@ export default async function Home() {
   const faq = [
     { q: "Preciso ligar minha conta do banco?", a: "Não. A VIVA não pede senha de banco nem acesso à sua conta. Você conta o que quiser e ela organiza." },
     { q: "É seguro?", a: "Seus dados ficam protegidos e só você acessa. Você pode ver, corrigir ou apagar tudo em Meus dados." },
-    { q: "Quanto custa?", a: "Começar é grátis, sem cartão. Ao criar a conta você ganha 7 dias do Pro grátis; depois, continua no plano grátis ou assina se quiser mais conversas com a VIVA." + (proAnnual ? ` No lançamento, o Pro anual sai por ${proAnnual} por ano.` : "") + " A VIVA no WhatsApp já funciona no plano grátis, com 10 mensagens por semana." },
+    { q: "Quanto custa?", a: "Começar é grátis, sem cartão. Você pode usar o plano grátis o quanto quiser ou assinar o Pro para ter a VIVA completa." + (proAnnual ? ` No lançamento, o Pro anual sai por ${proAnnual} por ano.` : "") + " A VIVA no WhatsApp já funciona no plano grátis, com 10 mensagens por semana." },
     { q: "O que são créditos?", a: "Cada conversa com a inteligência da VIVA usa créditos. Anotar gastos pelo atalho, ver contas, lista de compras e lembretes não gastam créditos." },
     { q: "Ganho dinheiro indicando?", a: "Sim. Você ganha R$ 10 por amigo indicado que assinar e pagar o plano Pro (o teste grátis não conta). O valor é liberado 30 dias depois do pagamento e você saca por Pix a partir de R$ 30, até R$ 200 por mês." },
     { q: "O que é o VIVA Saúde?", a: "É a parte de saúde da VIVA: diário de calorias (com foto do prato e código de barras), água, sono, peso, treino da semana com o Personal com IA e o Radar Fitness, com personais e academias credenciados perto de você. Já vem na sua conta, sem pagar a mais." },
@@ -92,7 +92,7 @@ export default async function Home() {
           <Link href="/cadastro" className="lp-btn">Quero fechar o mês no azul</Link>
           <a href="https://wa.me/558588252048?text=Oi%20VIVA!%20Quero%20conhecer" target="_blank" rel="noopener noreferrer" className="lp-btn wa"><WhatsAppIcon size={20} /> Falar com a VIVA no WhatsApp</a>
         </div>
-        <ul className="lp-trust">{proAnnual && <li><Check size={16} /> <b>Pro por {proAnnual} por ano</b></li>}<li><Check size={16} /> 7 dias de Pro grátis</li><li><Check size={16} /> Sem cartão</li><li><Check size={16} /> Não pede senha de banco</li></ul>
+        <ul className="lp-trust">{proAnnual && <li><Check size={16} /> <b>Pro por {proAnnual} por ano</b></li>}<li><Check size={16} /> Sem cartão</li><li><Check size={16} /> Não pede senha de banco</li></ul>
       </div>
       <div className="lp-hero-art" aria-hidden="true">
         <div className="ap-stage">
@@ -167,7 +167,7 @@ export default async function Home() {
       <div className="lp-plans">{plans.map(p => {
         const free = Number(p.monthly_price_brl) === 0; const pro = p.id === "pro"; const yearly = !free && annualDeal(p);
         return <div key={p.id} className={"lp-plan" + (pro ? " hot" : "")}>
-          {pro && <span className="lp-plan-tag">{yearly ? "Preço de lançamento" : "Mais completo · teste grátis"}</span>}
+          {pro && <span className="lp-plan-tag">{yearly ? "Preço de lançamento" : "Mais completo"}</span>}
           <h3>{p.name}</h3>
           <p className="lp-price">{free ? <b>Grátis</b> : yearly ? <><b>{brl(p.annual_price_brl)}</b><span>/ano</span></> : <><b>{brl(p.monthly_price_brl)}</b><span>/mês</span></>}</p>
           {yearly ? <small className="lp-annual">só {brl(Number(p.annual_price_brl) / 12)} por mês · ou {brl(p.monthly_price_brl)} no mensal</small> : !free && Number(p.annual_price_brl) > 0 && <small className="lp-annual">ou {brl(p.annual_price_brl)} por ano</small>}
@@ -181,10 +181,10 @@ export default async function Home() {
             
             <li className="lp-muted">{free && p.signup_credits > 0 ? `${p.signup_credits} créditos para começar + ` : ""}{p.monthly_credits} créditos de IA por mês</li>
           </ul>
-          <Link href="/cadastro" className={"lp-btn" + (pro ? "" : " ghost")}>{free ? "Criar conta grátis" : pro ? "Testar o Pro grátis" : `Começar com o ${p.name}`}</Link>
+          <Link href={pro ? "/cadastro?next=%2Foferta-pro" : "/cadastro"} className={"lp-btn" + (pro ? "" : " ghost")}>{free ? "Criar conta grátis" : pro ? "Assinar o Pro" : `Começar com o ${p.name}`}</Link>
         </div>;
       })}</div>
-      <p className="lp-small">Ao criar sua conta você ganha 7 dias do Pro grátis, uma vez por conta, sem cartão e sem cobrança. Planos pagos são confirmados pelo Mercado Pago.</p>
+      <p className="lp-small">Crie sua conta grátis e assine o Pro quando quiser. Garantia de 7 dias: não gostou, devolvemos 100%. Pagamento por Pix ou cartão pelo Mercado Pago.</p>
     </section>}
 
     <section className="lp-sec lp-first">

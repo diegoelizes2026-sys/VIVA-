@@ -18,7 +18,7 @@ export default function OfferCountdown({ expiresAt, onExpire, regular = FUNNEL_R
   const pad = (n: number) => String(n).padStart(2, "0");
   return <div className="lv-clock" role="timer" aria-live="off">
     <AlarmClock aria-hidden />
-    <div><b>Promoção especial até {clock(expiresAt)}. Aproveite!</b><span>VIVA Pro de <s>{brl(regular)}</s> por <strong>{brl(FUNNEL_PRICE_BRL)}/mês</strong></span></div>
+    <div><b>Promoção especial até {clock(expiresAt)}. Aproveite!</b><span>VIVA Pro de <s>{brl(regular)}</s> por <strong>{brl(FUNNEL_PRICE_BRL)}/ano</strong></span></div>
     <time aria-label={`Faltam ${h ? h + " horas, " : ""}${m} minutos e ${s} segundos`}>{h ? pad(h) + ":" : ""}{pad(m)}:{pad(s)}</time>
   </div>;
 }

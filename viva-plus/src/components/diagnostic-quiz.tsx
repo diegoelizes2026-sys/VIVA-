@@ -43,7 +43,7 @@ export default function DiagnosticQuiz() {
   const [confirmDel, setConfirmDel] = useState(false);
   const [shared, setShared] = useState("");
   const [offer, setOffer] = useState<string | null>(null);
-  const [offerOver, setOfferOver] = useState(false);
+  const [, setOfferOver] = useState(false);
   const onOfferExpire = useCallback(() => setOfferOver(true), []);
   const [signup, setSignup] = useState(false);
   const [logged, setLogged] = useState(false);
@@ -100,7 +100,7 @@ export default function DiagnosticQuiz() {
     } catch { /* sem rede: mostra o resultado mesmo assim */ }
     finally { setBusy(false); }
     event("lead");
-    // Liga o relógio da oferta do Pro por R$19,90 (prazo controlado pelo servidor).
+    // Liga o relógio da oferta do Pro anual por R$48,90 (prazo controlado pelo servidor).
     try { const o = await fetch("/api/funnel/offer", { method: "POST" }).then(r => r.json()); if (o.expiresAt) setOffer(o.expiresAt); } catch { /* sem rede: sem relógio */ }
     // A tela de pagamento mostra o resumo do diagnóstico da vida se houver: aqui o diagnóstico é o financeiro.
     try { localStorage.removeItem(LIFE_KEY); if (Object.keys(utm.current).length) localStorage.setItem(LIFE_KEY + ":utm", JSON.stringify(utm.current)); } catch { /* navegação privada */ }
@@ -203,7 +203,7 @@ export default function DiagnosticQuiz() {
         </ul>
         {offer && <OfferCountdown expiresAt={offer} onExpire={onOfferExpire} />}
         <button type="button" className="dq-btn light" onClick={() => { event("cta_signup"); if (logged) window.location.assign("/oferta-pro"); else setSignup(true); }}>Quero o controle total <ArrowRight aria-hidden /></button>
-        <p className="lv-price">{offer && !offerOver ? <><s>{brl(FUNNEL_REGULAR_BRL)}</s> <b>{brl(FUNNEL_PRICE_BRL)}</b>/mês</> : <><b>{brl(FUNNEL_REGULAR_BRL)}</b>/mês</>}<br /><small>menos de {pricePerDay(offer && !offerOver ? FUNNEL_PRICE_BRL : FUNNEL_REGULAR_BRL)} por dia · cancele quando quiser</small></p>
+        <p className="lv-price"><s>{brl(FUNNEL_REGULAR_BRL)}</s> <b>{brl(FUNNEL_PRICE_BRL)}</b>/ano<br /><small>só {brl(FUNNEL_PRICE_BRL / 12)} por mês, menos de {pricePerDay(FUNNEL_PRICE_BRL, 365)} por dia</small></p>
         <p className="lv-guarantee"><ShieldCheck aria-hidden /><span><b>Garantia de 7 dias.</b> Não gostou? Devolvemos 100% do valor, sem perguntas.</span></p>
         <a href={waLink} target="_blank" rel="noopener noreferrer" className="dq-btn wa" onClick={() => event("cta_whatsapp")}><WhatsAppIcon size={20} />Tirar dúvidas com a VIVA no WhatsApp</a>
       </section>

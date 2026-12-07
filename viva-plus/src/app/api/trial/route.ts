@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notifyWhatsappPlanActive } from "@/lib/whatsapp";
+import { PRO_TRIAL_ENABLED } from "@/lib/welcome-trial";
 
 // Teste grátis do Pro: 7 dias, uma vez por conta, sem cartão (regras no banco: viva_start_pro_trial).
 export async function GET() {
@@ -10,7 +11,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
   const { data, error } = await supabase.rpc("viva_trial_status");
   if (error) { console.error("VIVA trial status", error); return NextResponse.json({ eligible: false, active: false }); }
-  return NextResponse.json({ ...(data as Record<string, unknown>), followup: await trialFollowup(supabase, user.id) });
+  return NextResponse.json({ ...(data as Record<string, unknown>), ...(PRO_TRIAL_ENABLED ? {} : { eligible: false }), followup: await trialFollowup(supabase, user.id) });
 }
 
 // Acompanhamento do teste: datas do último teste e o que a pessoa fez com a VIVA desde que começou.
@@ -36,6 +37,7 @@ export async function POST() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Faça login para testar o Pro." }, { status: 401 });
+  if (!PRO_TRIAL_ENABLED) return NextResponse.json({ error: "O teste grátis do Pro foi encerrado. Conheça o Pro anual em /planos." }, { status: 409 });
   const { data, error } = await supabase.rpc("viva_start_pro_trial");
   if (error) {
     if (/trial_unavailable/.test(error.message)) return NextResponse.json({ error: "O teste grátis já foi usado nesta conta." }, { status: 409 });

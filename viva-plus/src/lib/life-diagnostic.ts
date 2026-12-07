@@ -86,10 +86,14 @@ function insight(area: Area, a: LifeAnswers, phoneWeek: number): { headline: str
     detail: a.compromissos === "esqueco" ? "Você contou que vive esquecendo coisas importantes. Conta que vence, compromisso que passa e tarefa que fica para depois custam dinheiro e tranquilidade." : "Guardar tudo de cabeça funciona até o dia em que não funciona: é aí que vencem as contas e escapam os compromissos." };
 }
 
-// Oferta do funil: Pro por R$19,90 até um horário (o servidor confere o prazo e o preço).
+// Oferta do funil: VIVA Pro ANUAL por R$48,90 (o servidor confere quem pode e o preço).
+// O id "pro1990" ficou do preço antigo: mantido para não invalidar cookies e contas já criadas no funil.
 export const FUNNEL_OFFER = "pro1990";
-export const FUNNEL_PRICE_BRL = 19.9;
-export const FUNNEL_REGULAR_BRL = 29.9;
+export const FUNNEL_INTERVAL = "annual" as const;
+export const FUNNEL_PRICE_BRL = 48.9;
+/** Pro mensal (R$29,90) e o que custariam 12 meses: é o preço riscado ao lado do anual. */
+export const PRO_MONTHLY_BRL = 29.9;
+export const FUNNEL_REGULAR_BRL = Math.round(PRO_MONTHLY_BRL * 12 * 100) / 100;
 export const FUNNEL_OFFER_MINUTES = 60;
 export const LIFE_KEY = "viva-vida-v1";
 export const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -124,4 +128,5 @@ export const PLAN: Record<Area, PlanStep[]> = {
     { title: "Energia vem da rotina inteira", text: "Alimentação e movimento mexem direto no sono. Use o diário de saúde para ajustar os dois juntos.", href: "/saude", cta: "Abrir saúde" },
   ],
 };
-export const pricePerDay = (monthly: number) => (Math.floor((monthly / 30) * 100) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+/** Preço por dia: do mensal (30 dias) ou do anual (365 dias). */
+export const pricePerDay = (amount: number, days = 30) => (Math.floor((amount / days) * 100) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });

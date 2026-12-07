@@ -100,9 +100,9 @@ export const FREE_WHATSAPP_NOTE = `🎁 No plano *Free* você tem *${WHATSAPP_FR
 
 /** Free que usou todas as mensagens da semana. */
 export function freeLimitMessage(resetsOn?: string | null, lang: "pt" | "en" = "pt") {
-  if (lang === "en") { const when = resetsOn && /^\d{4}-\d{2}-\d{2}$/.test(resetsOn) ? ` They come back on Monday (${resetsOn.slice(5, 7)}/${resetsOn.slice(8, 10)}).` : " They come back on Monday."; return `You used your *${WHATSAPP_FREE_WEEKLY} free messages* with me this week. 💜${when}\n\nTo keep going now with no limit, try *Pro free for 7 days* (no card) or pick a plan:\n${SITE_URL}/planos?whatsapp=assinar\n\nIn the app you can keep logging expenses for free: ${SITE_URL}/meu-dia`; }
+  if (lang === "en") { const when = resetsOn && /^\d{4}-\d{2}-\d{2}$/.test(resetsOn) ? ` They come back on Monday (${resetsOn.slice(5, 7)}/${resetsOn.slice(8, 10)}).` : " They come back on Monday."; return `You used your *${WHATSAPP_FREE_WEEKLY} free messages* with me this week. 💜${when}\n\nTo keep going now with no limit, get *Pro for a whole year at R$ 48,90* or pick a plan:\n${SITE_URL}/planos?whatsapp=assinar\n\nIn the app you can keep logging expenses for free: ${SITE_URL}/meu-dia`; }
   const when = resetsOn && /^\d{4}-\d{2}-\d{2}$/.test(resetsOn) ? ` Elas voltam na segunda (${resetsOn.slice(8, 10)}/${resetsOn.slice(5, 7)}).` : " Elas voltam na segunda-feira.";
-  return `Você usou suas *${WHATSAPP_FREE_WEEKLY} mensagens grátis* desta semana comigo no WhatsApp. 💜${when}\n\nPara continuar agora, sem limite, teste o *Pro grátis por 7 dias* (sem cartão) ou escolha um plano:\n${SITE_URL}/planos?whatsapp=assinar\n\nNo app você continua anotando gastos à vontade: ${SITE_URL}/meu-dia`;
+  return `Você usou suas *${WHATSAPP_FREE_WEEKLY} mensagens grátis* desta semana comigo no WhatsApp. 💜${when}\n\nPara continuar agora, sem limite, assine o *Pro anual por R$ 48,90* (o ano inteiro) ou escolha um plano:\n${SITE_URL}/planos?whatsapp=assinar\n\nNo app você continua anotando gastos à vontade: ${SITE_URL}/meu-dia`;
 }
 
 /** Rodapé quando estão acabando as mensagens grátis da semana. */

@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createClient as createAdmin } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { OFFER_COOKIE, funnelEligible } from "@/lib/funnel-offer";
-import { FUNNEL_OFFER, FUNNEL_PRICE_BRL } from "@/lib/life-diagnostic";
+import { FUNNEL_INTERVAL, FUNNEL_OFFER, FUNNEL_PRICE_BRL } from "@/lib/life-diagnostic";
 export const runtime = "nodejs";
 export async function POST(req: Request) {
   try {
@@ -27,10 +27,10 @@ export async function POST(req: Request) {
         if (!(cap as { limit?: number } | null)?.limit) return NextResponse.json({ error: "Assine o plano Personal antes de liberar mais alunos." }, { status: 403 });
       }
     }
-    // Preço do funil do tráfego pago (Pro mensal por R$19,90, sem prazo): só para quem passou pelo diagnóstico.
+    // Preço do funil do tráfego pago (Pro anual por R$48,90): só para quem passou pelo diagnóstico.
     const offer = body.offer === FUNNEL_OFFER ? FUNNEL_OFFER : null;
     if (offer) {
-      if (plan.id !== "pro" || interval !== "monthly") return NextResponse.json({ error: "Oferta válida só para o Pro mensal." }, { status: 400 });
+      if (plan.id !== "pro" || interval !== FUNNEL_INTERVAL) return NextResponse.json({ error: "Oferta válida só para o Pro anual." }, { status: 400 });
       if (!funnelEligible((await cookies()).get(OFFER_COOKIE)?.value, user.user_metadata)) return NextResponse.json({ error: "Esse preço é exclusivo de quem fez o diagnóstico." }, { status: 403 });
     }
     const amount = offer ? FUNNEL_PRICE_BRL : Number(interval === "annual" ? plan.annual_price_brl : plan.monthly_price_brl);
