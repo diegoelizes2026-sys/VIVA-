@@ -21,7 +21,7 @@ export function PixSheet({pix,onClose,onCard,successHref="/meu-dia",successLabel
  <details className="viva-pix-qr"><summary>Pagar pelo QR Code (em outro aparelho)</summary>{pix.qrCodeBase64&&<img alt="QR Code Pix" src={"data:image/png;base64,"+pix.qrCodeBase64}/>}<textarea readOnly value={pix.pixCopyPaste} aria-label="Código Pix copia e cola"/></details>
  <b className="viva-pix-wait"><span className="viva-pay-spinner" aria-hidden="true"/> Aguardando o pagamento… esta tela confirma sozinha</b>
  {pix.expiresAt&&<small>O código vale por mais {timeLeft(pix.expiresAt)}. Pode sair e voltar: ele fica guardado aqui.</small>}
- {onCard&&<button type="button" className="viva-pix-card-alt" onClick={onCard}>Prefere não lembrar todo mês? <b>Assine no cartão</b>: renova sozinho</button>}</>}
+ {onCard&&<button type="button" className="viva-pix-card-alt" onClick={onCard}>Prefere não precisar renovar? <b>Assine no cartão</b>: renova sozinho</button>}</>}
  </section></div>;
 }
 export default function CheckoutActions({planId,interval,returnTo,successHref,successLabel}:{planId:string;interval:"monthly"|"annual";returnTo?:"/personal";successHref?:string;successLabel?:string}) {

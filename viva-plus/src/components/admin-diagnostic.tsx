@@ -73,12 +73,12 @@ export default function AdminDiagnostic() {
         {Object.entries(d.bySource).sort((a, b) => (b[1].quiz_start || 0) - (a[1].quiz_start || 0)).map(([s, m]) => <tr key={s} style={{ borderTop: "1px solid #eee6f8" }}><td style={{ padding: 6 }}>{s}</td>{steps.map(([k]) => <td key={k} style={{ padding: 6, textAlign: "center" }}>{m[k] || 0}</td>)}</tr>)}
       </tbody></table></div>
 
-    <h3 style={{ marginTop: 18 }}>Tráfego pago: Diagnóstico da Vida → Pro por R$19,90</h3>
+    <h3 style={{ marginTop: 18 }}>Tráfego pago: Diagnóstico da Vida → Pro anual por R$48,90</h3>
     <p style={{ margin: "0 0 8px", fontSize: 13, color: "#6f6680" }}>Página <b>/diagnostico-vida</b> → resultado parcial → cadastro → <b>/oferta-pro</b> (sem teste grátis). Visitas únicas por etapa.</p>
     {(() => { const v: [string, string][] = [["vida_start", "Começaram"], ["vida_result", "Viram o resultado"], ["vida_cta", "Clicaram no Pro"], ["offer_view", "Viram o pagamento"], ["offer_checkout", "Iniciaram pagamento"]]; const base = f.vida_start || 0; const c = d.compare;
       return <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(140px,1fr))", gap: 8 }}>
         {v.map(([k, l]) => <div key={k} style={box}><small style={{ color: "#6f6680" }}>{l}</small><b style={{ display: "block", fontSize: 24 }}>{f[k] || 0}</b>{k !== "vida_start" && <small>{pct(f[k] || 0, base)}</small>}</div>)}
-        {c && <div style={{ ...box, borderColor: "#b7ecd0", background: "#f1fbf5" }}><small style={{ color: "#6f6680" }}>Pagaram R$19,90</small><b style={{ display: "block", fontSize: 24 }}>{c.funnelBuyers}</b><small>{pct(c.funnelBuyers, base)} de quem começou · {c.funnelRevenue.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</small></div>}
+        {c && <div style={{ ...box, borderColor: "#b7ecd0", background: "#f1fbf5" }}><small style={{ color: "#6f6680" }}>Pagaram a oferta do diagnóstico</small><b style={{ display: "block", fontSize: 24 }}>{c.funnelBuyers}</b><small>{pct(c.funnelBuyers, base)} de quem começou · {c.funnelRevenue.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</small></div>}
         {c && <div style={{ ...box, borderColor: "#f5c26b", background: "#fffaf0" }}><small style={{ color: "#6f6680" }}>Teste grátis 7 dias → pagaram</small><b style={{ display: "block", fontSize: 24 }}>{pct(c.paidAfterTrial, c.trialsEnded)}</b><small>{c.paidAfterTrial} de {c.trialsEnded} testes encerrados · {c.trialsRunning} em andamento</small></div>}
       </div>; })()}
     <div style={{ ...box, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginTop: 8, borderColor: "#b7ecd0", background: "#f1fbf5" }}>

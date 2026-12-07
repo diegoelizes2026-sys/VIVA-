@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { DIAG_TEMPLATES, renderTemplate, sendTemplate, templateFor } from "@/lib/diag-followup";
 import { normalizeWhatsapp } from "@/lib/diagnostic";
 import { notifySale } from "@/lib/sale-alert";
+import { FUNNEL_PRICE_BRL } from "@/lib/life-diagnostic";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -97,7 +98,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, results: out });
   }
   if (v.action === "sale_test") {
-    const sent = await notifySale(g.admin, { key: "test:" + Date.now(), userId: g.userId, planId: "pro", amount: 19.9, method: "pix", offer: true, test: true, onlyAdminId: g.userId });
+    const sent = await notifySale(g.admin, { key: "test:" + Date.now(), userId: g.userId, planId: "pro", amount: FUNNEL_PRICE_BRL, method: "pix", offer: true, test: true, onlyAdminId: g.userId });
     if (!sent) return NextResponse.json({ error: "Não chegou em nenhum aparelho. Ative as notificações do VIVA+ neste celular (Configurações > Notificações) e tente de novo." }, { status: 400 });
     return NextResponse.json({ ok: true, sent });
   }
@@ -106,7 +107,7 @@ export async function POST(request: Request) {
   return NextResponse.json({ error: "Ação desconhecida." }, { status: 400 });
 }
 
-// Comparação para decidir o modelo: teste grátis de 7 dias (quantos acabam pagando) x funil pago do tráfego (Pro por R$19,90).
+// Comparação para decidir o modelo: teste grátis de 7 dias (quantos acabam pagando) x funil pago do tráfego (Pro anual por R$48,90).
 async function trialVsFunnel(admin: ReturnType<typeof createAdminClient>, since: string) {
   const now = new Date().toISOString();
   const [trials, funnelPays] = await Promise.all([
