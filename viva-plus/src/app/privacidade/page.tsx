@@ -49,6 +49,12 @@ export default function PrivacyPage() {
       <p>Também podemos compartilhar dados quando a lei ou uma autoridade exigir.</p>
     </Section>
 
+    <Section id="personal" title="4.1 Personal de verdade (Painel do Personal)">
+      <p>Se você pedir acesso a um personal pela VIVA, ele só passa a te acompanhar depois que <b>você autoriza</b> (marcando a autorização no pedido) e <b>ele aprova</b>. A partir daí, o personal vê, só sobre você: os treinos que ele montou e os que você concluiu, sua frequência, os feedbacks que você mandar, as avaliações físicas que ele registrar e a foto que ele colocar na sua ficha.</p>
+      <p>O personal <b>não vê</b> seu dinheiro, suas contas, sua agenda nem suas conversas com a VIVA. Base legal: <b>consentimento específico</b> (LGPD, art. 11, I), registrado com data e hora. Você pode sair do acompanhamento quando quiser em Saúde → seu personal → “Sair do acompanhamento”; o personal deixa de ver seus novos dados.</p>
+      <p>O personal é um profissional independente (com CREF conferido pela VIVA+) e responde pelos dados que registra e pelo serviço que presta. As fotos dos alunos ficam privadas; os vídeos de exercícios que o personal grava ficam acessíveis por link para os alunos dele.</p>
+    </Section>
+
     <Section title="5. Transferência internacional">
       <p>Alguns fornecedores ficam fora do Brasil (principalmente nos EUA). Essas transferências são feitas para executar o contrato com você e com fornecedores que adotam cláusulas contratuais e medidas de segurança compatíveis com a LGPD (art. 33).</p>
     </Section>

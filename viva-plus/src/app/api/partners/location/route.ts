@@ -9,7 +9,7 @@ const Body = z.object({
   lat: z.number().min(-35).max(7).nullable(),
   lon: z.number().min(-75).max(-28).nullable(),
   precise: z.boolean().default(true),
-  modes: z.array(z.enum(["academia", "domicilio", "online", "ar_livre"])).min(1, "Escolha como você atende.").max(4),
+  modes: z.array(z.enum(["academia", "domicilio", "online", "ar_livre", "outros"])).min(1, "Escolha como você atende.").max(5),
   home_radius_km: z.number().int().min(1).max(50).nullable().optional(),
 });
 const ERRORS: Record<string, string> = {
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
 
 // Só muda o jeito de atender (e o raio), mantendo o local já marcado.
 const Patch = z.object({
-  modes: z.array(z.enum(["academia", "domicilio", "online", "ar_livre"])).min(1, "Escolha como você atende.").max(4),
+  modes: z.array(z.enum(["academia", "domicilio", "online", "ar_livre", "outros"])).min(1, "Escolha como você atende.").max(5),
   home_radius_km: z.number().int().min(1).max(50).nullable().optional(),
 });
 export async function PATCH(request: Request) {

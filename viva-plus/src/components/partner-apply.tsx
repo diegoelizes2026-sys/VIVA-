@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
-import { Camera, CheckCircle2, Clock3, Copy, Check } from "lucide-react";
+import { Camera, CheckCircle2, Clock3 } from "lucide-react";
+import CopyLink from "@/components/copy-link";
 import PartnerLocation from "@/components/partner-location";
 import CredentialSeal from "@/components/credential-seal";
+import { PUBLIC_SITE } from "@/lib/site";
 
-type Profile = { display_name: string; cref: string; city: string; state: string; instagram: string | null; whatsapp: string | null; photo_url: string | null; bio: string | null; desired_code: string | null; status: "pending" | "approved" | "rejected"; reviewer: boolean; admin_note: string | null; gym_name: string | null; neighborhood: string | null; service_lat: number | null; modes: string[] | null; home_radius_km: number | null; approved_at?: string | null };
+type Profile = { display_name: string; cref: string | null; city: string; state: string; instagram: string | null; whatsapp: string | null; photo_url: string | null; bio: string | null; desired_code: string | null; status: "pending" | "approved" | "rejected"; reviewer: boolean; admin_note: string | null; gym_name: string | null; neighborhood: string | null; service_lat: number | null; modes: string[] | null; home_radius_km: number | null; approved_at?: string | null };
 const UFS = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
 
 async function shrink(file: File): Promise<File> {
@@ -27,11 +29,11 @@ export default function PartnerApply() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
-  const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
 
   const load = () => fetch("/api/partners/apply", { cache: "no-store" }).then(r => r.json()).then(d => {
     const p = d.profile as Profile | null; setProfile(p); setCode(d.code ?? null);
-    if (p) setF({ display_name: p.display_name, cref: p.cref, city: p.city, state: p.state, instagram: p.instagram ? "@" + p.instagram : "", whatsapp: p.whatsapp ? p.whatsapp.replace(/^55/, "") : "", bio: p.bio || "", desired_code: p.desired_code || "" });
+    if (p) setF({ display_name: p.display_name, cref: p.cref ?? "", city: p.city, state: p.state, instagram: p.instagram ? "@" + p.instagram : "", whatsapp: p.whatsapp ? p.whatsapp.replace(/^55/, "") : "", bio: p.bio || "", desired_code: p.desired_code || "" });
     if (p?.photo_url) setPreview(p.photo_url);
   }).catch(() => null).finally(() => setLoading(false));
   useEffect(() => { load(); }, []);
@@ -55,16 +57,18 @@ export default function PartnerApply() {
   }
 
   if (loading) return <p className="pa-muted">Carregando…</p>;
-  const link = code && typeof window !== "undefined" ? `${window.location.origin}/cadastro?convite=${code}` : "";
+  const link = code && typeof window !== "undefined" ? `${PUBLIC_SITE}/cadastro?convite=${code}` : "";
 
   if (profile && !editing) return <section className="pa-status">
     {profile.status === "approved" ? <>
       <CheckCircle2 className="pa-ic ok" aria-hidden />
       <h2>Você é Personal Parceiro VIVA+</h2>
-      <CredentialSeal size="lg" credentialedAt={profile.approved_at} cref={profile.cref} />
+      <a className="pa-btn" href="/personal">Abrir Painel do Personal</a>
+      <p className="pa-muted">No painel (plano mensal) você cadastra seus alunos, monta os treinos com seus vídeos, faz avaliações, responde feedbacks e controla as mensalidades. Seus alunos te veem na área Saúde da VIVA.</p>
+      <CredentialSeal size="lg" credentialedAt={profile.approved_at} cref={profile.cref ?? undefined} />
       <p className="pa-muted">O selo aparece no seu perfil no Radar de Personais e mostra aos alunos que seu CREF foi conferido pela VIVA+.</p>
       <p>Seu perfil já aparece no <b>Radar de Personais</b> para os usuários de <b>{profile.city}/{profile.state}</b> e região{profile.reviewer ? " e você é o responsável pela revisão dos treinos do app" : ""}.</p>
-      {link && <div className="pa-link"><span>{link}</span><button type="button" onClick={async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* */ } }}>{copied ? <Check size={16} /> : <Copy size={16} />} {copied ? "Copiado" : "Copiar"}</button></div>}
+      {link && <CopyLink link={link} />}
       <p className="pa-muted">Você ganha <b>R$ 10 por assinante do Pro</b> pelo seu link, sem limite, e <b>R$ 50 de bônus a cada 10 assinantes</b>. Acompanhe e saque em <a href="/indique">Indique e ganhe</a>.</p>
     </> : profile.status === "pending" ? <>
       <Clock3 className="pa-ic" aria-hidden />
@@ -85,7 +89,7 @@ export default function PartnerApply() {
       <span>Foto de perfil<small>Rosto bem visível. Aparece no app para os alunos.</small></span>
     </div>
     <label>Nome profissional<input required maxLength={80} value={f.display_name} onChange={e => setF({ ...f, display_name: e.target.value })} placeholder="Ex.: João Silva Personal" /></label>
-    <label>CREF<input required maxLength={30} value={f.cref} onChange={e => setF({ ...f, cref: e.target.value.toUpperCase() })} placeholder="Ex.: 012345-G/CE" /></label>
+    <label>CREF (opcional por enquanto)<input maxLength={30} value={f.cref} onChange={e => setF({ ...f, cref: e.target.value.toUpperCase() })} placeholder="Ex.: 012345-G/CE" /></label>
     <div className="pa-row">
       <label>Cidade<input required maxLength={80} value={f.city} onChange={e => setF({ ...f, city: e.target.value })} placeholder="Ex.: Aquiraz" /></label>
       <label className="pa-uf">UF<select value={f.state} onChange={e => setF({ ...f, state: e.target.value })}>{UFS.map(u => <option key={u}>{u}</option>)}</select></label>
@@ -94,7 +98,7 @@ export default function PartnerApply() {
       <label>Instagram<input maxLength={31} value={f.instagram} onChange={e => setF({ ...f, instagram: e.target.value })} placeholder="@seuperfil" /></label>
       <label>WhatsApp<input inputMode="tel" maxLength={20} value={f.whatsapp} onChange={e => setF({ ...f, whatsapp: e.target.value })} placeholder="(85) 99999-0000" /></label>
     </div>
-    <label>Frase curta sobre seu trabalho<input maxLength={160} value={f.bio} onChange={e => setF({ ...f, bio: e.target.value })} placeholder="Ex.: Treino em casa e emagrecimento, online e presencial" /></label>
+    <label>Sobre mim (aparece na sua página e no Radar)<textarea rows={5} maxLength={600} value={f.bio} onChange={e => setF({ ...f, bio: e.target.value })} placeholder="Ex.: Personal há 6 anos, especialista em emagrecimento e hipertrofia. Atendo na academia, a domicílio e online, com acompanhamento semanal pelo app." /><small className="pa-count">{f.bio.length}/600</small></label>
     <label>Código do seu link (opcional)<input maxLength={12} value={f.desired_code} onChange={e => setF({ ...f, desired_code: e.target.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase() })} placeholder="Ex.: JOAO10" /></label>
     <label className="pa-check"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> Autorizo a VIVA+ a mostrar no app meu nome, foto, CREF, cidade, Instagram e WhatsApp para os usuários. Posso pedir para sair a qualquer momento.</label>
     {err && <p className="pa-error" role="alert">{err}</p>}

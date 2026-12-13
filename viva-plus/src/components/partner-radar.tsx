@@ -6,8 +6,8 @@ import { MODALITIES, brlFromCents, modalityLabel } from "@/lib/gyms";
 import { MODES } from "@/components/partner-location";
 import CredentialSeal from "@/components/credential-seal";
 
-type Partner = { display_name: string; cref: string; city: string; state: string; instagram: string | null; whatsapp: string | null; photo_url: string | null; bio: string | null; reviewer: boolean; credentialed_at?: string | null;
-  gym_name?: string | null; neighborhood?: string | null; modes?: string[] | null; home_radius_km?: number | null; distance_km?: number | null; comes_to_you?: boolean; online_only?: boolean; same_city?: boolean };
+type Partner = { slug?: string | null; display_name: string; cref: string | null; city: string; state: string; instagram: string | null; whatsapp: string | null; photo_url: string | null; bio: string | null; reviewer: boolean; credentialed_at?: string | null; join_code?: string | null;
+  gym_name?: string | null; neighborhood?: string | null; modes?: string[] | null; home_radius_km?: number | null; distance_km?: number | null; comes_to_you?: boolean; online_only?: boolean; same_city?: boolean; same_state?: boolean };
 type Gym = { name: string; city: string; state: string; neighborhood: string | null; address: string | null; lat: number; lon: number; modalities: string[]; price_from_cents: number | null; hours: string | null;
   whatsapp: string | null; instagram: string | null; photo_url: string | null; bio: string | null; perk: string | null; credentialed_at: string | null; distance_km: number; personal_count: number };
 type Status = "idle" | "locating" | "loading" | "ready" | "denied" | "error";
@@ -59,6 +59,10 @@ export default function PartnerRadar() {
 
   const near = list.filter(p => !p.online_only);
   const online = list.filter(p => p.online_only);
+  // Personais aprovados da cidade/estado de quem busca que ainda não marcaram o endereço no mapa:
+  // não têm distância, mas aparecem no Radar mesmo assim.
+  const shown = new Set(list.map(p => p.display_name + "|" + (p.cref || "")));
+  const regional = (city || []).filter(p => !shown.has(p.display_name + "|" + (p.cref || "")) && (p.same_city || p.same_state || !near.length));
 
   return <div className="pr">
     <header className="pr-head">
@@ -97,14 +101,15 @@ export default function PartnerRadar() {
       </>}
       {status === "ready" && pros && <>
         <h2 className="pr-sub">{near.length ? `${near.length} ${near.length === 1 ? "personal" : "personais"} até ${radius} km` : `Nenhum personal até ${radius} km`}</h2>
-        {!near.length && <p className="pr-muted">{radius < 50 ? <>Tente aumentar a distância. </> : null}A rede está crescendo: indique seu personal para entrar na VIVA+!</p>}
-        <div className="pr-list">{near.map(p => <Card key={p.cref} p={p} />)}</div>
+        {!near.length && !regional.length && <p className="pr-muted">{radius < 50 ? <>Tente aumentar a distância. </> : null}A rede está crescendo: indique seu personal para entrar na VIVA+!</p>}
+        <div className="pr-list">{near.map(p => <Card key={p.display_name + p.city} p={p} />)}</div>
+        {regional.length > 0 && <><h2 className="pr-sub pr-sub-ic"><MapPin aria-hidden />{regional.some(p => p.same_city) ? `Também em ${regional.find(p => p.same_city)!.city}` : "Personais parceiros da sua região"}</h2><div className="pr-list">{regional.map(p => <Card key={"r" + p.display_name + p.city} p={p} />)}</div></>}
         {online.length > 0 && mode !== "academia" && mode !== "domicilio" && mode !== "ar_livre" && <><h2 className="pr-sub pr-sub-ic"><Monitor aria-hidden />Atendem online, de qualquer lugar</h2><div className="pr-list">{online.map(p => <Card key={p.cref} p={p} />)}</div></>}
       </>}
     </>}
 
     {pros && !coords && city && city.length > 0 && <><h2 className="pr-sub">Personais parceiros {city.some(p => p.same_city) ? `em ${city.find(p => p.same_city)!.city}` : "da VIVA+"}</h2>
-      <div className="pr-list">{city.map(p => <Card key={p.cref} p={p} />)}</div></>}
+      <div className="pr-list">{city.map(p => <Card key={p.display_name + p.city} p={p} />)}</div></>}
 
     {pros ? <Link href="/parceiros" className="pr-join">É personal? <b>Apareça no radar de graça →</b></Link>
       : <Link href="/academias" className="pr-join">Tem academia? <b>Cadastre e apareça no radar de graça →</b></Link>}
@@ -121,11 +126,13 @@ function Card({ p }: { p: Partner }) {
     {p.photo_url ? <img className="pr-avatar" src={p.photo_url} alt="" width={64} height={64} /> : <span className="pr-avatar pr-ini">{initials(p.display_name)}</span>}
     <div className="pr-info">
       <div className="pr-top"><b>{p.display_name}</b>{p.distance_km != null && !p.online_only && <span className="pr-dist">{fmtKm(p.distance_km)}</span>}</div>
-      <div className="pr-seal"><CredentialSeal credentialedAt={p.credentialed_at} cref={p.cref} /><small>CREF {p.cref}{p.reviewer ? " · revisa os treinos da VIVA" : ""}</small></div>
+      <div className="pr-seal">{p.cref && <CredentialSeal credentialedAt={p.credentialed_at} cref={p.cref} />}<small>{p.cref ? `CREF ${p.cref}` : "Personal parceiro"}{p.reviewer ? " · revisa os treinos da VIVA" : ""}</small></div>
       <span className="pr-where"><MapPin aria-hidden />{where}</span>
       {p.modes?.length ? <div className="pr-tags">{p.modes.map(m => <i key={m}>{MODES.find(x => x.id === m)?.label}{m === "domicilio" && p.home_radius_km ? ` (até ${p.home_radius_km} km)` : ""}</i>)}{p.comes_to_you && <i className="go">Vai até você</i>}</div> : null}
-      {p.bio && <p>{p.bio}</p>}
+      {p.bio && <p className="pr-bio">{p.bio}</p>}
+      {p.slug && <a className="pr-profile" href={`/p/${p.slug}`}>Ver perfil completo →</a>}
       <div className="pr-btns">
+        {p.join_code && <a className="pr-train" href={`/convite-personal/${p.join_code}`}><Dumbbell aria-hidden />Treinar com {first} pela VIVA</a>}
         {wa && <a className="pr-wa" href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden />Chamar no WhatsApp</a>}
         {p.instagram && <a className="pr-ig" href={`https://instagram.com/${p.instagram}`} target="_blank" rel="noopener noreferrer"><Instagram aria-hidden />Instagram</a>}
       </div>

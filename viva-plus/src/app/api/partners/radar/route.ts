@@ -8,7 +8,7 @@ const Query = z.object({
   lat: z.coerce.number().min(-90).max(90),
   lon: z.coerce.number().min(-180).max(180),
   radius: z.coerce.number().int().min(1).max(100).default(10),
-  mode: z.enum(["academia", "domicilio", "online", "ar_livre"]).optional(),
+  mode: z.enum(["academia", "domicilio", "online", "ar_livre", "outros"]).optional(),
 });
 
 export async function GET(request: Request) {

@@ -1,3 +1,4 @@
+import { sniffImage } from "@/lib/image-sniff";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -18,12 +19,13 @@ export async function GET() {
 
 const Fields = z.object({
   display_name: z.string().trim().min(2, "Digite seu nome profissional.").max(80),
-  cref: z.string().trim().min(4, "Digite seu CREF completo (ex.: 012345-G/CE).").max(30),
+  // CREF opcional por enquanto (testes). Se informado, precisa estar completo.
+  cref: z.string().trim().max(30).optional().default("").refine(v => v === "" || v.length >= 4, "Digite seu CREF completo (ex.: 012345-G/CE) ou deixe em branco."),
   city: z.string().trim().min(2, "Digite sua cidade.").max(80),
   state: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, "Escolha o estado."),
   instagram: z.string().trim().max(31).optional().default(""),
   whatsapp: z.string().trim().max(20).optional().default(""),
-  bio: z.string().trim().max(160).optional().default(""),
+  bio: z.string().trim().max(600).optional().default(""),
   desired_code: z.string().trim().max(12).optional().default(""),
   consent: z.literal("true", { errorMap: () => ({ message: "Marque a autorização para mostrar seus dados no app." }) }),
 });
@@ -49,10 +51,13 @@ export async function POST(request: Request) {
   const photo = form.get("photo");
   if (photo instanceof File && photo.size > 0) {
     if (photo.size > 2 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(photo.type)) return NextResponse.json({ error: "A foto precisa ser JPG, PNG ou WebP, até 2 MB." }, { status: 400 });
+    const bytes = Buffer.from(await photo.arrayBuffer());
+    const kind = sniffImage(bytes);
+    if (!kind) return NextResponse.json({ error: "A foto precisa ser JPG, PNG ou WebP, até 2 MB." }, { status: 400 });
     const admin = createAdminClient();
-    const ext = photo.type === "image/png" ? "png" : photo.type === "image/webp" ? "webp" : "jpg";
+    const ext = kind === "image/png" ? "png" : kind === "image/webp" ? "webp" : "jpg";
     const path = `${user.id}/${randomUUID()}.${ext}`;
-    const { error } = await admin.storage.from("viva-partner-photos").upload(path, Buffer.from(await photo.arrayBuffer()), { contentType: photo.type, cacheControl: "31536000", upsert: false });
+    const { error } = await admin.storage.from("viva-partner-photos").upload(path, bytes, { contentType: kind, cacheControl: "31536000", upsert: false });
     if (error) { console.error("VIVA partner photo", error); return NextResponse.json({ error: "Não consegui enviar a foto agora." }, { status: 500 }); }
     photoUrl = admin.storage.from("viva-partner-photos").getPublicUrl(path).data.publicUrl;
   }

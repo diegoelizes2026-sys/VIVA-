@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BadgeDollarSign, CalendarClock, Receipt, MessageCircleHeart, ShieldCheck, Mic, Gift, Check, ChevronDown, Target, PiggyBank, CheckCircle2, Camera, Flame, Dumbbell, Radar, Droplet, HeartPulse, Building2, ArrowRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import LandingSticky from "@/components/landing-sticky";
+import StandaloneRedirect from "@/components/standalone-redirect";
 import WhatsAppIcon from "@/components/whatsapp-icon";
 import { COMPANY, LEGAL_LINKS, companyLine } from "@/lib/legal";
 import { SUPPORT_EMAIL, SUPPORT_WHATSAPP_DISPLAY, supportEmailUrl, supportWhatsAppUrl } from "@/lib/support";
@@ -70,6 +71,7 @@ export default async function Home() {
   ];
 
   return <main id="conteudo" className="lp">
+    <StandaloneRedirect />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     <header className="lp-nav">
       <span className="lp-logo">VIVA<span>+</span></span>

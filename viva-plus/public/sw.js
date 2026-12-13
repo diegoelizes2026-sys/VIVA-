@@ -1,5 +1,5 @@
-const VERSION = "viva-pwa-v7";
-const SHELL = ["/offline.html", "/favicon.svg", "/icons/viva-192.svg", "/icons/viva-512.svg"];
+const VERSION = "viva-pwa-v8";
+const SHELL = ["/offline.html", "/favicon.svg", "/icons/viva-192.png", "/icons/viva-512.png", "/icons/viva-192.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL)));
 });
@@ -14,7 +14,7 @@ self.addEventListener("push", event => {
     const isAlarm = data.notificationType === "agenda" || data.type === "agenda";
     await self.registration.showNotification(data.title || "VIVA+", {
       body: data.body || "Você tem uma atualização no VIVA+.",
-      icon: "/icons/viva-192.svg", badge: "/icons/viva-192.svg",
+      icon: "/icons/viva-192.png", badge: "/icons/viva-192.png",
       tag: data.tag || ("viva-" + (data.deliveryId || Date.now())),
       renotify: Boolean(isAlarm), requireInteraction: Boolean(isAlarm || data.requireInteraction),
       vibrate: isAlarm ? [300,100,300,100,600] : [120,60,120], data,
