@@ -3458,3 +3458,21 @@ html:has(.an-page),body:has(.an-page){background:#F7F5FB}
 .pp-result-pick.has::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,rgba(30,10,60,.75))}
 .pp-result-pick:focus-visible{outline:3px solid #902EFF;outline-offset:2px}
 .pp-consent{padding:12px;border-radius:14px;background:#F3ECFF;align-items:flex-start!important;line-height:1.4}
+
+/* Ativação pelo WhatsApp (primeiro passo depois do cadastro) */
+.wact{width:calc(100% - 32px);max-width:520px;margin:8px auto 40px;padding:24px clamp(16px,5vw,28px);display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid #ece4f8;border-radius:24px;box-shadow:0 16px 40px rgba(60,20,120,.08);box-sizing:border-box}
+.wact.wact-loading{min-height:300px;border:0;box-shadow:none;background:transparent}
+.wact h1{margin:0;font-size:clamp(25px,6.6vw,30px);line-height:1.12;font-weight:900;letter-spacing:-.02em;color:#21172c}
+.wact-badge{align-self:flex-start;padding:6px 12px;border-radius:999px;background:#f1e8fd;color:#5a14b4;font-size:12.5px;font-weight:800}
+.wact-badge.ok{background:#e3f8ea;color:#146c34}
+.wact-sub{margin:0;color:#5b5068;font-size:15.5px;line-height:1.45}
+.wact-chat{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:18px;background:#efeae2}
+.wact-chat p{margin:0;max-width:82%;padding:9px 12px;border-radius:14px;font-size:14.5px;line-height:1.35;color:#111b21;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.wact-chat .me{align-self:flex-end;background:#d9fdd3;border-top-right-radius:4px}
+.wact-chat .viva{align-self:flex-start;background:#fff;border-top-left-radius:4px}
+.wact-steps{margin:0;padding-left:22px;list-style:decimal;color:#3d3348;font-size:14.5px;line-height:1.5}
+.wact-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 20px;border:0;border-radius:16px;background:#1fa855;color:#fff;font-size:17px;font-weight:900;text-decoration:none;box-shadow:0 10px 24px rgba(31,168,85,.3);cursor:pointer;font-family:inherit}
+.wact-btn:active{transform:scale(.98)}
+.wact-hint{margin:0;padding:10px 12px;border-radius:12px;background:#f6f2fc;color:#4a3f57;font-size:13.5px;line-height:1.4}
+.wact-link{align-self:center;padding:8px 12px;border:0;background:none;color:#6410C9;font-size:14.5px;font-weight:800;cursor:pointer;font-family:inherit}
+.wact-note{color:#7a6f86;font-size:12.5px;line-height:1.4;text-align:center}

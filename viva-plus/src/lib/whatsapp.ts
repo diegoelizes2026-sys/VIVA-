@@ -87,6 +87,11 @@ export function readConnectToken(token: string | null | undefined) {
 }
 
 /** Tudo o que a VIVA faz pelo WhatsApp (enviado ao conectar, ao assinar e quando a pessoa pede "ajuda"). */
+/** Logo depois de conectar: mensagem curta que pede o 1º gasto (a lista completa fica no *ajuda*). */
+export function firstStepMessage(planName?: string | null) {
+  return `Pronto, seu WhatsApp está conectado ao VIVA+! ✅${planName ? `\nSeu plano *${planName}* está ativo.` : ""}\n\nVamos testar agora? Me manda *um gasto de hoje*, do jeito que você falaria:\n• gastei 15 no almoço\n• uber 22\n• ou manda um *áudio* 🎤\n\n☀️ Todo dia às 7h30 eu te mando aqui quanto você pode gastar no dia. (Para não receber, responda *parar bom dia*.)\n\nPara ver tudo que eu faço, responda *ajuda*.${planName ? "" : `\n\n🎁 Grátis: ${WHATSAPP_FREE_WEEKLY} mensagens por semana comigo aqui.`}`;
+}
+
 export function featuresMessage(planName?: string | null, lang: "pt" | "en" = "pt") {
   if (lang === "en") return featuresMessageEn(planName);
   return `${planName ? `Seu plano *${planName}* está ativo e ` : "Seu WhatsApp está conectado e "}a VIVA no WhatsApp está liberada! ✅\n\n☀️ *Todo dia às 7h30* eu te mando aqui quanto você pode gastar no dia. (Para não receber, responda *parar bom dia*.)\n\nOlha tudo que eu faço por aqui:\n\n💸 *Anotar gastos e entradas*\n“gastei 35 na farmácia” · “lanche 20” · “recebi 1500 de salário”\n\n🎤 *Áudio*\nManda um áudio falando o gasto que eu entendo\n\n🧾 *Foto do comprovante*\nManda a foto (ou PDF) que eu leio e anoto\n\n🍽️ *Diário de saúde*\n“almocei arroz, feijão e frango” · manda a *foto do prato* · “bebi 2 copos de água” · “corri 30 min” · “quanto posso comer hoje?”\n\n📊 *Quanto posso gastar*\n“quanto posso gastar hoje?”\n\n🧾 *Contas a pagar*\n“o que vence essa semana?” · “conta de luz 180 dia 10”\n\n💳 *Sair das dívidas*\n“me ajuda a quitar minhas dívidas”\n\n🎯 *Planejamento e metas*\n“quero juntar 2 mil até dezembro”\n\n📊 *Relatórios* (não gastam créditos)\n“relatório da semana” · “relatório do mês”\n\n🛒 *Antes de comprar*\n“vale a pena comprar uma TV de 2 mil?”\n\n📅 *Agenda e lembretes*\n“dentista sexta às 15h”\n\n*Comandos:*\n• *desfazer* — apaga o último lançamento (até 15 min)\n• *ajuda* — mostra esta lista de novo\n• *desconectar* — desliga este WhatsApp da conta\n\nRadar de preços, Personal e o diário completo você usa no app: ${SITE_URL}/meu-dia`;
@@ -146,7 +151,7 @@ export async function notifyWhatsappPlanActive(admin: AdminClient, userId: strin
 /** Mensagem enviada logo após ligar o número à conta (com ou sem plano). */
 export async function welcomeAfterLink(admin: AdminClient, userId: string, waId: string) {
   const plan = await activeWhatsappPlan(admin, userId);
-  await sendWhatsappText(waId, plan ? featuresMessage(plan.planName) : `${featuresMessage()}\n\n${FREE_WHATSAPP_NOTE}`);
+  await sendWhatsappText(waId, firstStepMessage(plan?.planName));
   return plan;
 }
 
