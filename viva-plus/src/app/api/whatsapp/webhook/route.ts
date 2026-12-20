@@ -315,7 +315,9 @@ async function handleMessage(m: WaMessage, origin: string) {
     const res = await callApp(origin, session.cookie, "/api/assistant", { method: "POST", body: JSON.stringify({ message, history, requestId: requestKeyFor(id), ...(receiptUploadId ? { receiptUploadId } : {}) }) });
     const { reply: rawReply, clarification, transactionId } = await buildReply(res, origin, session.cookie, lang);
     if (receiptUploadId && res.data.sample_left != null) sampleNote = sampleFooter("photo", Number(res.data.sample_left), lang);
-    const reply = (res.ok && !res.data.error ? prefix : prefix.startsWith("🎤") ? prefix : "") + rawReply + sampleNote;
+    // Primeiro lançamento pelo WhatsApp: comemora e explica o hábito.
+    const firstNote = transactionId && !link.last_transaction_id ? tr("\n\n🎉 *Seu primeiro gasto pelo WhatsApp!* É só isso: gastou, me manda. Amanhã às 7h30 eu te digo quanto você pode gastar no dia.", "\n\n🎉 *Your first entry on WhatsApp!* That's it: spent something, send it to me. Tomorrow at 7:30 am I'll tell you how much you can spend that day.") : "";
+    const reply = (res.ok && !res.data.error ? prefix : prefix.startsWith("🎤") ? prefix : "") + rawReply + firstNote + sampleNote;
     await sendWhatsappText(from, freeLeft === null ? reply : reply + freeLeftFooter(freeLeft, lang));
 
     const nextHistory: HistoryItem[] = [...history, { role: "user" as const, content: userContent.slice(0, 4000), lang }, { role: "assistant" as const, content: reply.slice(0, 4000), ...(clarification ? { clarification } : {}) }].slice(-12);

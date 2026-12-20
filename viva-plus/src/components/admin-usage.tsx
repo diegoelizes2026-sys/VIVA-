@@ -7,6 +7,7 @@ type Usage = {
   d1: { back: number; total: number }; d7: { back: number; total: number };
   daily: { day: string; active: number; new: number }[];
   top: { path: string; users: number; hits: number }[];
+  activation?: { signups: number; linked: number; expense: number; whatsappExpense: number } | null;
 };
 
 const LABELS: Record<string, string> = {
@@ -47,6 +48,16 @@ export default function AdminUsage() {
       <article><span>Voltaram no dia seguinte ao cadastro</span><strong>{pct(u.d1.back, u.d1.total)}</strong><small>{u.d1.back} de {u.d1.total} cadastros</small></article>
       <article><span>Voltaram na 2ª semana</span><strong>{pct(u.d7.back, u.d7.total)}</strong><small>{u.d7.back} de {u.d7.total} cadastros</small></article>
     </div>
+    {u.activation && <>
+      <h3>Ativação (cadastros dos últimos 30 dias)</h3>
+      <div className="vau-grid">
+        <article><span>Cadastros</span><strong>{u.activation.signups}</strong></article>
+        <article><span>Conectaram o WhatsApp</span><strong>{pct(u.activation.linked, u.activation.signups)}</strong><small>{u.activation.linked} de {u.activation.signups}</small></article>
+        <article><span>Anotaram 1 gasto</span><strong>{pct(u.activation.expense, u.activation.signups)}</strong><small>{u.activation.expense} de {u.activation.signups}</small></article>
+        <article><span>Anotaram pelo WhatsApp</span><strong>{pct(u.activation.whatsappExpense, u.activation.signups)}</strong><small>{u.activation.whatsappExpense} de {u.activation.signups}</small></article>
+      </div>
+      <p className="vau-note">Meta: mais da metade dos cadastros mandando o 1º gasto pelo WhatsApp. Quem anota no primeiro dia é quem volta e assina.</p>
+    </>}
     <h3>Últimos 14 dias</h3>
     <div className="vau-bars" role="img" aria-label="Pessoas ativas e novos cadastros por dia">
       {u.daily.map(d => <div key={d.day} title={`${dm(d.day)}: ${d.active} ativos, ${d.new} novos`}>
