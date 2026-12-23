@@ -1,5 +1,5 @@
 import { sendEmail, emailConfigured, SITE } from "@/lib/email";
-import { sendWebPush } from "@/lib/web-push";
+import { isDeadSubscription, sendWebPush } from "@/lib/web-push";
 import { AREA_LABEL, FUNNEL_PRICE_BRL, PLAN, brl, type Area } from "@/lib/life-diagnostic";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -51,7 +51,7 @@ export async function runFunnelRecovery(admin: Admin) {
       if (ok) sent++;
     }
     const { data: subs } = await admin.from("viva_push_subscriptions").select("id,endpoint,p256dh,auth_key").eq("user_id", r.user_id);
-    for (const s of subs || []) { try { await sendWebPush(s, { title, body: pushBody, targetUrl: "/oferta-pro", tag: "funnel-" + r.user_id, notificationType: "billing" }); sent++; } catch { /* aparelho sem push */ } }
+    for (const s of subs || []) { try { await sendWebPush(s, { title, body: pushBody, targetUrl: "/oferta-pro", tag: "funnel-" + r.user_id, notificationType: "billing" }); sent++; } catch (e) { if (isDeadSubscription(e)) await admin.from("viva_push_subscriptions").delete().eq("id", s.id); } }
   }
   return sent;
 }

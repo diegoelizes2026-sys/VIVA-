@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowDownRight, ArrowUpRight, CalendarCheck2, Flame, MessageCircle, Receipt, Trophy } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { REPORT_PERIODS, brl, buildReport, changeText, reportRange, type ReportPeriod } from "@/lib/report";
@@ -12,9 +13,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   const period: ReportPeriod = REPORT_PERIODS.some(x => x.id === p) ? (p as ReportPeriod) : "semana";
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  // Sessão expirada: volta para o login (antes consultava com usuário vazio e dava erro de uuid).
+  if (!user) redirect(`/login?next=${encodeURIComponent(`/relatorio${period !== "semana" ? `?p=${period}` : ""}`)}`);
   const range = reportRange(period);
   let r: Awaited<ReturnType<typeof buildReport>> | null = null;
-  try { r = await buildReport(supabase, user?.id || "", range); } catch (e) { console.error("VIVA report", e); }
+  try { r = await buildReport(supabase, user.id, range); } catch (e) { console.error("VIVA report", e); }
 
   const change = r ? changeText(r) : null;
   const down = (r?.changePct ?? 0) < 0;
